@@ -49,3 +49,22 @@
 * **Soi cả điểm đầu–giữa–cuối:** Đổi tọa độ máy (`p, t`) phải đổi đủ cả điểm cuối (`p1, t1`) để nhân vật không trôi khỏi khung `9:16`.
 
 * **Vật khổng lồ & Đạo cụ:** Toàn cảnh vật lớn phải đặt máy phía `+y` (phía đầu). Một đạo cụ không quay liền quá `2` cảnh; luôn xen cảnh tổng và người.
+
+## 5. Đa dạng cảnh quay: yêu cầu của chủ sở hữu (bắt buộc, sau v4)
+
+Nhận xét của chủ sở hữu sau khi xem blockout v4: cảnh của Rô **đa dạng** và **luôn cho người xem thấy điều hay**. Nhịp cắt một con số (khoảng 39 cắt/phút của v4) **không đủ**; cái làm người xem cuốn là sự đổi kiểu cảnh liên tục. v4 đơn giản vì: máy chủ yếu đứng hoặc đẩy nhẹ, người đứng giữa khung ngang tầm mắt, đồ vật gần như đứng yên, ánh sáng và màu gần như một tông.
+
+Mỗi video phải có đủ các loại sau, và mỗi loại xuất hiện nhiều lần (không chỉ một lần làm mẫu):
+- **Lia và lướt:** lia ngang nhanh giữa hai cảnh cùng hướng hành động (cắt theo động tác); lướt thấp sát mặt đất theo người hoặc xe.
+- **Bám theo (tracking):** máy đi cùng nhân vật đang đi, đạp, chạy; khung giữ nguyên tỉ lệ người.
+- **Cẩu và thả:** cảnh cẩu lên hoặc hạ xuống trong một cảnh, từ tổng thể tới cận vật.
+- **Góc lạ:** thấp sát đất nhìn lên, cao nhìn xuống, qua vai, nhìn từ trong vật ra ngoài (POV), nghiêng nhẹ khi căng thẳng.
+- **Rung cầm tay nhẹ:** chỉ ở cảnh có cảm xúc mạnh hoặc chạy; không rung cảnh tĩnh.
+- **Đồ vật chuyển động:** cửa mở, cỏ và cây lay, cờ bay, bánh xe quay, tiền và bụi rơi, nước gợn. Mỗi cảnh tổng thể cần ít nhất một vật chuyển động không phải người.
+- **Người hành động có tầng:** đổi trọng tâm, quay đầu, vung tay theo nhịp đi, không đứng thẳng cả cảnh.
+- **Đổi tông theo nhịp cảm xúc:** ấm khi nhớ lại, lạnh khi mất, đổi đột ngột tại mốc gài.
+- **Cú lặp làm dấu hiệu:** một cú máy lặp đúng ở ba mốc để người xem nhận ra "lại chuyện đó".
+
+**Mức tối thiểu cho mỗi video (tính trên tổng cảnh):** lia hoặc lướt ≥ 4 cảnh; tracking ≥ 4 cảnh; cẩu ≥ 2 cảnh; góc lạ (thấp, cao, qua vai, POV) ≥ 8 cảnh; rung nhẹ ≥ 3 cảnh; cảnh tổng có vật chuyển động ≥ 60%; đổi tông ≥ 3 lần; cú lặp ≥ 3 lần.
+
+**Lưu ý về nguồn:** ghi chú phân tích 9APWinwJ_3c (mục 2 "gần như không xoay, không rung, không lia nhanh") là **số đo của một video đó** và không bắt được các cú lia rất ngắn. Nhận xét của chủ sở hữu (Rô có lia, lướt, nhiều góc lạ, đồ vật động) được ưu tiên hơn ghi chú đó cho việc thiết kế cảnh. Cần kiểm lại bằng số đo lia và lướt trên video gốc trước khi dựa vào con số cụ thể.
