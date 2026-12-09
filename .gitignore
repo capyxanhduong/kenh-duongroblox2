@@ -1,0 +1,23 @@
+# Cấu hình MCP cục bộ của PC (trỏ tới 127.0.0.1, chỉ chạy được trên PC)
+.mcp.json
+
+# Không bao giờ commit bí mật
+.env
+.env.*
+*.key
+*.pem
+secrets/
+credentials*
+*proxy*.txt
+adspower*.json
+
+# Media nặng / đầu ra render
+*.mp4
+*.mov
+*.wav
+*.mp3
+node_modules/
+out/
+
+# Tư liệu nặng / video đối thủ
+tu-lieu/
