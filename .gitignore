@@ -21,3 +21,7 @@ out/
 
 # Tư liệu nặng / video đối thủ
 tu-lieu/
+
+# Python cache
+__pycache__/
+*.pyc
