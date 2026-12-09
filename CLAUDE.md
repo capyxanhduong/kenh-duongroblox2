@@ -27,6 +27,9 @@ Chỉ mở thêm `prompt/*`, `chuan-nhip-camera.md`, hoặc `kinh-nghiem/*` khi 
 - **Tài nguyên PC:** Dừng nếu ổ C `< 15 GB` (cần `>= 40 GB` trước khi quay); tối đa 2 tiến trình Blender song song; gửi bản `540p <= 25 MB` khi chủ sở hữu dùng điện thoại.
 - **Tự chấm điểm:** Theo `tu-cham-diem-video.md` (subagent độc lập, tối đa 3 vòng; mục kiểm 3D là gợi ý linh hoạt theo đánh giá của chủ sở hữu).
 
+## Thư mục đầu ra (tách khỏi repo cũ)
+- Mọi video render, khung PNG và giọng đọc của repo này để riêng trong `C:\Projects\kenh-duongroblox2-out\<ten-video>\` (không dùng `C:\Projects\kenh-botocdo-out\` của repo cũ). Thư mục này nằm ngoài repo, không commit.
+
 ## Ghi nhớ bền (gọn nhưng đủ ý)
 - Chỉ ghi **kinh nghiệm làm video** vào `kinh-nghiem/nhat-ky-nhanh.md` (lời chủ sở hữu + cách hiểu `[suy luận]` + số đo/lệnh thật). **Không** ghi lỗi cài đặt/kết nối công cụ hay API vào nhật ký.
 - "Gọn" = bỏ chữ thừa và ý lặp, **không** bớt thông tin kỹ thuật.
