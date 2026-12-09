@@ -1,4 +1,4 @@
-"""Dựng và quay khối thô (Cổng 2) cho video "con đường làng". Chạy: blender -b -P dung.py -- <tham số>
+﻿"""Dựng và quay khối thô (Cổng 2) cho video "con đường làng". Chạy: blender -b -P dung.py -- <tham số>
   --ra <thư mục>         thư mục ra (khung PNG hoặc ảnh tĩnh)
   --fps 15 --res 360x640 --mau 8      cấp blockout (QA: --res 540x960 --mau 16; Final: 1080x1920, 32 mẫu, 24 fps)
   --f0 1 --f1 N --buoc 1              dải khung; --buoc 4 là quay thưa đường máy (THU=4)
@@ -6,6 +6,7 @@
   --kiem                              chỉ kiểm: máy xuyên vật, che tầm nhìn, đâm người, khung TRAN; ghi kiem.json
 """
 import argparse
+import io
 import json
 import math
 import os
@@ -19,6 +20,7 @@ from bpy_extras.object_utils import world_to_camera_view
 from mathutils import Vector
 
 import dien
+import dong
 import may
 import nen
 import the_gioi as tg
@@ -36,7 +38,8 @@ def tham_so():
     p.add_argument("--buoc", type=int, default=1)
     p.add_argument("--chup", default="")
     p.add_argument("--kiem", action="store_true")
-    p.add_argument("--tong", type=float, default=56.44)
+    p.add_argument("--da-dang", action="store_true", dest="da_dang")
+    p.add_argument("--tong", type=float, default=54.93)
     return p.parse_args(a)
 
 
@@ -52,6 +55,7 @@ def dung(a):
     def chua(x, y, r):
         return any(math.hypot(x - p, y - q) < r for p, q in mc)
     tg.xay(chua)
+    dong.tao()
     r = sc.render
     r.engine = "BLENDER_EEVEE"
     r.resolution_x, r.resolution_y, r.resolution_percentage = w, h, 100
@@ -59,6 +63,11 @@ def dung(a):
     r.image_settings.file_format = "PNG"
     r.image_settings.color_mode = "RGB"
     sc.eevee.taa_render_samples = a.mau
+    for k, v in (("shadow_ray_count", 3), ("shadow_step_count", 12), ("use_shadows", True)):     # bóng mềm ít nhiễu trong nhà
+        try:
+            setattr(sc.eevee, k, v)
+        except Exception as e:
+            print("không đặt được", k, e)
     sc.view_settings.view_transform = "Standard"
     sc.view_settings.look = "None"
     sc.view_settings.exposure = -0.25
@@ -72,6 +81,9 @@ def dat_thoi_gian(t):
     dien.ap_dung(t)
     may.dat_may(ma, t)
     may.dat_anh(ma, t)
+    may.dat_rim(ma, t)
+    may.dat_grade(ma, t)
+    dong.ap(t, may.CAM, may.ngoai_troi(ma), may.CAM.data.lens)
     return ma
 
 
@@ -129,7 +141,7 @@ def kiem(sc, a):
     bao = {}
     chan = nen.CHAN
     f1 = a.f1 or sc.frame_end
-    dac_cach = {"C28": "cận mặt", "C21": "đại cận thẻ tên", "C36": "tay chạm đất", "C20": "góc thấp"}
+    dac_cach = {"C21": "đại cận thẻ tên", "C36": "tay chạm đất"}
     for f in range(a.f0, f1 + 1, a.buoc):
         t = (f - 1) / a.fps
         ma = dat_thoi_gian(t)
@@ -188,7 +200,10 @@ def kiem(sc, a):
     van_de = 0
     for ma in sorted(bao):
         d = bao[ma]
-        ok_tran = ma in dac_cach or (d["nguoi_max"] <= 0.45 and d["dau_max"] <= 0.18)
+        if ma in may.TRUNG:       # cảnh đối thoại/phản ứng/chỉ trỏ: người 55-75% khung (cho phép tới 78%), đầu không quá 18%
+            ok_tran = 0.55 <= d["nguoi_max"] <= 0.78 and d["dau_max"] <= 0.18
+        else:
+            ok_tran = ma in dac_cach or (d["nguoi_max"] <= 0.45 and d["dau_max"] <= 0.18)
         ghi = ""
         if d["trong_vat"] or d["che"] > d["khung"] * 0.1 or d["dam_nguoi"] or d["nguoi_vat"] or d["chan_loi"] or not ok_tran:
             ghi = "<-- XEM"
@@ -202,10 +217,66 @@ def kiem(sc, a):
     print("TỔNG cảnh cần xem:", van_de)
 
 
+def da_dang(sc, a):
+    """Đo mức đa dạng cảnh quay so với mức tối thiểu trong prompt/goc-may.md mục 5."""
+    import csv
+    rows = list(csv.DictReader(io.open(dien.CSV, encoding="utf-8-sig")))
+    n = len(rows)
+    cnt = {"lia": 0, "luot": 0, "bam": 0, "cau": 0, "goc": 0, "rung": 0, "lap": 0}
+    for ma, sp in may.SHOTS.items():
+        tags = set(sp.get("loai", ()))
+        if sp.get("ru", 0) > 0:
+            tags.add("rung")
+        if sp.get("lia"):
+            tags.add("lia")
+        for k in cnt:
+            if k in tags:
+                cnt[k] += 1
+    # đổi tông đột ngột: cảnh có chớp, hoặc đèn chớp
+    ten = [may.SHOTS[r["ma_canh"]]["anh"] for r in rows]
+    dot_ngot = sum(1 for x in ten if isinstance(x, (tuple, list)) and x[0] == "chop") + sum(1 for v in may.DEN_CANH.values() if v[3])
+    doi = sum(1 for i in range(1, n) if (ten[i][0] if isinstance(ten[i], (tuple, list)) else ten[i]) != (ten[i - 1][0] if isinstance(ten[i - 1], (tuple, list)) else ten[i - 1]))
+    # vật chuyển động (không phải người) trong khung ở cảnh tổng
+    tong, co_dong, chi_tiet = 0, 0, {}
+    for r in rows:
+        if r["co_canh"].strip() != "Toàn":
+            continue
+        ma = r["ma_canh"]
+        t0, t1 = dien.TG[ma]
+        dat_thoi_gian(t0 + (t1 - t0) * 0.5)
+        bpy.context.view_layer.update()
+        dem = dong.dem_trong_khung(sc, may.CAM)
+        tong += 1
+        s = sum(dem.values())
+        chi_tiet[ma] = dem
+        if s >= 3:
+            co_dong += 1
+    ket = [("lia + luot (cảnh)", len([1 for sp in may.SHOTS.values() if sp.get("lia") or "luot" in sp.get("loai", ())]), 4),
+           ("bám theo", cnt["bam"], 4), ("cẩu", cnt["cau"], 2), ("góc lạ", cnt["goc"], 8), ("rung nhẹ", cnt["rung"], 3),
+           ("cú lặp", cnt["lap"], 3), ("đổi tông đột ngột", dot_ngot, 3)]
+    print("%-24s %6s %6s" % ("hạng mục", "có", "cần"))
+    loi = 0
+    for ten_, co, can in ket:
+        ok = co >= can
+        loi += 0 if ok else 1
+        print("%-24s %6d %6d %s" % (ten_, co, can, "" if ok else "<-- THIẾU"))
+    pct = 100.0 * co_dong / max(tong, 1)
+    print("%-24s %5.0f%% %5d%% %s" % ("cảnh tổng có vật động", pct, 60, "" if pct >= 60 else "<-- THIẾU"))
+    if pct < 60:
+        loi += 1
+    print("số cảnh %d, đổi tông giữa hai cảnh liền %d, chi tiết cảnh tổng: %s" % (n, doi, chi_tiet))
+    os.makedirs(a.ra, exist_ok=True)
+    json.dump(dict(dem=cnt, dot_ngot=dot_ngot, doi_tong=doi, canh_tong=tong, canh_tong_co_vat_dong=co_dong, chi_tiet=chi_tiet),
+              open(os.path.join(a.ra, "da_dang.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    print("THIẾU %d hạng mục" % loi)
+
+
 def main():
     a = tham_so()
     sc = dung(a)
-    if a.kiem:
+    if a.da_dang:
+        da_dang(sc, a)
+    elif a.kiem:
         kiem(sc, a)
     elif a.chup:
         chup(sc, a)

@@ -60,6 +60,45 @@ def mat(rgb, rough=0.85, emit=0.0, alpha=1.0):
     return m
 
 
+TRANG_THAI = ["binh_thuong", "vui", "ngac_nhien", "so_hai", "buon", "gian_du", "chan_ghet", "ngai_ngung"]
+_ATLAS = {}
+
+
+def mat_duong(ten, da):
+    """Vật liệu mặt 2D vector Rô (bảng 16 ô vẽ bởi ve_mat.py): nền da của nhân vật, nét mực đè lên. Trả (vật liệu, nút mapping)."""
+    import os
+    import bpy
+    if "img" not in _ATLAS:
+        p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tai-nguyen", "mat_duong.png")
+        im = bpy.data.images.load(p)
+        im.alpha_mode = "STRAIGHT"
+        _ATLAS["img"] = im
+    m = bpy.data.materials.new("mat_duong_" + ten)
+    m.use_nodes = True
+    nt = m.node_tree
+    nd = nt.nodes
+    b = nd.get("Principled BSDF")
+    tc = nd.new("ShaderNodeTexCoord")
+    mp = nd.new("ShaderNodeMapping")
+    mp.vector_type = "POINT"
+    mp.inputs["Scale"].default_value = (0.25, 0.25, 1.0)
+    tx = nd.new("ShaderNodeTexImage")
+    tx.image = _ATLAS["img"]
+    tx.interpolation = "Linear"
+    tx.extension = "EXTEND"
+    mx = nd.new("ShaderNodeMix")
+    mx.data_type = "RGBA"
+    r, g, bl = _lin(da)
+    mx.inputs[6].default_value = (r, g, bl, 1)
+    nt.links.new(tc.outputs["UV"], mp.inputs["Vector"])
+    nt.links.new(mp.outputs["Vector"], tx.inputs["Vector"])
+    nt.links.new(tx.outputs["Alpha"], mx.inputs[0])
+    nt.links.new(tx.outputs["Color"], mx.inputs[7])
+    nt.links.new(mx.outputs[2], b.inputs["Base Color"])
+    b.inputs["Roughness"].default_value = 0.85
+    return m, mp
+
+
 def _mesh(kind):
     if kind in _MESH:
         return _MESH[kind]
@@ -70,6 +109,12 @@ def _mesh(kind):
         m.from_pydata(v, [], f)
     elif kind == "plane":
         m.from_pydata([(-.5, -.5, 0), (.5, -.5, 0), (.5, .5, 0), (-.5, .5, 0)], [], [(0, 1, 2, 3)])
+    elif kind == "mat":       # tấm mặt đứng, pháp tuyến +Y, UV phủ kín 0..1
+        m.from_pydata([(-.5, 0, -.5), (.5, 0, -.5), (.5, 0, .5), (-.5, 0, .5)], [], [(0, 3, 2, 1)])
+        uv = m.uv_layers.new(name="UVMap")
+        for lp in m.loops:
+            x, _, z = m.vertices[lp.vertex_index].co
+            uv.data[lp.index].uv = (x + .5, z + .5)
     else:
         bm = bmesh.new()
         if kind == "cyl":
@@ -230,14 +275,16 @@ class Nguoi:
             P.append(_v(ten + ".chan_" + s, "cube", (0, .05, -.345), (.19, .30, .07), rgb=(.12, .1, .1), cha=self.cang[s]))
         P.append(_v(ten + ".than_m", "cube", (0, 0, .30), (.52, .28, .60), rgb=ao, cha=self.than))
         P.append(_v(ten + ".dau_m", "cube", (0, 0, .17), (.34, .34, .34), rgb=da, cha=self.dau))
-        P.append(_v(ten + ".toc", "cube", (0, -.01, .31), (.36, .36, .08), rgb=toc, cha=self.dau))
-        self.mat_o = []
-        for sx in (-1, 1):
-            o = _v(ten + ".mat", "cube", (sx * .08, .172, .20), (.05, .02, .06), rgb=(.02, .02, .02), cha=self.dau)
-            self.mat_o.append(o)
-            P.append(o)
-        self.mieng_o = _v(ten + ".mieng", "cube", (0, .172, .08), (.12, .02, .025), rgb=(.55, .1, .1), cha=self.dau)
-        P.append(self.mieng_o)
+        P.append(_v(ten + ".toc", "cube", (0, -.005, .31), (.36, .37, .08), rgb=toc, cha=self.dau))
+        self.mat_f = None       # tấm mặt 2D vector Rô; bóng ma không có mặt
+        self.mp_f = None
+        self.tt_mac_dinh = "binh_thuong"
+        self._tt = None
+        if not ma:
+            self.mat_f = vat(ten + ".mat", "mat", (0, .1708, .135), (.338, 1.0, .27), rgb=da, cha=self.dau)
+            vm, self.mp_f = mat_duong(ten, da)
+            self.mat_f.material_slots[0].material = vm
+            P.append(self.mat_f)
         if mu == "non_la":
             P.append(_v(ten + ".non", "cone", (0, 0, .43), (.78, .78, .22), rgb=(.82, .7, .35), cha=self.dau))
         elif mu == "mu_ks":
@@ -253,17 +300,24 @@ class Nguoi:
             o.hide_render = not on
             o.hide_viewport = not on
 
-    def bieu_cam(self, mo=0.0, to=0.0):
-        """mo: độ há miệng 0..1; to: độ mở to mắt 0..1 (ngạc nhiên)."""
-        for o in self.mat_o:
-            o.scale = (0.05 * (1 + 0.6 * to), 0.02, 0.06 * (1 + 1.2 * to))
-        self.mieng_o.scale = (0.12 - 0.06 * mo, 0.02, 0.025 + 0.07 * mo)
+    def bieu_cam(self, mo=0.0, to=0.0, tt=None):
+        """Mặt 2D: tt = một trong TRANG_THAI (None: trạng thái mặc định của nhân vật, hoặc ngạc nhiên nếu to > 0,55);
+        mo > 0,5 là miệng mở (đang nói hoặc há)."""
+        if self.mp_f is None:
+            return
+        if tt is None:
+            tt = "ngac_nhien" if to > 0.55 else self.tt_mac_dinh
+        i = TRANG_THAI.index(tt) * 2 + (1 if mo > 0.5 else 0)
+        if i == self._tt:
+            return
+        self._tt = i
+        self.mp_f.inputs["Location"].default_value = ((i % 4) * 0.25, (3 - i // 4) * 0.25, 0.0)
 
     @staticmethod
     def _M3(m):
         return m.to_3x3()
 
-    def dat(self, p, h, hz=None, lean=0.0, dau=(0.0, 0.0), chan=None, tay=None, xoan=0.0):
+    def dat(self, p, h, hz=None, lean=0.0, dau=(0.0, 0.0), chan=None, tay=None, xoan=0.0, lac=0.0):
         """lean > 0 là cúi về phía trước. chan/tay: ('g', (th_L, k_L, th_R, k_R)) góc trực tiếp; ('ik', TL, TR, pole) mục tiêu thế giới (None = buông)."""
         A, B = self.A, self.B
         legs = (0.0, 0.0, 0.0, 0.0)
@@ -273,12 +327,12 @@ class Nguoi:
             hz = max(A * math.cos(legs[0]) + B * math.cos(legs[0] - legs[1]),
                      A * math.cos(legs[2]) + B * math.cos(legs[2] - legs[3]))
         Mg = Matrix.Translation(Vector(p)) @ Matrix.Rotation(h, 4, "Z")
-        Mh = Mg @ Matrix.Translation((0, 0, hz))
-        Mt = Mh @ Matrix.Rotation(-lean, 4, "X") @ Matrix.Rotation(xoan, 4, "Z")
+        Mh = Mg @ Matrix.Translation((lac * 0.04, 0, hz))      # lac: đổi trọng tâm sang bên (-1..1)
+        Mt = Mh @ Matrix.Rotation(xoan, 4, "Z") @ Matrix.Rotation(-lac * 0.5, 4, "Y") @ Matrix.Rotation(-lean, 4, "X")
         self.goc.location = p
         self.goc.rotation_euler = (0, 0, h)
-        self.hong.location = (0, 0, hz)
-        self.than.rotation_euler = (-lean, 0, xoan)
+        self.hong.location = (lac * 0.04, 0, hz)
+        self.than.rotation_euler = (-lean, -lac * 0.5, xoan)
         self.dau.rotation_euler = (dau[0], 0, dau[1])
         M3h = Mh.to_3x3()
         M3t = Mt.to_3x3()

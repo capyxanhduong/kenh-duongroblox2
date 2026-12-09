@@ -331,7 +331,7 @@
   "gc": "hình minh họa đúng chữ; cỏ biến mất, đường mọc ra"
  },
  {
-  "tu": 241,
+  "tu": 240,
   "set": "Bàn đối chiếu (trong nhà)",
   "nv": "tay Dương",
   "co": "Đặc tả",
@@ -342,7 +342,7 @@
   "gc": "ngón tay gạch dưới nhãn (mạch tay chỉ)"
  },
  {
-  "tu": 246,
+  "tu": 245,
   "set": "Con đường cũ (hình dung)",
   "nv": "bóng ma vàng",
   "co": "Toàn",
@@ -353,7 +353,7 @@
   "gc": "bóng ma vàng: những người từng đi trên con đường này"
  },
  {
-  "tu": 254,
+  "tu": 253,
   "set": "Đường ven hồ phía bắc",
   "nv": "Dương đạp xe",
   "co": "Trung",
@@ -364,7 +364,7 @@
   "gc": "giống C22 nhưng cỏ lay và không còn ai"
  },
  {
-  "tu": 262,
+  "tu": 261,
   "set": "Bãi cỏ hoang bờ hồ",
   "nv": "Dương",
   "co": "Trung",
@@ -375,7 +375,7 @@
   "gc": "Dương dừng xe, đưa tay che nắng nhìn quanh"
  },
  {
-  "tu": 268,
+  "tu": 267,
   "set": "Bãi cỏ hoang bờ hồ",
   "nv": "-",
   "co": "Trung",
@@ -386,7 +386,7 @@
   "gc": "cỏ lay: có gió nhưng không có tiếng người"
  },
  {
-  "tu": 276,
+  "tu": 275,
   "set": "Bãi cỏ hoang bờ hồ",
   "nv": "tay Dương",
   "co": "Đặc tả (ngoại lệ CHUA)",
@@ -397,7 +397,7 @@
   "gc": "Dương ngồi xổm gạt cỏ: chỉ có đất"
  },
  {
-  "bd": 54.35,
+  "bd": 52.84,
   "set": "Bãi cỏ hoang bờ hồ",
   "nv": "Dương",
   "co": "Toàn",

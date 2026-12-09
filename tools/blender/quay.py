@@ -1,5 +1,5 @@
-"""Chia khung ra N tiến trình Blender (tối đa 2 theo luật máy 16 GB) rồi chờ xong.
-python quay.py --ra <thư mục khung> [--fps 15 --res 360x640 --mau 8 --tong 56.44 --procs 2 --buoc 1]
+﻿"""Chia khung ra N tiến trình Blender (tối đa 2 theo luật máy 16 GB) rồi chờ xong.
+python quay.py --ra <thư mục khung> [--fps 15 --res 360x640 --mau 8 --tong 54.93 --procs 2 --buoc 1]
 Tiến trình i quay các khung 1+i, 1+i+N*buoc, ... (xen kẽ nên tải đều). --buoc 4 = quay thưa đường máy (THU=4).
 """
 import argparse
@@ -18,7 +18,7 @@ def main():
     p.add_argument("--fps", type=int, default=15)
     p.add_argument("--res", default="360x640")
     p.add_argument("--mau", type=int, default=8)
-    p.add_argument("--tong", type=float, default=56.44)
+    p.add_argument("--tong", type=float, default=54.93)
     p.add_argument("--procs", type=int, default=2)
     p.add_argument("--buoc", type=int, default=1)
     a = p.parse_args()

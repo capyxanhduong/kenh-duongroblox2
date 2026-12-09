@@ -7,7 +7,7 @@ Câu thoại lấy từ giong.json, có sửa các chỗ nghe sai đã chốt (x
 import csv, io, json, sys
 
 # sửa lỗi nghe sai theo chỉ số từ (khớp kich-ban.md)
-SUA = {10: "chừng nào", 22: "Hễ", 99: "cụt,", 167: "rà", 168: "soát", 230: "vẽ"}
+SUA = {10: "chừng nào", 22: "Hễ", 26: "cùng", 99: "cụt,", 167: "rà", 168: "soát", 230: "vẽ", 237: "4 mét"}
 COT = ["ma_canh", "bat_dau_s", "dai_s", "cau_thoai", "nhan_vat", "boi_canh", "co_canh", "goc_may_tieu_cu",
        "muc_chuyen_dong", "anh_sang", "dao_cu", "ghi_chu"]
 

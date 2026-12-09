@@ -1,29 +1,47 @@
-# Prompt và thông số NHÂN VẬT (Đã điền số thật từ V02–V09)
+# Prompt và thông số NHÂN VẬT & DIỄN XUẤT (Chuẩn 10 Video Rô + V02–V09)
 
 > **Luật bắt buộc:** Nhân vật khối kiểu Roblox nhưng **trang phục, tên gọi và tạo hình riêng theo kịch bản**; không dùng tên, logo hoặc Starter Rig/catalog thật của Roblox.
 
 ## 1. Tỷ lệ khối, Kích thước & Hệ thống Xương
-- **Tỷ lệ trong thế giới (`TYLE`):** Nhân vật chính (`Dương`/`Bo`) và bạn đặt hệ số `x0.77` (cao khoảng `~9,72` đơn vị); nhà `x(1.35, 1.35, 1.5)`; sạp hàng `x1.4`. Trẻ con phải thấp hơn người lớn, cửa phải cao hơn đầu người — kiểm tra lại bằng `do_ty_le.py` sau mỗi lần đổi cỡ.
+- **Tỷ lệ trong thế giới (`TYLE`):** Nhân vật chính (`Dương`/`Bo`) và bạn đặt hệ số `x0.77` (cao khoảng `~9,72` đơn vị); nhà `x(1.35, 1.35, 1.5)`; sạp hàng `x1.4`. Trẻ con hoặc nhân vật trong hồi tưởng phải thấp hơn và mặc áo khác màu người lớn (`do_ty_le.py`).
 - **Lưu ý hàm `nv()`:** Khi đổi cỡ nhân vật, phải **nhân với cỡ gốc của rig** (`0,6–0,68`), tránh ghi đè làm em nhỏ cao bằng người lớn.
-- **Bevel & Độ mập:** Các khối thân/tay/chân có bevel nhỏ (`0,07–0,1` cho khối chính) để bắt đèn viền tốt; có thể làm khối mập nhẹ (`x1.2 / 1.16 / 1.07`) cho phong cách đáng yêu gần với mẫu *Rô Tới Chơi* / *Gneef*.
+- **Bevel & Độ mập:** Các khối thân/tay/chân có bevel nhỏ (`0,07–0,1` cho khối chính) để bắt đèn viền tốt; có thể làm khối mập nhẹ (`x1.2 / 1.16 / 1.07`) cho phong cách gần mẫu *Rô Tới Chơi*.
 - **Hệ xương chuẩn (tên không dấu, sai tên sẽ không có tác dụng mà không báo lỗi):**
   `goc`, `than`, `dau`, `tay_tren.L`, `tay_tren.R`, `tay_duoi.L`, `tay_duoi.R`, `dui.L`, `dui.R`, `cang.L`, `cang.R`
   *(Quy ước dấu: `dui` dương = đưa ra trước; `cang` âm = gập gối; `than` / `dau` âm = cúi về trước).*
 
-## 2. Bộ Tư thế & Chuyển động (`Animation`)
-- **Dáng chạy chuẩn (`tools/ba-lo-2/dang_chay.py: chay_that`):**
-  - 8 mốc (đùi, gối) nội suy Catmull-Rom. Chân chịu lực gập thêm `(+24, -50) * chung_sau`.
-  - Độ cao hông tính tự động theo đỉnh thấp nhất của lưới `chan_*` để chân chạm đất thật, cộng cung bay `bay` ở nửa sau bước.
-  - Thông số đang dùng: `bay = 1.4`, `chung_sau = 0.85`; chạy nhanh thêm `manh = 1.08`, `nghieng = 8` (`TOC 20`, `NHIP 3.4` bước/s).
-- **Bộ tư thế & Chuyển động phụ đời thường:**
-  `[Chờ đo từ mẫu — bổ sung góc xương & easing cho: đứng nói chuyện (idle), đi bộ, quay đầu, giật mình, chỉ tay, ngồi]`
+## 2. Bộ Tư thế & Diễn xuất Toàn thân (Cấm đứng cứng `than = 0°`)
 
-## 3. Khuôn mặt, Biểu cảm & Phụ kiện
-- **Khuôn mặt (`mat_duong`):**
-  - Dùng bảng texture PNG nền trong suốt độ phân giải cao (ví dụ `3744x2547` hoặc `1024px+` sắc nét), thay trực tiếp ảnh vật liệu `mat_duong` (không chỉ đặt `sk["bieu_cam"]` vì không đổi mặt).
-  - Bộ biểu cảm tách rõ theo ngữ cảnh: `vui`, `buồn`, `lo`, `ngạc nhiên`, `khắc khổ` (mày cau, nếp nhăn nhẹ, mắt buồn), `hoảng`, `giận`. **Tránh dùng mặt `talk` mặc định cho cảnh hoảng sợ hoặc giận dữ.**
-- **Phụ kiện & Tóc:**
-  - Mọi phụ kiện (mũ, ba lô, vòng, khăn) dựng theo **tư thế nghỉ** rồi gắn cứng vào xương (`deo()`), đặt làm con (parent) của xương để không bay lơ lửng khi tạo dáng.
-  - Khi đội mũ bắt buộc ẩn phần tóc nổi bị xuyên qua mũ.
-  - Khi ẩn nhân vật (`hide_render`), phải ẩn đệ quy toàn bộ vật con (`children_recursive`) để tránh mũ/ba lô bay lơ lửng.
-- **Đặc trưng riêng của kênh (Bo Tóc Đỏ):** Đám mây cảm xúc trên đầu nhân vật (mây mưa khi lo, mặt trời khi vui), đặt màu mây theo nấc (chỉ ghi thuộc tính khi giá trị đổi để không làm chậm render).
+> **Luật diễn xuất:** Tuyệt đối **không** để nhân vật đứng thẳng đuột `0°` rồi chỉ xoay 1 khớp vai giơ tay ngang. Mọi hành động đều phải có chuyển động phối hợp của **`than` + `dau` + `tay`**.
+
+### A. Dáng chạy chuẩn (`chay_that`)
+- 8 mốc (`dui`, `cang`) nội suy Catmull-Rom. Chân chịu lực gập thêm `(+24, -50) * chung_sau`.
+- Độ cao hông tính tự động theo đỉnh thấp nhất của lưới `chan_*` để chân chạm đất thật, cộng cung bay `bay` ở nửa sau bước.
+- Thông số đang dùng: `bay = 1.4`, `chung_sau = 0.85`; chạy nhanh thêm `manh = 1.08`, `nghieng = 8` (`TOC 20`, `NHIP 3.4` bước/s). Khi chạy trốn phải thêm nhịp **ngoái đầu (`dau` xoay `±45°`)** nhìn lại sau.
+
+### B. Năm (5) Tư thế Đời thường Chuẩn Rô (Bắt buộc dùng)
+1. **Đứng nói chuyện (`idle` / `OTS`):** `than` xoay `5°–12°` hướng về người nghe, nhún thở nhẹ (`0,03–0,05` đơn vị); `dau` gật/nghiêng theo câu; hai tay cử chỉ bất đối xứng (tay cao tay thấp, gập khuỷu `tay_duoi -25°` tới `-55°`).
+2. **Cúi ghi chép / Vẽ bản đồ / Soi vật trên bàn:** `than` gập `-18°` tới `-28°`, `dau` cúi `-15°` hướng thẳng ánh mắt vào đầu bút/tờ giấy; tay cầm bút tỳ sát mặt bàn.
+3. **Giật mình / Khựng lại / Bất ngờ:** Giật lùi trọng tâm, `than` ngả sau `+6°–10°`, vai rụt nhẹ, hai `tay_tren` nâng nhanh lên `40°–55°` (`tay_duoi` gập `-65°` thủ trước ngực), kết hợp đổi mặt `ngac_nhien` hoặc `hoang` ngay lập tức.
+4. **Chỉ trỏ / Dẫn hướng:** Toàn thân (`goc`/`than`) xoay `20°` về hướng vật thể; `tay_tren` vươn `65°–80°`, `dau` quay theo hướng ngón tay (kết hợp máy 3/4 sau vai để thấy cả vật được chỉ).
+5. **Ngồi ghế / Ngồi xổm quan sát:** Ngồi ghế dùng `dui +85°`, `cang -85°`; ngồi xổm gạt cỏ/nhặt đồ hạ `goc` thấp sát đất, `dui +105°`, `cang -115°`, `than` gập `-20°` vươn tay chạm mặt đất.
+
+## 3. Khuôn mặt 2D Vector Chuẩn Rô (8 Trạng thái Bắt buộc)
+
+- **Thay thế khối mặt thô:** Cấm dùng 3 hình chữ nhật đen/đỏ làm mặt ở bản Look-dev/Final. Phải dùng **bảng texture 2D vector nét đen dày, mắt trắng to tròn có con ngươi đen** (`3744x2547` hoặc `1024px+` sắc nét) và đổi trực tiếp qua vật liệu `mat_duong`.
+- **Tám (8) biểu cảm chuẩn (đổi ngay giữa câu khi tâm lý đổi):**
+  1. `binh_thuong`: Mắt tròn, miệng ngang/mỉm nhẹ (lúc quan sát, đi bộ).
+  2. `vui / tu_tin`: Mắt cong/nhếch mép cười tươi (lúc đắc ý, ấm áp).
+  3. `ngac_nhien / soc`: Mắt mở to hết cỡ, con ngươi thu nhỏ, miệng chữ O (lúc phát hiện manh mối).
+  4. `so_hai / lo_lang`: Mắt mở to, **giọt mồ hôi xanh** ở thái dương, miệng méo (lúc bị rượt, trốn).
+  5. `buon / rung_rung`: Lông mày xếch xuống, **vệt nước mắt xanh** chảy dọc má (lúc hối hận, chia ly).
+  6. `gian_du`: Lông mày nhíu chữ V, **ký hiệu gân đỏ `#`** trên trán, miệng nhe răng.
+  7. `chan_ghet / buon_non`: **Sắc mặt tái xanh** vùng mũi/má, miệng trề xuống.
+  8. `ngai_ngung`: **Má ửng hồng** nhẹ, mắt liếc né tránh.
+- **Tránh dùng mặt `talk` mặc định cho cảnh hoảng sợ, sốc hoặc giận dữ.**
+
+## 4. Phụ kiện, Đạo cụ Cầm tay & Nhân vật Xuyên suốt
+- **Nhân vật cố định:** Mỗi tập neo từ **2–3 nhân vật chính** xuyên suốt từ giây đầu tới giây cuối; tránh dùng 7–8 người lạ mặt vô danh cho các cảnh minh họa.
+- **Phụ kiện & Tóc:** Mọi phụ kiện (mũ, ba lô, kính, khăn, bút, còng, tờ giấy) dựng theo **tư thế nghỉ** rồi gắn cứng vào xương (`deo()`), đặt làm con (`parent`) của xương để không bay lơ lửng khi tạo dáng.
+- **Đội mũ & Ẩn nhân vật:** Khi đội mũ bắt buộc ẩn phần tóc nổi xuyên qua mũ; khi ẩn nhân vật (`hide_render`) phải ẩn đệ quy toàn bộ vật con (`children_recursive`).
+- **Tạo hình hồi tưởng:** Nhân vật lúc nhỏ/quá khứ phải thu nhỏ cỡ + đổi trang phục khác hẳn hiện tại để khán giả nhận biết ngay trong `0,5 s`.
