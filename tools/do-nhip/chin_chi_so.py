@@ -2,7 +2,8 @@
 
 python chin_chi_so.py <video.mp4 | thư mục> [...] [--tu <thu_muc_tu>] [--ra <bang.csv>]
 --tu : thư mục chứa mốc từ "<tên video không đuôi>.json" (danh sách {"w","s","e"} hoặc {"words": [...]}) để tính từ mỗi phút.
-       Tạo mốc từ bằng phien_am_nhieu.py (faster-whisper large-v3) hoặc dùng moc.json của phim mình.
+       Tạo mốc từ bằng faster-whisper large-v3 (vad_filter=True, min_silence_duration_ms=200), lưu JSON cùng tên video.
+Cần: pip install opencv-python numpy (phần đo nằm trong do_nhip.py cùng thư mục).
 --ra : ghi thêm ra CSV.
 
 Định nghĩa (xem chuan-nhip-camera.md):
