@@ -46,3 +46,9 @@
 - **Khung đêm tối đen hoặc kho lưu trữ bị nhiễu hạt xám:** Tăng `World` lên `>= 1.25`, thêm đèn `AREA` nội thất + đèn ấm cạnh nhân vật.
 - **Mảng trắng loá trên đá / kính lồng đục:** Giảm độ bóng bề mặt (`roughness = 0.72` cho đá), ẩn lồng kính ở cảnh đặc tả cận.
 - **Cháy sáng hành lang / ô cửa:** Hạ cường độ đèn trong nhà và giữ cửa sổ `emission <= 0.55`.
+
+## 4. Bài học dựng thật (gộp từ nhật ký 2026-12-10)
+- Người đối diện máy phải được **nắng chiếu từ phía máy**; để nắng sau lưng thì mặt ngả xanh, xỉn.
+- Mái che trên đầu nhân vật chặn nắng làm cả cảnh xỉn: bỏ mái, thay bằng vách hoặc dải cờ phía sau.
+- Cảnh cận mặt cần thấy mặt 2D rõ: trời chuyển sắc, đèn viền, chỉnh bão hoà theo từng cảnh.
+- Trong nhà không rải hạt bụi hay lá bay.

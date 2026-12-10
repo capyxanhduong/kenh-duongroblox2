@@ -125,3 +125,13 @@ Mỗi video phải có đủ các loại sau, và mỗi loại xuất hiện nhi
   8. **Pull-back kết thúc:** Kéo máy lùi từ 1–2 người ra toàn cảnh lớn để khép video.
 
 * **Chuẩn 3 Lớp / Cảnh (`~1,5 s`) & Tiền cảnh:** Mọi cảnh Trung/Cận ưu tiên có tiền cảnh nhẹ (mép bàn, vai, khung cửa, cột đèn) và đủ 3 lớp: `[1. Máy có easing + tiền cảnh] + [2. Diễn xuất toàn thân + mặt 2D] + [3. Nền/đạo cụ chuyển động]`.
+
+## 7. Bài học dựng thật (gộp từ nhật ký, video "con đường làng", 2026-12-09/10)
+
+* **Mạch xuyên suốt** để các cảnh không rời rạc (chủ sở hữu chê bản chỉ đẩy/kéo cùng độ cao là "không có hồn"): chọn một cử chỉ truyền từ người này sang người khác (tay chỉ), một màu mang nghĩa (vàng = người còn nhớ), và ít nhất một cặp cảnh lặp bố cục nhưng đổi tông (ấm rồi lạnh).
+* **Mỗi cảnh một ngôn ngữ máy khác cảnh trước**, và người luôn đang làm gì đó (ngoái, che nắng, ngồi xổm, bê đồ, vẫy, khoá tủ), đạo cụ đổi trạng thái (chữ hiện dần, tiền rơi, nhà tan).
+* **Cảnh đối thoại, phản ứng, chỉ trỏ:** người 55–75% chiều cao khung.
+* **Tính khung:** cảm biến dọc 36 mm thì chiều cao khung tại khoảng cách d là `d*36/tiêu cự` (người 1,72 m chiếm 40% khung ở 35 mm, cách 4,18 m).
+* **Lia nhanh không có mờ chuyển động** khi đặt máy theo từng khung không keyframe (EEVEE không có vận tốc): nếu lia trông giật thì đổi cách làm.
+* **Soát che khuất bằng đo, không nhìn một ảnh giữa cảnh:** bắn tia từ máy tới mặt, tay, chữ ở mọi khung của cảnh; lỗi người chắn đạo cụ và tay che chữ chỉ lộ ở cuối cảnh. Người của cảnh sau không được vào sớm trước khi cắt.
+* **Vật động ở cảnh toàn** phải là vật gắn trong thế giới (cây, cờ, quạt, cửa, cỏ); không dựa vào vụn lá bay gắn theo máy (chủ sở hữu bắt bỏ).

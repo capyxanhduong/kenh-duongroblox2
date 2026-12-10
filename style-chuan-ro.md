@@ -47,3 +47,8 @@
 2. **Cổng 2 — Blockout (Khối thô) + Test 15–20s:** Quay thưa cả đường máy (`THU=4`) kiểm tra xuyên tường, đâm người/cây, chân chạm đất, tỷ lệ khung `55–75%` cảnh phản ứng và không gian có tiền cảnh.
 3. **Cổng 3 — Ảnh tĩnh ghép toàn phim (có mã cảnh):** Soi đủ 5 lỗi: khung 1 màu/tối mờ, vật che mặt, vật lơ lửng, vật không gắn parent, sai vật liệu sàn/tường.
 4. **Cổng 4 — Render Final & Tự chấm:** Xuất `540p <= 25 MB` + tự chấm độc lập (`tu-cham-diem-video.md`).
+
+## 7. Soát trước khi gửi chủ sở hữu (gộp từ nhật ký)
+- Chạy kiểm va chạm mọi khung của cảnh vừa sửa; mặt, tay, chữ đo che khuất bằng bắn tia.
+- Mức tối thiểu đa dạng cảnh quay và mạch xuyên suốt: `prompt/goc-may.md` mục 5 và 7.
+- Hình phải đúng `kinh-nghiem/tham-chieu-hinh.md` (khối nhựa sạch, không PBR; vật liệu thủ tục kiểu vữa, vân của bản Look-dev cũ đã bị thay).

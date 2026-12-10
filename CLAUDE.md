@@ -37,7 +37,7 @@ Chỉ mở thêm `prompt/*`, `chuan-nhip-camera.md`, hoặc `kinh-nghiem/*` khi 
 ## Thư mục đầu ra (tách khỏi repo cũ)
 - Mọi video render, khung PNG và giọng đọc của repo này để riêng trong `C:\Projects\kenh-duongroblox2-out\<ten-video>\` (không dùng `C:\Projects\kenh-botocdo-out\` của repo cũ). Thư mục này nằm ngoài repo, không commit.
 
-## Ghi nhớ bền (gọn nhưng đủ ý)
-- Chỉ ghi **kinh nghiệm làm video** vào `kinh-nghiem/nhat-ky-nhanh.md` (lời chủ sở hữu + cách hiểu `[suy luận]` + số đo/lệnh thật). **Không** ghi lỗi cài đặt/kết nối công cụ hay API vào nhật ký.
-- "Gọn" = bỏ chữ thừa và ý lặp, **không** bớt thông tin kỹ thuật.
-- Sau mỗi cụm việc hoặc trước khi nén phiên (`/compact`), gộp bài học mới vào `style-chuan-ro.md` / `prompt/*`, commit và push (không push file `.mp4` hay file nặng).
+## Ghi nhớ bền
+1. Tự động ghi ngay 1 dòng vào `kinh-nghiem/nhat-ky-nhanh.md` (đuôi `| chưa`) ngay sau mỗi góp ý/duyệt của chủ sở hữu hoặc lỗi hệ thống cần tránh lặp lại (không ghi lỗi cài đặt/cú pháp vặt, không hỏi lại).
+2. Trước khi `git commit` hoặc `/compact`, bắt buộc gộp mọi dòng `| chưa` vào file chuẩn (`style-chuan-ro.md`, `prompt/*`, `kinh-nghiem/tham-chieu-hinh.md`) rồi đổi thành `| có: <file>`.
+3. Xong mỗi tập video, dọn `kinh-nghiem/nhat-ky-nhanh.md` chỉ giữ tối đa 20 dòng mới nhất (các bài học dài hạn đã gộp có thể tóm 1 dòng vào `kinh-nghiem/README.md`).
