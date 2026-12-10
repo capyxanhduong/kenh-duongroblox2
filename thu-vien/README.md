@@ -7,3 +7,6 @@ Chỗ liệt kê những thứ có thể dùng lại ngay cho video sau (không 
 - **Asset CC0/CC BY** đã tải (tên, nguồn, giấy phép).
 - **Script**: xem `tools/`.
 Nếu tệp .blend nặng: ghi đường dẫn và dung lượng, **không commit**; ưu tiên commit script tạo lại.
+
+## Đã có
+- **[Thư viện nhân vật sống](nhan-vat/README.md):** 13 nhân vật, 24 khuôn mặt, 20 cảm xúc kèm dáng, luật cho nhân vật có hồn, ảnh tra cứu.

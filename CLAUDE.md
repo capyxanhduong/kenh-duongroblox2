@@ -8,6 +8,7 @@ Repo này **độc lập**. Ngôn ngữ làm việc với chủ sở hữu: **ti
 2. **Mở xem 3 ảnh trong `kinh-nghiem/anh-mau-ro/`** (đọc ảnh thật, không chỉ đọc mô tả).
 3. Đọc `prompt/the-gioi.md`, `prompt/vat-lieu-texture.md` và mục 0 của `prompt/nhan-vat.md` (Dương tóc đỏ, dùng rig có sẵn).
 4. Trước khi gửi ảnh cho chủ sở hữu, đặt cạnh ảnh mẫu và tự soát theo mục 5 của `tham-chieu-hinh.md`.
+5. **Cảnh có người:** đọc `thu-vien/nhan-vat/README.md` và mở xem ảnh trong `thu-vien/nhan-vat/anh/`. Dùng đúng dàn nhân vật, 24 mặt, 20 cảm xúc ở đó; nhân vật phải **sống** (chớp mắt, nói, thở, mặt và dáng đổi cùng nhau). Không dựng người bằng khối tay.
 Cấm: vật liệu PBR tả thực, đèn lồng, câu đối, phong cách phố cổ.
 
 ## Bắt đầu mỗi phiên (tiết kiệm token)

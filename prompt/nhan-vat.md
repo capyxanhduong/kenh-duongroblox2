@@ -21,6 +21,20 @@
 | Biểu cảm (`bieu_cam`) | 0 bình thường, 1 vui, 2 bất ngờ, 3 buồn, 4 lo lắng. Sau khi đặt giá trị phải `update_tag()` rồi `frame_set` |
 | Nạp trong script | `goc_pho_ro.goi_duong()`: động tác **không** đi kèm collection, phải nạp thêm vào `actions` |
 
+**Mọi nhân vật khác dùng cùng bộ tạo hình với Dương** (chủ sở hữu chê người khối dựng tay là lệch chất). Dàn nhân vật, đồng phục `dong_phuc_doi` của Dương, cách gọi trong script: `thu-vien/nhan-vat/README.md`.
+**Bẫy:** phải gọi Dương (`goi_duong`, thay áo) TRƯỚC mọi nhân vật khác, nếu không hàm thay áo sửa nhầm áo người nạp trước.
+
+## 0b. BIỂU CẢM VÀ DIỄN XUẤT chuẩn Rô (chủ sở hữu yêu cầu "đa dạng, có hồn", 2026-12-10)
+
+Học từ 71 khung cận trong 3 video mẫu: mắt trắng to có con ngươi **biết liếc**, lông mày dày đổi mạnh, miệng đổi hình liên tục, thêm dấu cảm xúc (nước mắt, mồ hôi, gân giận, má hồng, mắt nhắm tịt `> <`).
+
+- **Bộ 24 mặt:** `tools/blender/ve_mat_ro.py` vẽ ra `tai-nguyen/mat_ro/<mã>.png` (mỗi nhân vật một bảng, giữ kính, ria, nếp nhăn riêng).
+  binh_thuong, vui, cuoi_tit, cuoi_nua, tu_man, ngac_nhien, hoang, khoc_oa, rung_rung, buon, gian, quat, dau, nghi_ngo, met, liec, ngai, quyet_tam, nham (chớp mắt), noi_a, noi_o, noi_e (nói), to_mo, chan_ghet.
+- **20 cảm xúc có dáng đi kèm:** `tools/blender/dien_xuat.py`, `dien(arm, mã, cảm_xúc)`; `giu_dang=True` nếu chỉ đổi mặt khi đang đi.
+- **Luật:** không để nhân vật đứng thẳng mặt thường quá 1 cảnh; mỗi câu thoại đổi ít nhất một trong mặt hoặc dáng; cảnh hai người thì **hai cảm xúc khác nhau** (người kể cười, người nghe nghi ngờ); khi nói đổi luân phiên noi_a, noi_o, noi_e theo âm tiết; chớp mắt (nham) 3–4 giây một lần.
+- Cho nhân vật sống theo thời gian: `song(arm, mã, cảm_xúc, t, noi=True, pha=...)` gọi mỗi khung. Mục 0b thay cho bộ 8 mặt cũ ở mục 3.
+- Xem bảng thử: `blender -b -P tools/blender/xem_bieu_cam.py -- <thư mục ra>`.
+
 ## 1. Tỷ lệ khối, Kích thước & Hệ thống Xương
 - **Tỷ lệ trong thế giới (`TYLE`):** Nhân vật chính (`Dương`/`Bo`) và bạn đặt hệ số `x0.77` (cao khoảng `~9,72` đơn vị); nhà `x(1.35, 1.35, 1.5)`; sạp hàng `x1.4`. Trẻ con hoặc nhân vật trong hồi tưởng phải thấp hơn và mặc áo khác màu người lớn (`do_ty_le.py`).
 - **Lưu ý hàm `nv()`:** Khi đổi cỡ nhân vật, phải **nhân với cỡ gốc của rig** (`0,6–0,68`), tránh ghi đè làm em nhỏ cao bằng người lớn.

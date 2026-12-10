@@ -339,42 +339,69 @@ def dung():
     thung_go(2.15, 3.3, 1.15, 0.4)
     chau_cay(2.20, 4.2, "#F7D32B", 1.0)
     sap_trai_cay(2.95, 10.1)
-    # người nền
-    for i, (ten, p, h, ao, quan) in enumerate((("a", (-2.9, 8.2, 0.12), math.pi * 1.45, "#7B4FC9", "#2B2B3A"),
-                                               ("b", (0.8, 12.5, 0), math.pi * 0.96, "#2FA05A", "#3A2E22"),
-                                               ("c", (-0.7, 17.0, 0), 0.1, "#F2961B", "#26344F"),
-                                               ("e", (2.7, 13.4, 0.12), math.pi * 0.62, "#E8506E", "#2B2B3A"))):
-        c = nen.Nguoi(ten, ao=hx(ao), quan=hx(quan), toc=(.08, .05, .03))
-        c.hien(True)
-        sw = 0.42 if i in (1, 2) else 0.06
-        c.dat(p, h, chan=("g", (sw, 0.12, -sw, 0.35 * (sw > 0.2))), tay=("g", (-sw, 0.3, sw, 0.3)))
-        c.bieu_cam(0.0, 0.0, "vui")
     nui()
     for x, y, z, to in ((-26, 150, 34, 1.35), (20, 170, 52, 1.7), (-8, 150, 70, 1.0), (48, 160, 30, 1.1), (-60, 160, 62, 1.2)):
         may(x, y, z, to)
 
 
-def goi_duong(vi_tri, huong, dong_tac="duong_di_bo", khung=7, bieu_cam=1, cao=1.75):
+def goi_duong(vi_tri, huong, dong_tac="duong_di_bo", khung=7, bieu_cam=1, cao=1.75, trang_phuc="thun_do_soc"):
     """Gộp rig Dương, mặc bộ chuẩn, đặt vào cảnh (mét). huong: góc quay quanh Z, 0 = nhìn về +Y."""
     with bpy.data.libraries.load(os.path.join(DUONG, "duong_rig.blend")) as (src, dst):
         dst.collections = ["Duong"]
         dst.actions = [dong_tac]          # động tác không đi kèm collection, phải gọi riêng
     nen.SC.collection.children.link(dst.collections[0])
     import doi_trang_phuc
-    doi_trang_phuc.mac("", "thun_do_soc")
+    doi_trang_phuc.mac("", trang_phuc)
     arm = bpy.data.objects["Duong"]
     s = cao / 12.62
     arm.scale = (s, s, s)
     arm.location = vi_tri
     arm.rotation_mode = "XYZ"
     arm.rotation_euler = (0, 0, huong)
-    act = bpy.data.actions[dong_tac]
+    act = dst.actions[0]
     arm.animation_data_create()
     arm.animation_data.action = act
     arm.animation_data.action_slot = act.slots[0]
     arm["bieu_cam"] = bieu_cam
     arm.update_tag()
     nen.SC.frame_set(khung)
+    return arm
+
+
+# nhân vật phụ (cùng khung xương với Dương): mã, cao (m), vị trí, hướng (0 = nhìn +Y), động tác, biểu cảm
+PHU = [
+    ("me", 1.68, (-1.50, 4.9, 0.0), math.pi * 1.18, "duong_dung", 1),
+    ("ba_tu", 1.62, (-2.15, 9.2, 0.12), math.pi * 1.30, "duong_dung", 1),
+    ("nho_1", 1.22, (0.98, 5.3, 0.0), math.pi * 0.90, "duong_di_bo", 1),
+    ("nho_2", 1.16, (1.36, 6.5, 0.0), math.pi * 0.86, "duong_di_bo", 1),
+    ("tai_xe", 1.80, (0.70, 10.2, 0.0), math.pi * 1.03, "duong_di_bo", 0),
+    ("thay", 1.82, (-1.30, 12.4, 0.0), 0.08, "duong_di_bo", 0),
+]
+
+
+def goi_phu(ma, cao, vi_tri, huong, dong_tac, bieu_cam):
+    """Gộp một nhân vật phụ, co về đúng chiều cao rồi đặt vào cảnh."""
+    with bpy.data.libraries.load(os.path.join(D, "tai-nguyen", "nhan_vat", ma + ".blend")) as (src, dst):
+        dst.collections = [ma]
+        dst.actions = [dong_tac]
+    col = dst.collections[0]
+    nen.SC.collection.children.link(col)
+    arm = next(o for o in col.all_objects if o.type == "ARMATURE")
+    arm.location = (0, 0, 0)
+    arm.rotation_mode = "XYZ"
+    arm.rotation_euler = (0, 0, 0)
+    bpy.context.view_layer.update()
+    dinh = max((o.matrix_world @ Vector(c)).z for o in col.all_objects if o.type == "MESH" for c in o.bound_box)
+    k = cao / dinh
+    arm.scale = tuple(v * k for v in arm.scale)
+    arm.location = vi_tri
+    arm.rotation_euler = (0, 0, huong)
+    act = dst.actions[0]
+    arm.animation_data_create()
+    arm.animation_data.action = act
+    arm.animation_data.action_slot = act.slots[0]
+    arm["bieu_cam"] = bieu_cam
+    arm.update_tag()
     return arm
 
 
@@ -412,6 +439,7 @@ def anh_sang():
     mat_troi((-0.55, 0.42, -0.72), (1.0, 0.84, 0.60), 5.0, 1.2)      # nắng chéo từ trên, bên phải sau máy
     mat_troi((0.7, 0.35, -0.35), (0.82, 0.88, 1.0), 1.05, 20, False)  # đèn trời phụ
     mat_troi((0.25, -0.8, -0.55), (1.0, 0.95, 0.85), 1.7, 4)         # viền tóc và vai
+    mat_troi((0.08, 0.93, -0.22), (1.0, 0.93, 0.84), 0.85, 40, False)  # hắt mặt từ phía máy để biểu cảm rõ
 
 
 # (tên, vị trí máy, điểm nhìn, tiêu cự, điểm lấy nét, khẩu độ)
@@ -432,6 +460,13 @@ def main():
     anh_sang()
     pos = Vector((0.05, 3.0, 0.0))
     goi_duong(tuple(pos), math.atan2(-(GOC[0][1][0] - pos.x), GOC[0][1][1] - pos.y) + 0.22)
+    for nv in PHU:
+        goi_phu(*nv)
+    nen.SC.frame_set(7)
+    quay_cac_goc(GOC, ra, res, mau_, chon)
+
+
+def quay_cac_goc(ds_goc, ra, res, mau_, chon=None):
     sc = nen.SC
     cd = bpy.data.cameras.new("may_pho")
     cd.sensor_fit = "VERTICAL"
@@ -461,7 +496,7 @@ def main():
     g.links.new(bc.outputs["Image"], out.inputs["Image"])
     sc.compositing_node_group = g
     os.makedirs(ra, exist_ok=True)
-    for i, (ten, p, nhin, lens, net, f) in enumerate(GOC, 1):
+    for i, (ten, p, nhin, lens, net, f) in enumerate(ds_goc, 1):
         if chon and i not in chon:
             continue
         cam.location = p
@@ -476,4 +511,5 @@ def main():
         print("GOC", ten, flush=True)
 
 
-main()
+if __name__ == "__main__":
+    main()
