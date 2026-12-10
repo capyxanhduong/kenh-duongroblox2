@@ -178,7 +178,7 @@ def xay(chua, ngau_nhien=7):
             d = rnd.uniform(5, 7)
             w = rnd.uniform(5, 7.5)
             h = rnd.uniform(3.2, 4.4)
-            off = S_W / 2 + rnd.uniform(3.2, 5.5) + d / 2
+            off = S_W / 2 + rnd.uniform(2.5, 3.3) + d / 2
             px, py = x, yc + sg * off
             ok = not chua(px, py, 3.5 + w / 2)
             for r in (HQ_RECT, ALLEY_H, ALLEY_N):
@@ -187,12 +187,12 @@ def xay(chua, ngau_nhien=7):
             if abs(py - yc) < S_W / 2 + 3.0:
                 ok = False
             for (qx, qy) in cx:
-                if math.hypot(px - qx, py - qy) < 6.8:
+                if math.hypot(px - qx, py - qy) < 6.2:
                     ok = False
             if ok:
                 cx.append((px, py))
                 nha("p%d_%d" % (sg, int(s)), px, py, w, d, h, rnd.choice(cols), roof=rnd.choice([(.62, .22, .15), (.35, .30, .28), (.45, .20, .12)]))
-            s += rnd.uniform(7, 10)
+            s += rnd.uniform(6.3, 7.4)
     # -------- cây
     tr = []
     tries = 0

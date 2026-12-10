@@ -39,3 +39,11 @@ Nắng một hướng chéo từ trên, bóng sắc vừa; trời `#117AEA` (đ�
 ## 6. Tệp dựng
 `tools/blender/goc_pho_ro.py`: góc phố mẫu theo chuẩn này.
 `tools/blender/the_gioi_ro.py`: phủ chuẩn này lên thế giới phim 37 cảnh (giữ bố cục và góc máy): mặt tiền, thêm tầng lầu, bó vỉa, cột dây, hàng quán, rào hồ, sân đội, hẻm có dây phơi, cây bo tròn, mây khối, núi ba lớp. **Bẫy:** núi xa phải chừa vùng ba phòng trong nhà (x = 200), nếu không vòm núi lọt vào phòng.
+
+## 7. Chống "đơn sơ" (chủ sở hữu chê 2026-12-10)
+Mảng màu phẳng trên khối trơn là chưa đạt. Mức tối thiểu (`tools/blender/chi_tiet_ro.py`):
+- Mặt đất có vân loang, đường nứt, sỏi, lá rụng, cụm cỏ (vẽ thủ tục, không ảnh).
+- Tường có từng viên gạch, ván ghép hoặc gờ đá góc; mỗi căn một chất liệu.
+- Nhà hai tầng sát đường, ban công có cột và chậu hoa, biển treo, máy lạnh, bồn nước trên mái, thêm một dãy nhà cao phía sau.
+- Cờ giăng ngang phố, đèn đường treo hoa, cột điện dây võng, hàng quán.
+- Nắng ấm mạnh, trời phụ yếu để bóng đậm; trời xanh có mây bồng; làm mờ hậu cảnh (khẩu 1,4–2,8, cảnh đọc chữ khép 5–6).

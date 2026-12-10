@@ -10,6 +10,7 @@ import random
 import bpy
 from mathutils import Vector
 
+import chi_tiet_ro
 import goc_pho_ro as pho
 import nen
 import the_gioi as tg
@@ -488,6 +489,7 @@ def them(chua):
     _tan_cay()
     _bui_hoa(chua)
     _may_nui()
+    chi_tiet_ro.them(chua)
 
 
 def _tru_so():
@@ -509,16 +511,65 @@ def _tru_so():
 
 
 # ---------------------------------------------------------------- ánh sáng
+# cảnh cần đọc chữ rõ: khép khẩu để không mờ
+NET_SAU = {"C09": 5.6, "C15": 5.6, "C16": 6.0, "C17": 5.0, "C21": 5.6, "C25": 5.0, "C29": 5.6, "C31": 5.6, "C37": 4.0, "C30": 5.0, "C12": 6.0, "C07": 6.0, "C01": 6.0}
+
+
+def _may_bong(world):
+    """Mây bồng vẽ thẳng lên trời bằng nhiễu: bầu trời có hình khối ở mọi góc máy, kể cả khi mây khối nằm ngoài khung."""
+    nt = world.node_tree
+    nd, L = nt.nodes, nt.links
+    bg = nd.get("Background")
+    mau_troi = bg.inputs["Color"].links[0].from_socket
+    huong = nd.new("ShaderNodeTexCoord").outputs["Generated"]
+    det = nd.new("ShaderNodeMapping")
+    det.inputs["Scale"].default_value = (1.0, 1.0, 2.3)      # mây dẹt theo phương đứng
+    L.new(huong, det.inputs["Vector"])
+
+    def nhieu(scale, lo, hi):
+        n = nd.new("ShaderNodeTexNoise")
+        n.inputs["Scale"].default_value = scale
+        n.inputs["Detail"].default_value = 7.0
+        n.inputs["Roughness"].default_value = 0.62
+        L.new(det.outputs["Vector"], n.inputs["Vector"])
+        r = nd.new("ShaderNodeMapRange")
+        r.inputs["From Min"].default_value = lo
+        r.inputs["From Max"].default_value = hi
+        L.new(n.outputs["Fac"], r.inputs["Value"])
+        return r.outputs["Result"]
+
+    def tron(fac, a, mau):
+        x = nd.new("ShaderNodeMix")
+        x.data_type = "RGBA"
+        L.new(fac, x.inputs[0])
+        L.new(a, x.inputs[6])
+        x.inputs[7].default_value = mau
+        return x.outputs[2]
+
+    day = nhieu(2.6, 0.50, 0.60)
+    c = tron(day, mau_troi, (0.93, 0.93, 0.96, 1))
+    sang = nd.new("ShaderNodeMath")
+    sang.operation = "MULTIPLY"
+    L.new(day, sang.inputs[0])
+    L.new(nhieu(5.5, 0.47, 0.62), sang.inputs[1])
+    c = tron(sang.outputs[0], c, (1.15, 1.12, 1.08, 1))
+    L.new(c, bg.inputs["Color"])
+
+
 def anh_sang(may):
-    may.ANH["sang"] = ((1.0, .90, .72), 4.6, 42, 140, hx("#B4E0EE"), 0.85)
-    may.ANH["sangB"] = ((1.0, .90, .72), 4.6, 42, 320, hx("#B4E0EE"), 0.85)
-    may.ANH["xien"] = ((1.0, .84, .60), 4.4, 28, 200, hx("#B4E0EE"), 0.85)
+    may.ANH["sang"] = ((1.0, .86, .62), 5.6, 38, 140, hx("#B4E0EE"), 0.62)
+    may.ANH["sangB"] = ((1.0, .86, .62), 5.2, 38, 320, hx("#B4E0EE"), 0.68)
+    may.ANH["xien"] = ((1.0, .80, .52), 5.4, 27, 200, hx("#B4E0EE"), 0.62)
+    may.ANH["som"] = ((1.0, .78, .52), 5.2, 20, 120, hx("#FFF0CC"), 0.66)
+    may.ANH["chieu"] = ((1.0, .68, .36), 5.0, 16, 250, hx("#F9CB8C"), 0.52)
     for k in ("sang", "sangB", "xien"):
-        may.SKY_TOP[k] = hx("#117AEA")
-    may.ANH["som"] = ((1.0, .80, .56), 4.2, 20, 120, hx("#FBE0B0"), 0.8)
-    may.ANH["chieu"] = ((1.0, .72, .42), 4.0, 16, 250, hx("#F9CB8C"), 0.7)
-    may.SKY_TOP["som"] = hx("#2F84E4")
-    may.SKY_TOP["chieu"] = hx("#3A78CE")
+        may.SKY_TOP[k] = hx("#3D93E8")
+    may.SKY_TOP["som"] = hx("#4E9EEE")
+    for n in may.WORLD.node_tree.nodes:          # chuyển màu trời gọn sát chân trời, phía trên xanh rõ
+        if n.type == "MAP_RANGE":
+            n.inputs["From Max"].default_value = 0.55
+    _may_bong(may.WORLD)
+    may.SKY_TOP["chieu"] = hx("#336CC2")
     L = bpy.data.lights.new("hat_mat", "SUN")
     L.use_shadow = False
     L.color = (1.0, 0.93, 0.84)
@@ -532,11 +583,24 @@ def anh_sang(may):
         fwd = may.CAM.rotation_quaternion @ Vector((0, 0, -1))
         d = Vector((fwd.x, fwd.y, 0)).normalized() if abs(fwd.x) + abs(fwd.y) > 1e-4 else Vector((0, 1, 0))
         hat.rotation_euler = Vector((d.x, d.y, -0.25)).normalized().to_track_quat("-Z", "Y").to_euler()
-        L.energy = 0.85 if may.ngoai_troi(ma) else 0.25
+        L.energy = 0.62 if may.ngoai_troi(ma) else 0.22
 
     def dat_grade(ma, t):
         grade_goc(ma, t)
         s = may.GRADE.inputs["Saturation"]
         s.default_value = s.default_value * 1.12
 
-    may.dat_rim, may.dat_grade = dat_rim, dat_grade
+    may_goc = may.dat_may
+
+    def dat_may(ma, t):
+        kq = may_goc(ma, t)
+        nen.TAP["phong"].hide_render = ma == "C01"       # cảnh bay cao: giấu ba phòng đặt ngoài rìa
+        pos, look = kq[0], kq[1]
+        xa = max(0.3, (look - pos).length)
+        dof = may.CAM.data.dof
+        dof.use_dof = True
+        dof.focus_distance = xa
+        dof.aperture_fstop = NET_SAU.get(ma, 1.4 if xa < 3.0 else 2.0 if xa < 8.0 else 2.8)
+        return kq
+
+    may.dat_rim, may.dat_grade, may.dat_may = dat_rim, dat_grade, dat_may
