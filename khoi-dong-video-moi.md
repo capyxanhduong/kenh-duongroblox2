@@ -3,6 +3,7 @@
 Mục tiêu: phiên mới đọc nhanh, không hỏi lại thuật ngữ hay thông số đã chốt. Chủ sở hữu chỉ cần đưa **đề tài/kịch bản**, **file giọng**, và **duyệt qua từng cổng**.
 
 ## 1. Đọc theo thứ tự (4 tệp cốt lõi)
+**Trước khi dựng hình:** đọc `kinh-nghiem/tham-chieu-hinh.md` và mở xem ảnh trong `kinh-nghiem/anh-mau-ro/`.
 1. `style-chuan-ro.md` (thông số tổng hợp để dựng ngay).
 2. `CLAUDE.md` (luật kênh, phân công 3 AI).
 3. `tu-dien-chu-so-huu.md` (cách nói tắt của chủ sở hữu).

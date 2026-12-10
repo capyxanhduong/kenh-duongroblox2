@@ -38,7 +38,7 @@
 - **Typography / Phụ đề:** Font sans-serif đậm màu `#FFFFFF`, viền đen dày + bóng đổ; từ khóa nhấn màu `#FF3B1F`; hiển thị cụm `1–3` từ tại `68–72%` chiều cao khung (nằm trên vùng an toàn `22%` đáy).
 
 ## 5. Nhân vật, Mặt 2D & Chuyển động (`prompt/nhan-vat.md`)
-- **Tỷ lệ & Vật liệu:** Khối có bevel nhỏ (`0,07–0,1`), PBR CC0 (`Poly Haven`, `1K` cho nền). `TYLE` mặc định: nhân vật chính `x0.77` (`~9,72` đơn vị), nhà `x(1.35, 1.35, 1.5)`, sạp `x1.4`. Trẻ con thấp hơn người lớn, cửa cao hơn đầu người (`do_ty_le.py`).
+- **Tỷ lệ & Vật liệu:** Khối nhựa sạch, bevel nhỏ (`0,07–0,1`), chi tiết bằng hình học; **cấm PBR tả thực** (`prompt/vat-lieu-texture.md`, `prompt/the-gioi.md`). `TYLE` mặc định: nhân vật chính `x0.77` (`~9,72` đơn vị), nhà `x(1.35, 1.35, 1.5)`, sạp `x1.4`. Trẻ con thấp hơn người lớn, cửa cao hơn đầu người (`do_ty_le.py`).
 - **Xương & Diễn xuất toàn thân:** Xương không dấu (`goc, than, dau, tay_tren.L/R, tay_duoi.L/R, dui.L/R, cang.L/R`). **Cấm** giữ trục `than` thẳng đứng `0°` chỉ xoay 1 cánh tay; bắt buộc dùng 5 tư thế đời thường (gập người ghi chép, giật lùi rụt vai, xoay người chỉ trỏ, idle OTS, ngồi xổm). Dáng chạy `chay_that`: `bay=1.4`, `chung_sau=0.85` (`TOC 20`, `NHIP 3.4 bước/s`).
 - **Mặt 2D Vector Rô & Phụ kiện:** Dùng hệ mặt 2D nét đen dày, mắt trắng to có con ngươi đen (8 trạng thái rõ rệt gồm mồ hôi, nước mắt, gân giận, mặt tái xanh, má hồng) thay trực tiếp qua `mat_duong`; phụ kiện gắn xương ở tư thế nghỉ (`deo()`); ẩn cả con (`children_recursive`) khi ẩn nhân vật.
 

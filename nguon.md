@@ -6,7 +6,7 @@ Các nguồn (video, kênh, bài viết, tài sản) tìm được cho kênh. **
 |---|---|---|---|---|---|---|---|---|
 | 2026-11-26 | YT | chưa ghi URL | Rô tới chơi | "Quả bóng nằm sau hàng rào" (10,7 triệu xem) | nhiều lượt xem nhất trong 9 video tiếng Việt đã đo; nhịp và máy quay vừa phải | chuẩn chính nhịp, camera | đã phân tích | cần bổ sung URL |
 | 2026-11-26 | YT | chưa ghi URL | Rô tới chơi | "Cần được gọi tên" (9,2 triệu xem) | truyện mẹ hy sinh thầm, giống truyện mình; camera rất êm | chuẩn phụ đoạn đêm và cảm xúc | đã phân tích | cần bổ sung URL |
-| 2026-11-25 | web | polyhaven.com | Poly Haven | texture, bầu trời | CC0 | vật liệu PBR, HDRI | đã dùng | ghi CREDITS.txt từng asset |
+| 2026-11-25 | web | polyhaven.com | Poly Haven | texture, bầu trời | CC0 | không dùng cho hình (cấm PBR từ 2026-12-10) | bỏ | |
 
 Trạng thái: `mới` → `đã xem` → `đã phân tích` → `đã dùng làm tham khảo` → `bỏ`.
 

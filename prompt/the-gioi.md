@@ -1,11 +1,40 @@
-# Prompt và thông số THẾ GIỚI / BỐI CẢNH
+# THẾ GIỚI chuẩn Rô (chủ sở hữu chốt 2026-12-10)
 
-Mỗi bối cảnh (set) ghi đủ để dựng lại giống hệt. Mẫu một mục:
-## <tên set> (ví dụ: đường quê miền Tây ban ngày; nhà gỗ ban đêm; sân trường)
-- Prompt/chỉ đạo thật đã dùng (nguyên văn nếu có):
-- Mô tả bố cục: tiền, trung, hậu cảnh; đạo cụ (liệt kê); kích thước chính (mét):
-- Vật liệu và texture: tên, nguồn (Poly Haven id...), độ phân giải, tỉ lệ lặp, bản đồ normal/roughness:
-- Cây, cỏ, hoa, mây, nước, mưa: cách tạo (instancing, hạt, hình học), mật độ, thông số:
-- Ánh sáng riêng của set: xem `anh-sang.md`:
-- Tệp dựng (tên .blend hoặc script tạo ra nó), kích thước tệp, có commit vào repo không (không nếu nặng; ghi cách tạo lại):
-- Lỗi đã gặp và cách sửa:
+Đọc cùng `kinh-nghiem/tham-chieu-hinh.md` (phải xem ảnh mẫu) và `prompt/vat-lieu-texture.md`.
+
+## 1. Một câu
+Thị trấn đồ chơi khối nhựa Roblox, sạch, màu bão hoà, nắng rõ bóng; **đẹp nhờ chi tiết hình học**, không nhờ ảnh vật liệu thật.
+
+## 2. LUẬT CẤM
+- **Cấm vật liệu PBR tả thực** (ảnh chụp gạch, vữa, ngói, đá cuội, gỗ; tải từ Poly Haven hay nơi khác).
+- **Cấm đèn lồng, câu đối, cổng tam quan, mái đao cong, không khí phố cổ.**
+- Cấm đồng cỏ, đường, sàn trống chiếm quá nửa khung mà không có vật gì.
+- Cấm đường chân trời trống.
+
+## 3. Chi tiết bắt buộc ở mỗi góc phố
+| Thành phần | Cách dựng |
+|---|---|
+| Đường | mặt nhựa một màu, vạch kẻ nổi mỏng, nắp cống |
+| Vỉa hè **bó vỉa** | vỉa hè cao hơn đường; hàng viên bó vỉa rời, có khe, xen hai màu ở khúc cua; gạch lát chia ô bằng khe |
+| Nhà | 2 tầng trở lên xen nhà 1 tầng; mỗi căn một màu; chân tường khác màu; chỉ phân tầng nổi |
+| **Cửa sổ thụt sâu** | hốc lùi vào tường 0,15–0,25 m, khung dày bao quanh, kính xanh có gạch chéo sáng, bậu cửa nhô ra, đố chia ô |
+| Cửa ra vào | khung nổi, cánh ghép ván bằng khối, tay nắm, bậc thềm |
+| **Mái hiên** | bạt sọc hai màu, mép lượn bằng khối nhỏ, hai thanh đỡ chéo |
+| Mái nhà | hàng ngói là khối bậc thang hoặc gờ nổi, diềm mái, máng nước |
+| **Cột điện có dây** | cột bê tông, xà ngang, sứ, 3–4 dây võng nối các cột, hộp công tơ |
+| Biển hiệu | tấm nổi có viền, chữ tiếng Việt thật đọc được |
+| Sinh hoạt | sạp hàng, thùng, ghế, xe đạp, xe máy, chậu cây, thùng rác; vài người đi lại |
+| **Mây** | **khối trắng** ghép từ nhiều hộp bo tròn, đáy phẳng, 2–3 cỡ, phát sáng nhẹ |
+| **Núi** | **bo tròn, nhiều lớp** (ít nhất 3): lớp gần xanh đậm, lớp xa nhạt và ngả lam |
+| Cây | thân khối, tán là chùm khối bo tròn 2–3 sắc xanh |
+
+## 4. Bố cục
+- Ba lớp: tiền cảnh (cột, mép sạp, bụi cây sát mép khung) + trung cảnh (nhân vật, mặt tiền) + hậu cảnh (dãy nhà xa, cây, núi, mây).
+- Cảnh trung: nhân vật 55–75% chiều cao khung. Vùng an toàn: tránh 18% đáy (phụ đề) và 15% mép phải.
+- Nhà hai bên tạo hành lang; trời hở khoảng 1/4–1/3 khung.
+
+## 5. Ánh sáng
+Nắng một hướng chéo từ trên, bóng sắc vừa; trời `#117AEA` (đỉnh) xuống `#84C7E7` (chân trời); đèn trời phụ nhạt. Chi tiết theo cảm xúc: `prompt/anh-sang.md`.
+
+## 6. Tệp dựng
+`tools/blender/goc_pho_ro.py`: góc phố mẫu theo chuẩn này.

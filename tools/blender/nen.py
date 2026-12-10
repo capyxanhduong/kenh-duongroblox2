@@ -135,6 +135,11 @@ def _proc(m, b, kieu, c):
         nhan(khoang(nhieu(7, 3), 0.92, 1.07))
         nhan(khoang(nhieu(80, 3), 0.94, 1.05))
         b.inputs["Roughness"].default_value = 0.7
+    elif kieu == "nuoc":        # mặt hồ gợn sóng
+        nhan(khoang(nhieu(0.05, 3), 0.85, 1.18))
+        nhan(khoang(nhieu(0.5, 2, 0.5, (1.0, 3.0, 1.0)), 0.93, 1.09))
+        gồ = (nhieu(0.9, 3, 0.55, (1.0, 2.5, 1.0)), 0.35)
+        b.inputs["Roughness"].default_value = 0.8
     else:                       # nhe
         nhan(khoang(nhieu(9, 3), 0.93, 1.07))
     L.new(cur, b.inputs["Base Color"])
@@ -237,6 +242,12 @@ def _mesh(kind):
             bmesh.ops.rotate(bm, verts=bm.verts, cent=(0, 0, 0), matrix=Matrix.Rotation(math.pi / 4, 3, "Z"))
         elif kind == "ico":
             bmesh.ops.create_icosphere(bm, subdivisions=1, radius=.5)
+        elif kind == "ico2":       # tán lá, bụi cây: khối nhiều mặt hơn
+            bmesh.ops.create_icosphere(bm, subdivisions=2, radius=.5)
+        elif kind == "cau":        # cầu mềm (mây)
+            bmesh.ops.create_icosphere(bm, subdivisions=3, radius=.5)
+            for f in bm.faces:
+                f.smooth = True
         bm.to_mesh(m)
         bm.free()
     m.update()
@@ -245,9 +256,33 @@ def _mesh(kind):
     return m
 
 
+def _mesh_bo(s):
+    """Khối hộp bo cạnh: dựng đúng kích thước thật, vát cạnh bán kính đều, rồi co về khối đơn vị để o.scale vẫn dùng được cho hoạt ảnh."""
+    key = "bo_%.2f_%.2f_%.2f" % tuple(s)
+    if key in _MESH:
+        return _MESH[key]
+    r = min(0.045, 0.16 * min(s))
+    bm = bmesh.new()
+    bmesh.ops.create_cube(bm, size=1.0)
+    bmesh.ops.scale(bm, vec=Vector(s), verts=bm.verts)
+    bmesh.ops.bevel(bm, geom=list(bm.edges), offset=r, segments=2, profile=0.6, affect="EDGES", clamp_overlap=True)
+    bmesh.ops.scale(bm, vec=Vector((1.0 / s[0], 1.0 / s[1], 1.0 / s[2])), verts=bm.verts)
+    m = bpy.data.meshes.new(key)
+    bm.to_mesh(m)
+    bm.free()
+    m.update()
+    m.materials.append(None)
+    _MESH[key] = m
+    return m
+
+
 def vat(ten, kind="cube", loc=(0, 0, 0), scale=(1, 1, 1), rot=(0, 0, 0), rgb=(.7, .7, .7), cha=None, ntap=None,
         rough=0.85, emit=0.0, alpha=1.0, chan=False, kieu=None):
-    o = bpy.data.objects.new(ten, _mesh(kind))
+    if kind == "cube" and min(scale) >= 0.07 and max(scale) <= 30:
+        luoi = _mesh_bo(scale)
+    else:
+        luoi = _mesh(kind)
+    o = bpy.data.objects.new(ten, luoi)
     (TAP[ntap] if ntap else SC.collection).objects.link(o)
     o.location = loc
     o.rotation_euler = rot
@@ -392,7 +427,7 @@ class Nguoi:
         self.tt_mac_dinh = "binh_thuong"
         self._tt = None
         if not ma:
-            self.mat_f = vat(ten + ".mat", "mat", (0, .1708, .135), (.338, 1.0, .27), rgb=da, cha=self.dau)
+            self.mat_f = vat(ten + ".mat", "mat", (0, .1712, .137), (.300, 1.0, .245), rgb=da, cha=self.dau)
             vm, self.mp_f = mat_duong(ten, da)
             self.mat_f.material_slots[0].material = vm
             P.append(self.mat_f)

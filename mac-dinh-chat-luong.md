@@ -12,7 +12,7 @@
 | Tốc độ nói | `~290–305 từ/phút` | đã đo |
 | Giọng đọc | Chủ sở hữu gửi file vào (bỏ VoiceStudio); mốc từ bằng `faster-whisper large-v3` (`vad_filter=True`) | đã chốt (08/12) |
 | Âm thanh | `loudnorm` mục tiêu `-15 LUFS`, đỉnh `<= -1 dBTP`; giọng rõ trên SFX (~25 dB lúc có lời) | đã đo |
-| Texture & Bevel | PBR CC0 (`Poly Haven`, `1K` nền); bevel nhỏ `0,07–0,1` cho khối chính | đã đo |
+| Vật liệu & Bevel | khối nhựa sạch, chi tiết bằng hình học, **cấm PBR tả thực** (`prompt/vat-lieu-texture.md`); bevel nhỏ `0,07–0,1` cho khối chính | chủ sở hữu chốt 2026-12-10 |
 | Đèn EEVEE | `shadow_pool_size = 1024`; đèn phụ/trang trí đặt `use_shadow = False`; cảnh đêm `World >= 1.25` + đèn ấm `700W` cạnh người | đã đo (V02/V09) |
 | Mặt nhân vật | Texture PNG nền trong suốt độ phân giải cao, thay ảnh vật liệu `mat_duong` | đã đo (V08) |
 | Bản gửi điện thoại | `540p <= 25 MB` | đã chốt |

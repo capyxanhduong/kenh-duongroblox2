@@ -1,0 +1,479 @@
+"""Góc phố mẫu chuẩn Rô (prompt/the-gioi.md) với Dương tóc đỏ lấy từ rig (prompt/nhan-vat.md mục 0).
+Khối nhựa sạch, chi tiết bằng hình học: bó vỉa, cửa sổ khung thụt sâu, mái hiên sọc, cột điện dây võng, mây khối, núi bo ba lớp.
+Không dùng ảnh vật liệu PBR.
+blender -b -P goc_pho_ro.py -- <thư mục ra> [540x960] [16] [góc, vd 1,2]"""
+import math
+import os
+import random
+import sys
+
+import bmesh
+import bpy
+from mathutils import Vector
+
+D = os.path.dirname(os.path.abspath(__file__))
+DUONG = os.path.join(D, "tai-nguyen", "duong")
+sys.path.insert(0, D)
+sys.path.insert(0, DUONG)
+import nen
+from nen import vat, thanh, chu
+
+rnd = random.Random(11)
+
+
+def hx(s):
+    return tuple(int(s[i:i + 2], 16) / 255.0 for i in (1, 3, 5))
+
+
+def khoi(loc, size, mau, rot=(0, 0, 0), kind="cube", rough=0.52, emit=0.0):
+    return vat("k", kind, loc, size, rot, rgb=hx(mau), rough=rough, emit=emit)
+
+
+_BO = {}
+
+
+def bo_tron(loc, size, mau, r=0.3, emit=0.0, rot=(0, 0, 0), rough=0.8):
+    """Hộp bo tròn mạnh (mây, tán cây, bụi)."""
+    key = (tuple(round(v, 2) for v in size), round(r, 2))
+    if key not in _BO:
+        bm = bmesh.new()
+        bmesh.ops.create_cube(bm, size=1.0)
+        bmesh.ops.scale(bm, vec=Vector(size), verts=bm.verts)
+        bmesh.ops.bevel(bm, geom=list(bm.edges), offset=min(r, 0.48 * min(size)), segments=4, profile=0.5, affect="EDGES", clamp_overlap=True)
+        for f in bm.faces:
+            f.smooth = True
+        m = bpy.data.meshes.new("bo")
+        bm.to_mesh(m)
+        bm.free()
+        m.materials.append(None)
+        _BO[key] = m
+    o = bpy.data.objects.new("bo", _BO[key])
+    nen.SC.collection.objects.link(o)
+    o.location = loc
+    o.rotation_euler = rot
+    s = o.material_slots[0]
+    s.link = "OBJECT"
+    s.material = nen.mat(hx(mau), rough, emit, 1.0)
+    return o
+
+
+# ------------------------------------------------------------ mặt tiền (mặt phẳng x = xf, quay ra đường theo hướng n = +1 / -1)
+def cua_so(xf, n, y, z, rong=0.9, cao=1.05, khung="#F4EFE4"):
+    """Cửa sổ thụt sâu: khung dày nhô 0,18 m quanh ô kính nằm sát tường, đố chia ô, bậu nhô, vệt sáng chéo."""
+    khoi((xf + n * 0.015, y, z), (0.03, rong, cao), "#3F8FC4", rough=0.18)
+    for dz in (-cao / 2 - 0.06, cao / 2 + 0.06):
+        khoi((xf + n * 0.09, y, z + dz), (0.18, rong + 0.26, 0.13), khung)
+    for dy in (-rong / 2 - 0.065, rong / 2 + 0.065):
+        khoi((xf + n * 0.09, y + dy, z), (0.18, 0.13, cao), khung)
+    khoi((xf + n * 0.05, y, z), (0.05, 0.07, cao), khung)
+    khoi((xf + n * 0.05, y, z + cao * 0.16), (0.05, rong, 0.07), khung)
+    khoi((xf + n * 0.034, y - rong * 0.2, z - cao * 0.14), (0.006, 0.08, cao * 0.5), "#A9DEF7", (0.62, 0, 0))
+    khoi((xf + n * 0.034, y - rong * 0.07, z - cao * 0.20), (0.006, 0.04, cao * 0.34), "#A9DEF7", (0.62, 0, 0))
+    khoi((xf + n * 0.16, y, z - cao / 2 - 0.17), (0.32, rong + 0.42, 0.10), "#E6D8B8")
+
+
+def cua_di(xf, n, y, mau, khung="#F4EFE4"):
+    khoi((xf + n * 0.015, y, 1.12), (0.03, 1.02, 2.2), "#2A1B12")
+    for i in range(5):
+        khoi((xf + n * 0.05, y - 0.40 + i * 0.20, 1.10), (0.05, 0.185, 2.12), mau)
+    for z in (0.45, 1.75):
+        khoi((xf + n * 0.085, y, z), (0.03, 0.96, 0.10), "#5A3720")
+    khoi((xf + n * 0.11, y + 0.30, 1.08), (0.07, 0.09, 0.09), "#F2C23A", rough=0.3)
+    for dy in (-0.60, 0.60):
+        khoi((xf + n * 0.11, y + dy, 1.18), (0.22, 0.15, 2.36), khung)
+    khoi((xf + n * 0.12, y, 2.40), (0.26, 1.40, 0.17), khung)
+    khoi((xf + n * 0.30, y, 0.06 + 0.14), (0.42, 1.5, 0.12), "#CFC4AA")
+
+
+def mai_hien(xf, n, y, rong, z, mau1, mau2="#FBF6EA"):
+    so = max(4, int(rong / 0.26))
+    b = rong / so
+    for i in range(so):
+        yy = y - rong / 2 + b * (i + 0.5)
+        m = mau1 if i % 2 == 0 else mau2
+        khoi((xf + n * 0.50, yy, z), (1.05, b, 0.08), m, (0, n * 0.38, 0))
+        khoi((xf + n * 0.99, yy, z - 0.29), (0.07, b, 0.17), m)
+        khoi((xf + n * 0.99, yy, z - 0.40), (0.07, b * 0.58, 0.09), m)
+    for dy in (-rong / 2 + 0.06, rong / 2 - 0.06):
+        thanh("do_hien", (xf, y + dy, z - 0.55), (xf + n * 0.85, y + dy, z - 0.18), 0.05, hx("#3A4048"))
+
+
+def bien(xf, n, y, z, chu_, nen_mau, rong=1.8):
+    khoi((xf + n * 0.12, y, z), (0.12, rong + 0.14, 0.62), "#F7E7B0")
+    khoi((xf + n * 0.19, y, z), (0.05, rong, 0.48), nen_mau)
+    chu(chu_, (xf + n * 0.225, y, z), (math.pi / 2, 0, n * math.pi / 2), 0.29, (1.0, 0.98, 0.90), extrude=0.012)
+
+
+def lan_can(xf, n, y, rong, z, mau):
+    khoi((xf + n * 0.42, y, z), (0.86, rong, 0.12), "#E9DCC0")
+    so = int(rong / 0.19)
+    for i in range(so + 1):
+        khoi((xf + n * 0.80, y - rong / 2 + 0.05 + i * (rong - 0.1) / so, z + 0.40), (0.07, 0.07, 0.70), mau)
+    khoi((xf + n * 0.80, y, z + 0.78), (0.13, rong, 0.10), mau)
+    for dy in (-rong / 2 + 0.15, rong / 2 - 0.15):
+        thanh("do_bc", (xf, y + dy, z - 0.45), (xf + n * 0.55, y + dy, z - 0.05), 0.08, hx(mau))
+
+
+def tuong_gach(xf, n, y0, y1, z0, z1, mau_vien):
+    """Viên gạch nổi rải trên mặt tường (hoa văn bằng hình học)."""
+    z = z0 + 0.10
+    hang = 0
+    while z < z1 - 0.08:
+        y = y0 + 0.20 + (0.17 if hang % 2 else 0.0)
+        while y < y1 - 0.18:
+            if rnd.random() < 0.52:
+                khoi((xf + n * 0.014, y, z), (0.028, 0.31, 0.13), rnd.choice(mau_vien))
+            y += 0.345
+        z += 0.165
+        hang += 1
+
+
+def tuong_van(xf, n, y0, y1, z0, z1, mau_van):
+    z = z0 + 0.12
+    i = 0
+    while z < z1 - 0.05:
+        khoi((xf + n * 0.022, (y0 + y1) / 2, z), (0.045, y1 - y0 - 0.06, 0.215), mau_van[i % len(mau_van)])
+        z += 0.24
+        i += 1
+
+
+def mai_ngoi(xf, n, y0, y1, z, mau=("#C2432D", "#AC3826")):
+    """Mái dốc đưa ra đường, hàng ngói là gờ nổi."""
+    cy, ly = (y0 + y1) / 2, y1 - y0 + 0.35
+    for k in range(6):
+        khoi((xf + n * (0.62 - k * 0.30), cy, z + 0.10 + k * 0.17), (0.42, ly, 0.15), mau[k % 2])
+        for i in range(int(ly / 0.34)):
+            khoi((xf + n * (0.79 - k * 0.30), cy - ly / 2 + 0.2 + i * 0.34, z + 0.14 + k * 0.17), (0.12, 0.24, 0.13), mau[(k + 1) % 2])
+    khoi((xf + n * 0.80, cy, z + 0.01), (0.12, ly + 0.05, 0.14), "#F4EFE4")
+
+
+def nha(n, xf, y0, y1, tang, mau, kieu="phang", phu=(), cua="#2E7D8C", hien=None, ten=None, mai=False):
+    """n = hướng mặt tiền (+1: nhà bên trái quay sang phải)."""
+    cy, ly = (y0 + y1) / 2, y1 - y0
+    cao = 0.15 + 2.85 * tang
+    khoi((xf - n * 1.7, cy, cao / 2), (3.4, ly - 0.04, cao), mau)
+    khoi((xf + n * 0.03, cy, 0.32), (0.10, ly, 0.50), "#7E746A")
+    if kieu == "gach":
+        tuong_gach(xf, n, y0, y1, 0.6, cao, phu)
+    if kieu == "van":
+        tuong_van(xf, n, y0, y1, 0.6, cao, phu)
+    for dy in (y0 + 0.07, y1 - 0.07):
+        khoi((xf + n * 0.07, dy, cao / 2), (0.16, 0.16, cao), "#F4EFE4")
+    yd = cy - ly * 0.22
+    cua_di(xf, n, yd, cua)
+    cua_so(xf, n, cy + ly * 0.22, 1.55, min(1.35, ly * 0.32), 1.15)
+    if hien:
+        mai_hien(xf, n, cy, ly - 0.35, 2.70, hien)
+    if ten:
+        bien(xf, n, cy, 3.18, ten[0], ten[1], min(2.2, ly - 1.0))
+    for t in range(1, tang):
+        z = 0.15 + 2.85 * t
+        khoi((xf + n * 0.10, cy, z), (0.24, ly + 0.04, 0.17), "#F4EFE4")
+        so = 2 if ly < 4.2 else 3
+        for i in range(so):
+            cua_so(xf, n, y0 + ly * (i + 0.5) / so, z + 1.62, 0.78, 1.15)
+        if t == 1 and not ten:
+            lan_can(xf, n, cy, ly - 0.5, z + 0.30, "#8A5530")
+    if mai:
+        mai_ngoi(xf, n, y0, y1, cao)
+    else:
+        khoi((xf + n * 0.14, cy, cao + 0.08), (0.34, ly + 0.10, 0.18), "#F4EFE4")
+        khoi((xf + n * 0.04, cy, cao + 0.33), (0.18, ly, 0.34), mau)
+        khoi((xf + n * 0.08, cy, cao + 0.54), (0.28, ly + 0.06, 0.10), "#F4EFE4")
+
+
+# ------------------------------------------------------------ đường phố
+def duong_pho():
+    khoi((-0.1, 30, -0.30), (3.8, 90, 0.52), "#6E6F73", rough=0.75)
+    for i in range(24):
+        khoi((-0.1, -4 + i * 2.6, -0.035), (0.13, 1.3, 0.02), "#F7E9A8", rough=0.6)
+    for i in range(7):          # vạch qua đường
+        khoi((-1.62 + i * 0.51, 4.75, -0.033), (0.30, 1.35, 0.018), "#F6F1E4", rough=0.6)
+    khoi((0.95, 6.4, -0.032), (0.78, 0.78, 0.02), "#565C66", kind="cyl")
+    khoi((0.95, 6.4, -0.024), (0.58, 0.58, 0.015), "#7B828D", kind="cyl")
+    for s, x0, rong in ((-1, -2.0, 1.75), (1, 1.8, 1.75)):
+        khoi((x0 + s * (rong / 2 + 0.12), 30, -0.20), (rong + 0.2, 90, 0.52), "#8F8470", rough=0.7)
+        y = -6.0
+        while y < 40:       # gạch lát vỉa hè chia ô bằng khe
+            for k in range(3):
+                khoi((x0 + s * (0.24 + (k + 0.5) * 0.57), y, 0.085), (0.545, 0.545, 0.07), rnd.choice(["#DCCCAA", "#D3C19C", "#E4D6B6"]), rough=0.7)
+            y += 0.57
+        y, i = -6.0, 0
+        while y < 40:       # bó vỉa: viên rời, khúc gần xen đỏ trắng
+            mau = ("#E8503A" if i % 2 else "#F6F1E4") if 6.0 < y < 12.0 else "#EDE5D0"
+            khoi((x0 + s * 0.09, y, 0.075), (0.22, 0.56, 0.22), mau, rough=0.65)
+            y += 0.59
+            i += 1
+    khoi((-24, 30, -0.45), (36, 90, 0.5), "#62B832", rough=0.9)
+    khoi((24, 30, -0.45), (35, 90, 0.5), "#62B832", rough=0.9)
+    khoi((0, 90, -0.45), (90, 40, 0.5), "#57AC2C", rough=0.9)
+
+
+def cot_dien(x, y, cao=6.4):
+    khoi((x, y, cao / 2), (0.22, 0.22, cao), "#B9BDC2", kind="cyl", rough=0.7)
+    khoi((x, y, 0.35), (0.30, 0.30, 0.45), "#F2C23A", kind="cyl")
+    for z, w in ((cao - 0.18, 1.1), (cao - 0.62, 0.8)):
+        khoi((x, y, z), (w, 0.11, 0.11), "#6B4A30")
+        for dx in (-w / 2 + 0.08, w / 2 - 0.08):
+            khoi((x + dx, y, z + 0.12), (0.10, 0.10, 0.15), "#F4F1E8", kind="cyl", rough=0.3)
+    khoi((x + 0.17, y, 2.5), (0.18, 0.34, 0.48), "#E7E9EC")
+    khoi((x + 0.27, y, 2.56), (0.02, 0.20, 0.16), "#3F8FC4", rough=0.2)
+
+
+def day_dien(a, b, vong=0.38, doan=12):
+    pts = []
+    for i in range(doan + 1):
+        u = i / doan
+        p = Vector(a).lerp(Vector(b), u)
+        p.z -= vong * 4 * u * (1 - u)
+        pts.append(p)
+    for p, q in zip(pts, pts[1:]):
+        thanh("day", tuple(p), tuple(q), 0.022, hx("#202429"))
+
+
+def cay(x, y, to=1.0):
+    khoi((x, y, 0.9 * to), (0.30 * to, 0.30 * to, 1.8 * to), "#8A5530")
+    mau = ["#3FA62E", "#57BF35", "#2F8F25", "#74CF3E"]
+    bo_tron((x, y, 2.35 * to), (1.7 * to, 1.7 * to, 1.35 * to), mau[0], 0.5 * to)
+    for k in range(6):
+        a = k * 1.05
+        bo_tron((x + 0.72 * to * math.cos(a), y + 0.72 * to * math.sin(a), (2.15 + (k % 3) * 0.33) * to), (0.95 * to, 0.95 * to, 0.85 * to), mau[1 + k % 3], 0.34 * to)
+    bo_tron((x + 0.1, y, 3.15 * to), (1.05 * to, 1.05 * to, 0.8 * to), mau[3], 0.34 * to)
+
+
+def chau_cay(x, y, hoa="#F2557A", to=1.0):
+    khoi((x, y, 0.12 + 0.19 * to), (0.38 * to, 0.38 * to, 0.38 * to), "#C9603A")
+    khoi((x, y, 0.12 + 0.39 * to), (0.45 * to, 0.45 * to, 0.07 * to), "#DB7448")
+    for dx, dy, dz, s in ((0, 0, .60, .38), (-.14, .05, .52, .26), (.15, -.04, .54, .27), (.03, .1, .76, .24)):
+        bo_tron((x + dx * to, y + dy * to, 0.12 + dz * to), (s * to, s * to, s * to), "#3FA62E", s * to * 0.35)
+    for dx, dy, dz in ((-.12, -.14, .72), (.16, -.1, .66), (.02, -.12, .88)):
+        bo_tron((x + dx * to, y + dy * to, 0.12 + dz * to), (.11 * to, .11 * to, .11 * to), hoa, .05 * to)
+
+
+def thung_go(x, y, to=1.0, xoay=0.0):
+    khoi((x, y, 0.12 + 0.27 * to), (0.54 * to, 0.54 * to, 0.54 * to), "#C98A45", (0, 0, xoay))
+    for z in (0.06, 0.48):
+        khoi((x, y, 0.12 + z * to), (0.58 * to, 0.58 * to, 0.08 * to), "#8A5530", (0, 0, xoay))
+
+
+def sap_trai_cay(x, y):
+    khoi((x, y, 0.62), (0.85, 1.5, 0.12), "#C98A45")
+    for dx in (-0.35, 0.35):
+        for dy in (-0.65, 0.65):
+            khoi((x + dx, y + dy, 0.36), (0.09, 0.09, 0.50), "#8A5530")
+    for i in range(36):
+        px, py = x - 0.28 + (i % 4) * 0.19, y - 0.62 + (i // 4) * 0.155
+        bo_tron((px, py, 0.76), (0.15, 0.14, 0.14), ["#F2961B", "#E8412F", "#9CC62E"][(i // 12) % 3], 0.06, rough=0.45)
+    khoi((x, y, 1.45), (0.07, 0.07, 1.65), "#D9D9D9")
+    for i in range(8):
+        a = i * math.pi / 4
+        khoi((x + 0.48 * math.cos(a), y + 0.48 * math.sin(a), 2.22), (0.98, 0.76, 0.07), "#E8412F" if i % 2 else "#FBF6EA", (0, 0.20, a))
+
+
+def may(x, y, z, to):
+    """Mây khối trắng: hộp bo tròn ghép lại, đáy phẳng."""
+    for dx, w, h in ((-5.2, 5.0, 2.6), (-1.6, 6.2, 4.6), (3.0, 5.6, 3.7), (6.8, 4.2, 2.2), (0.4, 11.5, 1.7)):
+        bo_tron((x + dx * to, y + rnd.uniform(-1, 1), z + h * to / 2), (w * to, 3.2 * to, h * to), "#FFFFFF", 1.4 * to, emit=0.62)
+
+
+def nui():
+    """Núi bo tròn ba lớp (vòm tròn chồng nhau), càng xa càng nhạt và ngả lam."""
+    for y, mau, sang, rong, cao, n in ((60, "#2F9A3A", 0.03, 19, 7.5, 9), (90, "#46A98C", 0.15, 27, 15, 9), (128, "#8CC6DC", 0.34, 38, 27, 9)):
+        for i in range(n):
+            x = (i - n // 2) * rong * 0.66 + rnd.uniform(-3, 3)
+            h = cao * rnd.uniform(0.6, 1.15)
+            o = vat("nui", "cau", (x, y + rnd.uniform(-3, 3), -1.0), (rong * rnd.uniform(0.85, 1.15), 14, h * 2), rgb=hx(mau), rough=0.95, emit=sang)
+            vat("nui_dinh", "cau", (x + rong * 0.16, y - 1.5, -1.0), (rong * 0.6, 12, h * 1.55), rgb=tuple(min(1.0, v * 1.1) for v in hx(mau)), rough=0.95, emit=sang)
+
+
+def dung():
+    nen.khoi_tao()
+    duong_pho()
+    gach = ["#B9561F", "#D9793A", "#A94C1C"]
+    van = ["#B97A43", "#A86A36", "#C4874E"]
+    # bên trái (quay sang phải)
+    nha(1, -3.75, 0.2, 4.3, 2, "#F2B52E", hien=None, cua="#2E7D8C", mai=True)
+    nha(1, -3.95, 4.35, 9.0, 2, "#C9692E", "gach", gach, cua="#2F5E9E", hien="#1F8FD0", ten=("BÁNH MÌ", "#C42F1E"))
+    nha(1, -3.75, 9.05, 13.0, 3, "#35A79C", cua="#8A3A2A", mai=True)
+    nha(1, -3.95, 13.05, 17.6, 2, "#A86A36", "van", van, cua="#2E7D8C", hien="#E8412F", ten=("TẠP HOÁ", "#1F5FA8"))
+    nha(1, -3.75, 17.65, 21.5, 2, "#E87A8C", cua="#2F5E9E", mai=True)
+    nha(1, -3.85, 21.55, 26.0, 3, "#F0E0BE", cua="#8A3A2A", hien="#3C8C5A")
+    # bên phải (quay sang trái)
+    nha(-1, 3.80, 0.4, 5.1, 2, "#F2961B", cua="#2F5E9E", hien="#E8412F", mai=True)
+    nha(-1, 3.60, 5.2, 9.6, 1, "#5BB4E8", cua="#B0402C", hien="#F2961B", ten=("SỬA XE", "#2E7D46"), mai=True)
+    nha(-1, 3.80, 9.7, 14.2, 2, "#C9692E", "gach", gach, cua="#2E7D8C", mai=False)
+    nha(-1, 3.60, 14.3, 18.4, 2, "#F2D04A", cua="#2F5E9E", hien="#1F8FD0", ten=("NƯỚC MÍA", "#3C8C5A"))
+    nha(-1, 3.80, 18.5, 23.0, 3, "#A86A36", "van", van, mai=True)
+    nha(-1, 3.65, 23.1, 27.5, 2, "#E8E2D2", cua="#8A3A2A", mai=True)
+    for y in (32.0, 38.5, 45.0):
+        for x in (-8.5, -4.8, 5.2, 9.0):
+            cay(x + rnd.uniform(-.8, .8), y + rnd.uniform(-1.5, 1.5), rnd.uniform(1.0, 1.6))
+    # cột điện và dây
+    cot = [(-2.22, 3.9), (-2.22, 12.2), (-2.22, 20.6), (-2.22, 29.0)]
+    for x, y in cot:
+        cot_dien(x, y)
+    cot_dien(2.04, 7.6, 5.6)
+    cot_dien(2.04, 16.0, 6.0)
+    for (x0, y0), (x1, y1) in zip([(-2.22, -4.0)] + cot, cot):
+        for dx, z in ((-0.47, 6.34), (0.47, 6.34), (0.32, 5.9)):
+            day_dien((x0 + dx, y0, z), (x1 + dx, y1, z), 0.30)
+    day_dien((-1.75, 12.2, 6.34), (2.04, 16.0, 5.9), 0.35)
+    day_dien((-1.75, 3.9, 6.34), (2.04, 7.6, 5.45), 0.28)
+    day_dien((2.04, 7.6, 5.5), (2.04, 16.0, 5.9), 0.4)
+    day_dien((2.04, 7.6, 5.0), (3.6, 3.0, 5.6), 0.2)
+    # đồ vật sinh hoạt
+    sap_trai_cay(-3.0, 7.0)
+    chau_cay(-3.45, 3.0, "#F7D32B", 1.05)
+    chau_cay(-3.5, 10.2, "#F2557A")
+    chau_cay(3.05, 5.0, "#F2557A", 1.1)
+    chau_cay(-2.55, 15.4, "#FFFFFF")
+    thung_go(3.0, 6.0, 1.0, 0.25)
+    thung_go(3.05, 6.65, 0.8, -0.2)
+    khoi((2.45, 11.2, 0.57), (0.55, 0.55, 0.9), "#3C9E5A", kind="cyl")
+    khoi((2.45, 11.2, 1.07), (0.62, 0.62, 0.12), "#2E7D46", kind="cyl")
+    xe = nen.Xe("xe", hx("#E8412F"))
+    xe.hien(True)
+    xe.dat((2.45, 8.7, 0.12), 0.05)
+    # tiền cảnh sát mép khung
+    chau_cay(-1.05 - 1.35, 1.55, "#F2557A", 1.35)
+    thung_go(2.15, 3.3, 1.15, 0.4)
+    chau_cay(2.20, 4.2, "#F7D32B", 1.0)
+    sap_trai_cay(2.95, 10.1)
+    # người nền
+    for i, (ten, p, h, ao, quan) in enumerate((("a", (-2.9, 8.2, 0.12), math.pi * 1.45, "#7B4FC9", "#2B2B3A"),
+                                               ("b", (0.8, 12.5, 0), math.pi * 0.96, "#2FA05A", "#3A2E22"),
+                                               ("c", (-0.7, 17.0, 0), 0.1, "#F2961B", "#26344F"),
+                                               ("e", (2.7, 13.4, 0.12), math.pi * 0.62, "#E8506E", "#2B2B3A"))):
+        c = nen.Nguoi(ten, ao=hx(ao), quan=hx(quan), toc=(.08, .05, .03))
+        c.hien(True)
+        sw = 0.42 if i in (1, 2) else 0.06
+        c.dat(p, h, chan=("g", (sw, 0.12, -sw, 0.35 * (sw > 0.2))), tay=("g", (-sw, 0.3, sw, 0.3)))
+        c.bieu_cam(0.0, 0.0, "vui")
+    nui()
+    for x, y, z, to in ((-26, 150, 34, 1.35), (20, 170, 52, 1.7), (-8, 150, 70, 1.0), (48, 160, 30, 1.1), (-60, 160, 62, 1.2)):
+        may(x, y, z, to)
+
+
+def goi_duong(vi_tri, huong, dong_tac="duong_di_bo", khung=7, bieu_cam=1, cao=1.75):
+    """Gộp rig Dương, mặc bộ chuẩn, đặt vào cảnh (mét). huong: góc quay quanh Z, 0 = nhìn về +Y."""
+    with bpy.data.libraries.load(os.path.join(DUONG, "duong_rig.blend")) as (src, dst):
+        dst.collections = ["Duong"]
+        dst.actions = [dong_tac]          # động tác không đi kèm collection, phải gọi riêng
+    nen.SC.collection.children.link(dst.collections[0])
+    import doi_trang_phuc
+    doi_trang_phuc.mac("", "thun_do_soc")
+    arm = bpy.data.objects["Duong"]
+    s = cao / 12.62
+    arm.scale = (s, s, s)
+    arm.location = vi_tri
+    arm.rotation_mode = "XYZ"
+    arm.rotation_euler = (0, 0, huong)
+    act = bpy.data.actions[dong_tac]
+    arm.animation_data_create()
+    arm.animation_data.action = act
+    arm.animation_data.action_slot = act.slots[0]
+    arm["bieu_cam"] = bieu_cam
+    arm.update_tag()
+    nen.SC.frame_set(khung)
+    return arm
+
+
+def anh_sang():
+    sc = nen.SC
+    w = bpy.data.worlds.new("troi")
+    w.use_nodes = True
+    sc.world = w
+    nt = w.node_tree
+    nd = nt.nodes
+    bg = nd.get("Background")
+    tc = nd.new("ShaderNodeTexCoord")
+    sep = nd.new("ShaderNodeSeparateXYZ")
+    mr = nd.new("ShaderNodeMapRange")
+    mr.inputs["From Max"].default_value = 0.45
+    mx = nd.new("ShaderNodeMix")
+    mx.data_type = "RGBA"
+    nt.links.new(tc.outputs["Generated"], sep.inputs["Vector"])
+    nt.links.new(sep.outputs["Z"], mr.inputs["Value"])
+    nt.links.new(mr.outputs["Result"], mx.inputs[0])
+    mx.inputs[6].default_value = tuple(v ** 2.2 for v in hx("#B4E0EE")) + (1,)
+    mx.inputs[7].default_value = tuple(v ** 2.2 for v in hx("#117AEA")) + (1,)
+    nt.links.new(mx.outputs[2], bg.inputs["Color"])
+    bg.inputs[1].default_value = 0.9
+
+    def mat_troi(huong, mau, manh, goc, bong=True):
+        L = bpy.data.lights.new("nang", "SUN")
+        L.energy = manh
+        L.color = mau
+        L.angle = math.radians(goc)
+        L.use_shadow = bong
+        o = bpy.data.objects.new("nang", L)
+        sc.collection.objects.link(o)
+        o.rotation_euler = Vector(huong).normalized().to_track_quat("-Z", "Y").to_euler()
+    mat_troi((-0.55, 0.42, -0.72), (1.0, 0.84, 0.60), 5.0, 1.2)      # nắng chéo từ trên, bên phải sau máy
+    mat_troi((0.7, 0.35, -0.35), (0.82, 0.88, 1.0), 1.05, 20, False)  # đèn trời phụ
+    mat_troi((0.25, -0.8, -0.55), (1.0, 0.95, 0.85), 1.7, 4)         # viền tóc và vai
+
+
+# (tên, vị trí máy, điểm nhìn, tiêu cự, điểm lấy nét, khẩu độ)
+GOC = [
+    ("1_goc_pho_duong", (0.75, -0.45, 1.25), (-0.18, 6.0, 1.68), 29, (0.05, 3.0, 1.35), 2.4),
+    ("2_can_duong", (0.50, 1.15, 1.42), (-0.12, 3.4, 1.38), 38, (0.05, 3.0, 1.55), 1.8),
+    ("3_toan_pho", (0.9, -6.5, 3.9), (-0.3, 9.0, 1.9), 34, (0.0, 6.0, 1.5), 8.0),
+]
+
+
+def main():
+    a = sys.argv[sys.argv.index("--") + 1:]
+    ra = a[0]
+    res = [int(v) for v in (a[1] if len(a) > 1 else "540x960").split("x")]
+    mau_ = int(a[2]) if len(a) > 2 else 16
+    chon = [int(v) for v in a[3].split(",")] if len(a) > 3 else None
+    dung()
+    anh_sang()
+    pos = Vector((0.05, 3.0, 0.0))
+    goi_duong(tuple(pos), math.atan2(-(GOC[0][1][0] - pos.x), GOC[0][1][1] - pos.y) + 0.22)
+    sc = nen.SC
+    cd = bpy.data.cameras.new("may_pho")
+    cd.sensor_fit = "VERTICAL"
+    cd.sensor_height = 36.0
+    cam = bpy.data.objects.new("may_pho", cd)
+    sc.collection.objects.link(cam)
+    sc.camera = cam
+    r = sc.render
+    r.engine = "BLENDER_EEVEE"
+    r.resolution_x, r.resolution_y, r.resolution_percentage = res[0], res[1], 100
+    r.image_settings.file_format = "PNG"
+    sc.eevee.taa_render_samples = mau_
+    for k, v in (("shadow_ray_count", 3), ("shadow_step_count", 12), ("use_raytracing", True)):
+        setattr(sc.eevee, k, v)
+    sc.view_settings.view_transform = "Standard"
+    sc.view_settings.exposure = -0.15
+    g = bpy.data.node_groups.new("chinh_mau", "CompositorNodeTree")
+    g.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
+    rl = g.nodes.new("CompositorNodeRLayers")
+    hs = g.nodes.new("CompositorNodeHueSat")
+    hs.inputs["Saturation"].default_value = 1.08
+    bc = g.nodes.new("CompositorNodeBrightContrast")
+    bc.inputs["Contrast"].default_value = 0.10
+    out = g.nodes.new("NodeGroupOutput")
+    g.links.new(rl.outputs["Image"], hs.inputs["Image"])
+    g.links.new(hs.outputs["Image"], bc.inputs["Image"])
+    g.links.new(bc.outputs["Image"], out.inputs["Image"])
+    sc.compositing_node_group = g
+    os.makedirs(ra, exist_ok=True)
+    for i, (ten, p, nhin, lens, net, f) in enumerate(GOC, 1):
+        if chon and i not in chon:
+            continue
+        cam.location = p
+        cam.rotation_mode = "QUATERNION"
+        cam.rotation_quaternion = (Vector(nhin) - Vector(p)).to_track_quat("-Z", "Y")
+        cd.lens = lens
+        cd.dof.use_dof = True
+        cd.dof.focus_distance = (Vector(net) - Vector(p)).length
+        cd.dof.aperture_fstop = f
+        r.filepath = os.path.join(ra, ten)
+        bpy.ops.render.render(write_still=True)
+        print("GOC", ten, flush=True)
+
+
+main()

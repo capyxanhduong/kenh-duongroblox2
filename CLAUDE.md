@@ -1,7 +1,14 @@
-# Dương Roblox / Bo Tóc Đỏ – Repo chuẩn (tối ưu Claude Pro)
+# Dương Roblox – Repo chuẩn (tối ưu Claude Pro)
 
 Repo này **độc lập**. Ngôn ngữ làm việc với chủ sở hữu: **tiếng Việt**.
 **Mục đích:** kho quy trình và thông số thật đã kiểm chứng để làm video hoạt hình 3D khối kiểu Roblox, tiếng Việt, dọc `9:16` (~2–2,5 phút).
+
+## BẮT BUỘC trước khi dựng bất kỳ hình nào (chủ sở hữu chốt 2026-12-10)
+1. Đọc `kinh-nghiem/tham-chieu-hinh.md`.
+2. **Mở xem 3 ảnh trong `kinh-nghiem/anh-mau-ro/`** (đọc ảnh thật, không chỉ đọc mô tả).
+3. Đọc `prompt/the-gioi.md`, `prompt/vat-lieu-texture.md` và mục 0 của `prompt/nhan-vat.md` (Dương tóc đỏ, dùng rig có sẵn).
+4. Trước khi gửi ảnh cho chủ sở hữu, đặt cạnh ảnh mẫu và tự soát theo mục 5 của `tham-chieu-hinh.md`.
+Cấm: vật liệu PBR tả thực, đèn lồng, câu đối, phong cách phố cổ.
 
 ## Bắt đầu mỗi phiên (tiết kiệm token)
 Đọc theo đúng thứ tự 4 tệp gọn sau trước khi làm việc hoặc hỏi chủ sở hữu:

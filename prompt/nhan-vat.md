@@ -2,6 +2,25 @@
 
 > **Luật bắt buộc:** Nhân vật khối kiểu Roblox nhưng **trang phục, tên gọi và tạo hình riêng theo kịch bản**; không dùng tên, logo hoặc Starter Rig/catalog thật của Roblox.
 
+## 0. TẠO HÌNH CỐ ĐỊNH: Dương tóc đỏ (chủ sở hữu chốt 2026-12-10)
+
+**Luôn dùng rig có sẵn, không dựng Dương bằng khối tay, không đổi màu tóc.**
+
+| Phần | Chuẩn |
+|---|---|
+| Tệp rig | `tools/blender/tai-nguyen/duong/duong_rig.blend` (gộp collection `Duong`, không bật chạy script trong tệp) |
+| Xương (armature `Duong`) | `goc, than, dau, tay_tren.L/R, tay_duoi.L/R, dui.L/R, cang.L/R` |
+| Cỡ trong tệp | cao 12,62 đơn vị (kể cả tóc); chân ở z = 0; mặt hướng +Y. Cảnh tính bằng mét: nhân 0,139 để cao 1,75 m |
+| Tóc | vật `toc_duong`, vật liệu `toc_do` (đỏ đậm, nền gần `#960A0C`, độ nhám 0,52), hai mái vuốt, nhiều lọn; lót `mu_toc` |
+| Mặt | vật `dau_duong`, vật liệu `mat_duong` (mặt 2D; thuộc tính `bieu_cam` trên armature) |
+| Áo | thun đỏ **sọc trắng ngang** (bộ `thun_do_soc`) |
+| Quần | dài, xanh đen |
+| Chân | dép xỏ ngón quai xanh viền vàng |
+| Đổi bộ đồ | `tools/blender/tai-nguyen/duong/doi_trang_phuc.py`, `mac("", "thun_do_soc")` |
+| Động tác có sẵn | `duong_dung`, `duong_di_bo` (25 khung), `duong_chay` (17 khung), `duong_chi_tay` |
+| Biểu cảm (`bieu_cam`) | 0 bình thường, 1 vui, 2 bất ngờ, 3 buồn, 4 lo lắng. Sau khi đặt giá trị phải `update_tag()` rồi `frame_set` |
+| Nạp trong script | `goc_pho_ro.goi_duong()`: động tác **không** đi kèm collection, phải nạp thêm vào `actions` |
+
 ## 1. Tỷ lệ khối, Kích thước & Hệ thống Xương
 - **Tỷ lệ trong thế giới (`TYLE`):** Nhân vật chính (`Dương`/`Bo`) và bạn đặt hệ số `x0.77` (cao khoảng `~9,72` đơn vị); nhà `x(1.35, 1.35, 1.5)`; sạp hàng `x1.4`. Trẻ con hoặc nhân vật trong hồi tưởng phải thấp hơn và mặc áo khác màu người lớn (`do_ty_le.py`).
 - **Lưu ý hàm `nv()`:** Khi đổi cỡ nhân vật, phải **nhân với cỡ gốc của rig** (`0,6–0,68`), tránh ghi đè làm em nhỏ cao bằng người lớn.

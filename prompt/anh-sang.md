@@ -19,7 +19,7 @@
   - Thảm cỏ & tán cây: `#3AA619` (cỏ nắng), `#237812` (cỏ râm).
   - Gạch đường / Quảng trường: `#D9A76A` / `#E8C170` (gạch ấm), `#525B66` (đường nhựa).
 - **Cấu trúc 3 đèn:** Đèn chính (Key `SUN`, cường độ `3.5–4.5`) nắng ấm + Đèn phụ (Fill) xanh trời nhẹ + Đèn viền (Rim `S3`) tách mép tóc và vai, bóng mềm.
-- **HDRI / Sương:** HDRI nhẹ từ `Poly Haven` (CC0) kèm sương xa nhẹ đặt **theo từng cảnh** (tránh bật sương dày ở cảnh trên cao làm bạc ảnh).
+- **Trời / Sương:** trời chuyển sắc bằng màu (không dùng HDRI ảnh chụp), kèm sương xa nhẹ đặt **theo từng cảnh** (tránh bật sương dày ở cảnh trên cao làm bạc ảnh).
 
 ### B. Trong nhà ấm áp (Bếp / Phòng trọ / Tiệm gốm / Quán ăn)
 - **Bảng màu Hex chuẩn mẫu:** Tường gỗ/vách ấm `#A86832` → `#D9934C`; ánh đèn vàng ấm `#FFBC5C`; nền sàn gỗ `#7A4720`.
