@@ -63,7 +63,8 @@ def dung(a):
     r.image_settings.file_format = "PNG"
     r.image_settings.color_mode = "RGB"
     sc.eevee.taa_render_samples = a.mau
-    for k, v in (("shadow_ray_count", 3), ("shadow_step_count", 12), ("use_shadows", True)):     # bóng mềm ít nhiễu trong nhà
+    for k, v in (("shadow_ray_count", 3), ("shadow_step_count", 12), ("use_shadows", True),      # bóng mềm ít nhiễu trong nhà
+                 ("use_raytracing", os.environ.get("RT", "1") == "1")):                         # phản xạ và tối góc (RT=0 để tắt khi thử)
         try:
             setattr(sc.eevee, k, v)
         except Exception as e:

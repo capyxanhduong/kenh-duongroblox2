@@ -70,7 +70,7 @@ def ap_nen(t, cam, ngoai_troi, lens):
     pos = Vector(cam.location)
     hd = 36.0 / lens
     wd = hd * 9 / 16
-    for nhom, bat in ((LA, ngoai_troi), (BUI, False)):      # lá bay chỉ ở ngoài trời; trong nhà không còn hạt bay (chủ sở hữu duyệt v5)
+    for nhom, bat in ((LA, False), (BUI, False)):      # chủ sở hữu bỏ vụn lá bay và hạt bay; vật động là cây, lá dừa, cỏ, cờ, quạt, cửa
         for i, o in enumerate(nhom):
             o.hide_render = not bat
             if not bat:

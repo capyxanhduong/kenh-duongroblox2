@@ -1,4 +1,4 @@
-﻿"""Diễn xuất: ai đứng/đi/đạp xe ở đâu, lúc nào, tư thế gì, mặt biểu cảm ra sao. Mọi thứ là hàm của thời gian t (giây).
+"""Diễn xuất: ai đứng/đi/đạp xe ở đâu, lúc nào, tư thế gì, mặt biểu cảm ra sao. Mọi thứ là hàm của thời gian t (giây).
 Thời gian từng cảnh lấy từ video/con-duong-lang/bang-canh.csv (mã C01..C37).
 Mạch xuyên suốt (để các cảnh có hồn): TAY CHỈ truyền từ người này sang người khác (cụ chỉ lối, nhân viên chỉ biển, Dương chỉ bản đồ,
 Dương quét tay trên đất trống); VÀNG = người còn nhớ (áo đội, thỏi vàng, bóng ma vàng trên con đường đã quên).
@@ -207,7 +207,7 @@ def khoi_tao_dien():
     seg("dan9", T("C19") - 0.2, T("C19", 1) + 0.2, "chi", p=(14.0, 8.4), h=heading_tu(1.5, -0.8), muc=(17.5, 7.0, 1.2), mat="vui", noi=T("C19"))
     seg("khach", T("C19") - 0.2, T("C19", 1) + 0.2, "cam", p=(15.6, 7.55), h=heading_tu(-1.6, 0.85), nho=True, mat="vui")
     # ---- bảo vệ khoá tủ kính (C18)
-    seg("baove", T("C18") - 0.3, T("C18", 1) + 0.3, "khoa", p=(cxT + 5.15, cyT + 0.4), h=-math.pi / 2, mo=(cxT + 6.02, cyT + 0.4, 1.0), mat="binh_thuong")
+    seg("baove", T("C18"), T("C18", 1) + 0.3, "khoa", p=(cxT + 5.15, cyT + 0.4), h=-math.pi / 2, mo=(cxT + 6.02, cyT + 0.4, 1.0), mat="binh_thuong")
     # ---- bóng ma vàng đi lại trên con đường đã quên (C30-C32)
     tm0, tm1 = T("C30") - 0.1, T("C32", 1) + 0.1
     seg("ma1", tm0, tm1, "di", path=[(-28.6, 44.5), (-28.6, 66)], v=1.2, dung=[])
@@ -299,6 +299,14 @@ def _nghi(c, p, h, t, ten="", **kw):
 
 def _khung(c, p, h, t):
     c.dat(p, h, chan=("g", (0, 0, 0, 0)), tay=("g", (0.0, 0.05, 0.0, 0.05)), dau=(-0.18, 0.0))
+
+
+def _rut_vai(c, p, h, u):
+    """Khựng lại giữa đường mà không đơ: so vai rụt cổ, hai tay co lên, đầu ngó sang trái rồi sang phải."""
+    a = smooth(u / 0.22)
+    ngo = 0.80 * math.sin(2 * math.pi * 0.85 * max(0.0, u - 0.18)) * smooth((u - 0.18) / 0.2)
+    c.dat(p, h, chan=("g", (0.04 * a, 0.14 * a, -0.04 * a, 0.14 * a)), tay=("g", (0.30 * a, 1.05 * a, 0.30 * a, 1.05 * a)),
+          lean=-0.07 * a, dau=(0.05 * a, ngo), xoan=0.28 * ngo, rut=a * (0.9 + 0.1 * math.sin(14 * u)))
 
 
 def _chi(c, p, h, muc, t=0.0, ten=""):
@@ -394,6 +402,9 @@ def ap_dung(t):
             ng = s.get("ngoai")
             if s.get("giu"):
                 _nghi(c, p, h, t, ten)
+            elif frozen and ten == "dan5" and T("C04") <= t < T("C04", 1):
+                _rut_vai(c, p, h, t - T("C04"))
+                c.bieu_cam(0.0, 1.0, "ngac_nhien")
             elif frozen:
                 _khung(c, p, h, t)
                 c.bieu_cam(0.0, 1.0, "ngac_nhien")
@@ -528,9 +539,10 @@ def ap_dung(t):
             sw = math.sin(2 * math.pi * 1.1 * u)
             fl = Vector(p) + rt * (-0.14) + fw * 0.10
             fr = Vector(p) + rt * 0.14 + fw * 0.10
-            tay_r = Vector(p) + fw * 0.52 + rt * (0.10 + 0.22 * sw) + Vector((0, 0, 0.10))
-            tay_l = Vector(p) + rt * (-0.20) + fw * 0.16 + Vector((0, 0, 0.34))
-            c.dat(p, h, hz=0.36, lean=0.90, chan=("ik", fl, fr, fw), tay=("ik", tay_l, tay_r, Vector((0, 0, -1))), dau=(0.45, 0.0))
+            tach = 0.5 - 0.5 * math.cos(2 * math.pi * 0.8 * u)     # hai tay chụm lại rồi gạt cỏ sang hai bên
+            tay_r = Vector(p) + fw * 0.56 + rt * (0.09 + 0.24 * tach) + Vector((0, 0, 0.12))
+            tay_l = Vector(p) + fw * 0.56 - rt * (0.09 + 0.24 * tach) + Vector((0, 0, 0.12))
+            c.dat(p, h, hz=0.31, lean=0.92, chan=("ik", fl, fr, fw), tay=("ik", tay_l, tay_r, Vector((0, 0, -1))), dau=(-0.08 + 0.04 * sw, 0.0))
             c.bieu_cam(0.0, 0.2)
             PTS["tay_xom"] = tay_r
         elif k == "keo":
@@ -539,8 +551,9 @@ def ap_dung(t):
             ky = tg.CUON if "y0" in tg.CUON else dict(x=0.0, y0=0.0, y1=-0.6, z=1.05)
             yc = ky["y0"] + (ky["y1"] - ky["y0"]) * smooth(u)
             fy = yc - 0.45 + 0.22
-            tgt_l = Vector((ky["x"] - 0.12, fy, ky["z"]))
-            tgt_r = Vector((ky["x"] + 0.12, fy, ky["z"]))
+            cao = 0.27 if s["c25"] <= t < s["c26"] else 0.0       # C25 đặc tả nhãn: tay giữ trên cuộn, không che chữ
+            tgt_l = Vector((ky["x"] - 0.12, fy, ky["z"] + cao))
+            tgt_r = Vector((ky["x"] + 0.12, fy, ky["z"] + cao))
             c.dat(p, 0.0, chan=("g", (0, 0, 0, 0)), tay=("ik", tgt_l, tgt_r, Vector((0, 0, -1))), lean=0.1 + 0.1 * u, dau=(0.15, 0.0))
             if t >= s["c25"]:
                 c.bieu_cam(0.8, 0.8, "ngac_nhien")
@@ -640,13 +653,19 @@ def _phu(t):
     if dt is not None:
         u = smooth((t - T("C36") - 0.1) / 1.0) if t >= T("C36") else 0.0
         dt.hide_render = u <= 0.0
-        dt.scale = (max(0.001, 0.9 * u), max(0.001, 0.7 * u), 0.03)
+        for i, o in enumerate(tg.GIAY.get("cuc_dat", [])):      # đất vụn hiện dần theo tay gạt
+            o.hide_render = not (u > 0.08 + 0.03 * i)
+        dt.scale = (max(0.001, 1.15 * u), max(0.001, 0.62 * u), 0.03)
         if u > 0.0:
             for o in tg.CO:
                 if not o.name.startswith("bai_co"):
                     dx, dy = o["_gx"] + 30.0, o["_gy"] - 38.75
                     if (dx / (0.75 * u + 0.01)) ** 2 + (dy / (0.60 * u + 0.01)) ** 2 < 1.0:
                         o.hide_render = True
+    if T("C36") <= t < T("C36", 1):        # dọn cỏ trong lối nhìn từ máy tới mặt và hai tay, không lá nào đâm ngang mặt
+        for o in tg.CO:
+            if not o.name.startswith("bai_co") and -31.0 < o["_gx"] < -28.5 and 38.15 < o["_gy"] < 41.0:
+                o.hide_render = True
     # góc bản đồ treo tường bị "sụt" (C16)
     sut = tg.GIAY.get("sut")
     if sut is not None:

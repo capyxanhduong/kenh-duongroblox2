@@ -1,4 +1,4 @@
-﻿"""Thế giới khối thô: thị trấn ven hồ, ngõ, trụ sở, hồ chứa nước, bãi cỏ và ba phòng trong nhà.
+"""Thế giới khối thô: thị trấn ven hồ, ngõ, trụ sở, hồ chứa nước, bãi cỏ và ba phòng trong nhà.
 Bố cục (mét): phố chính chạy gần trục X (y ~ 0..8), hồ ở y >= 66, đường ven hồ y ~ 26..34, bãi cỏ + trạm bơm quanh (-30, 40..66).
 Ba phòng trong nhà đặt xa ở x = 200: trụ sở y=0, kho y=40, bàn đối chiếu y=80.
 """
@@ -58,19 +58,19 @@ def L_y(x):
     return noi_suy(L_PTS, x)
 
 
-def duong(ten, pts, w, rgb, z=0.03, ntap=None, vien=None):
+def duong(ten, pts, w, rgb, z=0.03, ntap=None, vien=None, kieu=None):
     for i, (a, b) in enumerate(zip(pts, pts[1:])):
         d = Vector((b[0] - a[0], b[1] - a[1], 0))
         ang = math.atan2(d.y, d.x)
         m = Vector(((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, z))
-        vat("%s%d" % (ten, i), "cube", tuple(m), (d.length, w, 0.06), (0, 0, ang), rgb, ntap=ntap)
+        vat("%s%d" % (ten, i), "cube", tuple(m), (d.length, w, 0.06), (0, 0, ang), rgb, ntap=ntap, kieu=kieu)
         if vien:
             n = Vector((-math.sin(ang), math.cos(ang), 0))
             for sg in (-1, 1):
                 q = m + n * sg * (w / 2 + 0.2)
-                vat("%sv%d" % (ten, i), "cube", (q.x, q.y, 0.07), (d.length, 0.4, 0.14), (0, 0, ang), vien, ntap=ntap)
+                vat("%sv%d" % (ten, i), "cube", (q.x, q.y, 0.07), (d.length, 0.4, 0.14), (0, 0, ang), vien, ntap=ntap, kieu="nhe")
     for i, p in enumerate(pts[1:-1]):
-        vat("%sn%d" % (ten, i), "cyl", (p[0], p[1], z), (w, w, 0.06), rgb=rgb, ntap=ntap)
+        vat("%sn%d" % (ten, i), "cyl", (p[0], p[1], z), (w, w, 0.06), rgb=rgb, ntap=ntap, kieu=kieu)
 
 
 def khoang_cach_duong(pts, x, y):
@@ -89,9 +89,9 @@ def trong_rect(r, x, y, le=0.0):
 
 def nha(ten, cx, cy, w, d, h, rgb, roof=(.55, .2, .15), rot=0.0, ntap="nha", chan=True, mai=True):
     """Nhà khối: thân + mái chóp + cửa. Trả danh sách vật."""
-    out = [vat(ten + ".than", "cube", (cx, cy, h / 2), (w, d, h), (0, 0, rot), rgb, ntap=ntap, rough=0.9)]
+    out = [vat(ten + ".than", "cube", (cx, cy, h / 2), (w, d, h), (0, 0, rot), rgb, ntap=ntap, rough=0.9, kieu="tuong")]
     if mai:
-        out.append(vat(ten + ".mai", "pyr", (cx, cy, h + 0.9), (w * 1.12, d * 1.12, 1.8), (0, 0, rot), roof, ntap=ntap))
+        out.append(vat(ten + ".mai", "pyr", (cx, cy, h + 0.9), (w * 1.12, d * 1.12, 1.8), (0, 0, rot), roof, ntap=ntap, kieu="ngoi"))
     if chan:
         nen.dang_chan((cx, cy, h / 2), (w, d, h + (1.8 if mai else 0)), (0, 0, rot))
     return out
@@ -102,28 +102,28 @@ def xay(chua, ngau_nhien=7):
     for t in ("dat", "nha", "cay", "co", "ao", "phong", "nha_cu"):
         tap(t)
     # -------- đất, hồ, đồi
-    vat("dat", "cube", (0, -167, -0.5), (900, 466, 1), rgb=hx("#3AA619"), ntap="dat")
-    vat("ho", "cube", (0, 283, -0.58), (900, 434, 1), rgb=(.22, .50, .72), ntap="dat", rough=0.15)
+    vat("dat", "cube", (0, -167, -0.5), (900, 466, 1), rgb=hx("#3AA619"), ntap="dat", kieu="co")
+    vat("ho", "cube", (0, 283, -0.58), (900, 434, 1), rgb=(.16, .42, .62), ntap="dat", rough=0.85)
     for i in range(30):
         a = i * 2 * math.pi / 30
         r = rnd.uniform(300, 360)
         x, y = r * math.cos(a), r * math.sin(a) * 0.9 + 60
         if y > 70 and abs(x) < 250:
             y = 330 + rnd.uniform(0, 30)
-        vat("doi%d" % i, "cone", (x, y, 20), (rnd.uniform(90, 160), rnd.uniform(90, 160), rnd.uniform(40, 80)), rgb=(.30, .46, .30), ntap="dat")
+        vat("doi%d" % i, "cone", (x, y, 20), (rnd.uniform(90, 160), rnd.uniform(90, 160), rnd.uniform(40, 80)), rgb=(.30, .46, .30), ntap="dat", kieu="co")
     # -------- đường
-    duong("phoS", S_PTS, S_W, hx("#525B66"), ntap="dat", vien=hx("#D9D2C0"))
-    duong("duongL", L_PTS, L_W, hx("#5A636E"), ntap="dat")
-    duong("ngoH", [(30, -3), (30, -31)], 3.2, hx("#D9A76A"), ntap="dat")
-    duong("ngoN", [(-8, -3), (-8, -29)], 3.0, hx("#D9A76A"), ntap="dat")
-    vat("san_ts", "cube", (-30, -9.5, 0.02), (28, 14, 0.05), rgb=hx("#E8C170"), ntap="dat")
+    duong("phoS", S_PTS, S_W, hx("#525B66"), ntap="dat", vien=hx("#D9D2C0"), kieu="nhua")
+    duong("duongL", L_PTS, L_W, hx("#5A636E"), ntap="dat", kieu="nhua")
+    duong("ngoH", [(30, -3), (30, -31)], 3.2, hx("#D9A76A"), ntap="dat", kieu="gach")
+    duong("ngoN", [(-8, -3), (-8, -29)], 3.0, hx("#D9A76A"), ntap="dat", kieu="gach")
+    vat("san_ts", "cube", (-30, -9.5, 0.02), (28, 14, 0.05), rgb=hx("#E8C170"), ntap="dat", kieu="gach")
     for i in range(-6, 7):       # mạch gạch sân trụ sở
         vat("san_m", "cube", (-30 + i * 2.0, -9.5, 0.05), (0.06, 14, 0.01), rgb=hx("#C9954F"), ntap="dat")
     for j in range(-3, 4):
         vat("san_m2", "cube", (-30, -9.5 + j * 2.0, 0.05), (28, 0.06, 0.01), rgb=hx("#C9954F"), ntap="dat")
     # -------- trụ sở (ngoài)
     nha("ts", -30, -23.5, 16, 9, 6.0, (.86, .80, .62), roof=(.70, .25, .15), mai=False)
-    vat("ts.mai", "cube", (-30, -23.5, 6.15), (17, 10, 0.3), rgb=(.65, .22, .15), ntap="nha")
+    vat("ts.mai", "cube", (-30, -23.5, 6.15), (17, 10, 0.3), rgb=(.65, .22, .15), ntap="nha", kieu="ngoi")
     vat("ts.cua_trong", "cube", (-30, -18.98, 1.3), (2.4, 0.04, 2.6), rgb=(.04, .03, .03), ntap="nha")     # ô cửa tối phía sau
     bl = khop("ts.cua_banle", None, (-31.2, -18.9, 0.0))                                                    # bản lề ở mép tây
     GIAY["cua"] = bl
@@ -206,14 +206,14 @@ def xay(chua, ngau_nhien=7):
         tr.append((x, y))
         if rnd.random() < 0.3:   # dừa
             hh = rnd.uniform(6, 8)
-            vat("dua", "cyl", (x, y, hh / 2), (0.35, 0.35, hh), rgb=(.45, .35, .25), ntap="cay")
+            vat("dua", "cyl", (x, y, hh / 2), (0.35, 0.35, hh), rgb=(.45, .35, .25), ntap="cay", kieu="go")
             for k in range(5):
                 a = k * 2 * math.pi / 5
                 LA_DUA.append(vat("la", "cube", (x + math.cos(a) * 1.0, y + math.sin(a) * 1.0, hh), (2.2, 0.3, 0.1), (0.3, 0, a), (.2, .5, .2), ntap="cay"))
         else:
             hh = rnd.uniform(2.2, 3.2)
-            vat("th", "cyl", (x, y, hh / 2), (0.4, 0.4, hh), rgb=(.40, .28, .18), ntap="cay")
-            CAY.append(vat("tan", "ico", (x, y, hh + 1.2), (rnd.uniform(2.8, 3.8),) * 2 + (rnd.uniform(2.6, 3.4),), rgb=rnd.choice([(.2, .5, .22), (.28, .55, .25), (.18, .45, .2)]), ntap="cay"))
+            vat("th", "cyl", (x, y, hh / 2), (0.4, 0.4, hh), rgb=(.40, .28, .18), ntap="cay", kieu="go")
+            CAY.append(vat("tan", "ico", (x, y, hh + 1.2), (rnd.uniform(2.8, 3.8),) * 2 + (rnd.uniform(2.6, 3.4),), rgb=rnd.choice([(.2, .5, .22), (.28, .55, .25), (.18, .45, .2)]), ntap="cay", kieu="co"))
             nen.dang_chan((x, y, hh + 0.8), (2.4, 2.4, 3.6))
     # -------- trạm bơm, bãi cỏ, con đường cũ (chỉ hiện ở cảnh minh họa)
     vat("tb", "cube", (-34.5, 41, 2.0), (5, 5, 4.0), rgb=(.55, .62, .70), ntap="nha")
@@ -227,7 +227,7 @@ def xay(chua, ngau_nhien=7):
     chu("TRẠM BƠM", (-34.5, 38.45, 3.2), (math.pi / 2, 0, 0), 0.45, (.95, .95, .95), ntap="nha")
     nen.dang_chan((-34.5, 41, 2.0), (5, 5, 4))
     xanh = [hx("#3AA619"), hx("#237812"), hx("#4DB82A"), hx("#2C8F17")]
-    for i in range(300):          # bụi cỏ tự nhiên: mỗi bụi 5-8 lá mảnh xoè ra, cao thấp khác nhau
+    for i in range(650):          # bụi cỏ tự nhiên: mỗi bụi 5-8 lá mảnh xoè ra, cao thấp khác nhau
         x, y = rnd.uniform(-46, -14), rnd.uniform(37.5, 66)
         if -37.2 < x < -31.8 and 38.2 < y < 43.8:
             continue
@@ -247,7 +247,7 @@ def xay(chua, ngau_nhien=7):
             CO.append(b)
     CO.append(vat("bai_co", "cube", (-30, 52, 0.02), (32, 30, 0.04), rgb=hx("#2F9418"), ntap="co"))
     CO[-1]["_gx"], CO[-1]["_gy"] = -1e4, -1e4
-    AO.append(vat("R.duong", "cube", (-30, 53, 0.05), (4, 26, 0.08), rgb=(.25, .25, .27), ntap="ao"))
+    AO.append(vat("R.duong", "cube", (-30, 53, 0.05), (4, 26, 0.08), rgb=(.25, .25, .27), ntap="ao", kieu="nhua"))
     for k in range(10):
         AO.append(vat("R.vach%d" % k, "cube", (-30, 41.5 + k * 2.5, 0.1), (0.14, 1.2, 0.02), rgb=(.95, .95, .9), ntap="ao"))
     AO.append(vat("R.cot", "cube", (-27.2, 42.0, 0.9), (0.12, 0.12, 1.8), rgb=(.3, .3, .3), ntap="ao"))
@@ -272,7 +272,7 @@ def xay(chua, ngau_nhien=7):
 def _phong(ten, cx, cy, w, d, h, tuong, san, den, nang, den_mau=(1.0, 0.88, 0.7), kieu_san="go"):
     """Phòng kín: sàn gỗ hoặc gạch (nâng 4 mm trên mặt đất để không lộ màu cỏ), trần, bốn tường, đèn trần AREA có tấm phát sáng,
     đèn bàn hoặc đèn phụ thêm ở từng phòng. Mọi đèn phụ tắt bóng đổ."""
-    vat(ten + ".san", "cube", (cx, cy, -0.046), (w + 1, d + 1, 0.1), rgb=san, ntap="phong")
+    vat(ten + ".san", "cube", (cx, cy, -0.046), (w + 1, d + 1, 0.1), rgb=san, ntap="phong", kieu=("go" if kieu_san == "go" else "gach"))
     if kieu_san == "go":            # ván gỗ dọc theo trục X, xen hai sắc
         for k in range(int((d + 1) / 0.5)):
             if k % 2:
@@ -288,7 +288,7 @@ def _phong(ten, cx, cy, w, d, h, tuong, san, den, nang, den_mau=(1.0, 0.88, 0.7)
     vat(ten + ".tran", "cube", (cx, cy, h + 0.15), (w + 1, d + 1, 0.3), rgb=(.92, .92, .92), ntap="phong")
     for nm, loc, sc in (("N", (cx, cy + d / 2 + 0.15, h / 2), (w + 1, 0.3, h)), ("S", (cx, cy - d / 2 - 0.15, h / 2), (w + 1, 0.3, h)),
                         ("T", (cx - w / 2 - 0.15, cy, h / 2), (0.3, d, h)), ("D", (cx + w / 2 + 0.15, cy, h / 2), (0.3, d, h))):
-        vat(ten + ".t" + nm, "cube", loc, sc, rgb=tuong, ntap="phong", chan=True)
+        vat(ten + ".t" + nm, "cube", loc, sc, rgb=tuong, ntap="phong", chan=True, kieu="tuong")
     cl = (tuong[0] * 0.62, tuong[1] * 0.62, tuong[2] * 0.62)        # chân tường
     vat(ten + ".cN", "cube", (cx, cy + d / 2 - 0.02, 0.09), (w, 0.04, 0.18), rgb=cl, ntap="phong")
     vat(ten + ".cS", "cube", (cx, cy - d / 2 + 0.02, 0.09), (w, 0.04, 0.18), rgb=cl, ntap="phong")
@@ -335,11 +335,11 @@ def _vat_tuong(ten, f, cx, cy, u, v, z, w, d, hh, rgb, **kw):
 def ke_sach(ten, f, cx, cy, u, v, w=1.6, hh=2.2, d=0.45, go=(.42, .30, .20), chan=True):
     """Giá sách có 4 tầng và sách nhiều màu."""
     rnd = random.Random(int(abs(cx) + abs(cy) * 3 + u * 7))
-    _vat_tuong(ten + ".lung", f, cx, cy, u, v - d / 2 + 0.02, hh / 2, w, 0.04, hh, go)
+    _vat_tuong(ten + ".lung", f, cx, cy, u, v - d / 2 + 0.02, hh / 2, w, 0.04, hh, go, kieu="go")
     for s in (-1, 1):
-        _vat_tuong(ten + ".h", f, cx, cy, u + s * (w / 2 - 0.02), v, hh / 2, 0.04, d, hh, go)
+        _vat_tuong(ten + ".h", f, cx, cy, u + s * (w / 2 - 0.02), v, hh / 2, 0.04, d, hh, go, kieu="go")
     for k in range(5):
-        _vat_tuong(ten + ".tang", f, cx, cy, u, v, 0.05 + k * (hh - 0.05) / 4, w, d, 0.04, go)
+        _vat_tuong(ten + ".tang", f, cx, cy, u, v, 0.05 + k * (hh - 0.05) / 4, w, d, 0.04, go, kieu="go")
     if chan:
         x, y = _tuong_vt(f, cx, cy, u, v)
         sx, sy = (d, w) if abs(f[0]) > 0.5 else (w, d)
@@ -406,6 +406,10 @@ def ban_do(ten, cx, cy, z, w, d, rgb, co_duong, nhan_duong=False, goc_mo=False, 
                 rgb=(rgb[0] * 1.05, rgb[1] * 1.05, rgb[2] * 1.05) if m else (.7, .15, .1), ntap=ntap, cha=cha)
     if co_duong:
         vat(ten + ".duong", "cube", (cx, cy + d * 0.05, z + 0.01), (w * 0.8, 0.05, 0.005), rgb=(.25, .25, .27), ntap=ntap, cha=cha)
+    vat(ten + ".ho", "cube", (cx + w * 0.28, cy - d * 0.24, z + 0.0085), (w * 0.30, d * 0.28, 0.003), rgb=(.50, .72, .88), ntap=ntap, cha=cha)
+    vat(ten + ".cv", "cube", (cx - w * 0.28, cy + d * 0.22, z + 0.0085), (w * 0.24, d * 0.24, 0.003), rgb=(.55, .72, .42), ntap=ntap, cha=cha)
+    for k, (dx, dy, c) in enumerate(((.12, .24, (.72, .35, .28)), (.34, .18, (.78, .55, .35)), (-.05, -.28, (.78, .55, .35)), (-.30, -.20, (.72, .35, .28)))):
+        vat(ten + ".nh%d" % k, "cube", (cx + w * dx, cy + d * dy, z + 0.0095), (w * 0.07, d * 0.09, 0.004), rgb=c, ntap=ntap, cha=cha)
 
 
 def _phong_T():
@@ -421,7 +425,7 @@ def _phong_T():
     vat("T.bang", "cube", (cx - 2, cy + 4.82, 2.1), (2.2, 0.06, 1.6), rgb=(.35, .22, .12), ntap="phong")
     ban_do_dung("T.bd", cx - 2, cy + 4.77, 2.1, 1.9, 1.3)
     # bàn + bản đồ giấy cũ
-    vat("T.ban", "cube", (cx - 5, cy - 2, 0.4), (1.6, 1.0, 0.8), rgb=(.45, .3, .2), ntap="phong", chan=True)
+    vat("T.ban", "cube", (cx - 5, cy - 2, 0.4), (1.6, 1.0, 0.8), rgb=(.45, .3, .2), ntap="phong", chan=True, kieu="go")
     ban_do("T.cu", cx - 5, cy - 2, 0.815, 1.2, 0.8, (.86, .76, .50), True, True)
     # tủ kính chứa bản đồ (tường đông)
     vat("T.tu", "cube", (cx + 6.55, cy + 0.4, 0.95), (0.6, 1.7, 1.9), rgb=(.40, .26, .16), ntap="phong", chan=True)
@@ -450,6 +454,17 @@ def ban_do_dung(ten, x, y, z, w, h, quay=False):
     for i in range(-2, 3):
         a = P(i * w / 6, 0)
         vat(ten + ".l%d" % i, "cube", (a[0] - (0.012 if quay else 0), a[1] - (0 if quay else 0.012), a[2]), ((.006, .02, h * .85) if quay else (.02, .006, h * .85)), rgb=(.55, .5, .42), ntap="phong")
+
+    def mang(nm, dx, dz, sw, sh, rgb):
+        a = P(dx, dz)
+        vat(ten + nm, "cube", (a[0] - (0.014 if quay else 0), a[1] - (0 if quay else 0.014), a[2]), ((.004, sw, sh) if quay else (sw, .004, sh)), rgb=rgb, ntap="phong")
+    mang(".ho", w * 0.22, -h * 0.20, w * 0.34, h * 0.26, (.50, .72, .88))          # hồ
+    mang(".cv", -w * 0.24, h * 0.18, w * 0.26, h * 0.22, (.55, .72, .42))          # công viên
+    mang(".d1", 0.0, h * 0.02, w * 0.86, h * 0.05, (.38, .40, .44))                # đường ngang
+    mang(".d2", -w * 0.05, 0.0, w * 0.04, h * 0.80, (.38, .40, .44))               # đường dọc
+    for k, (dx, dz, mau) in enumerate(((.18, .22, (.72, .35, .28)), (.30, .15, (.78, .55, .35)), (.08, .30, (.72, .35, .28)),
+                                       (-.30, -.18, (.78, .55, .35)), (-.18, -.30, (.72, .35, .28)), (.02, -.22, (.78, .55, .35)))):
+        mang(".nh%d" % k, w * dx, h * dz, w * 0.07, h * 0.07, mau)                 # khối nhà
 
 
 def _phong_K():
@@ -488,7 +503,7 @@ def _phong_K():
 
 def _phong_B():
     cx, cy = PHONG["B"]
-    _phong("B", cx, cy, 14, 10, 4.5, hx("#E6ECF2"), hx("#7A4720"), 450, 0, den_mau=hx("#D9F2FF"), kieu_san="go")
+    _phong("B", cx, cy, 14, 10, 4.5, hx("#E6ECF2"), hx("#7A4720"), 300, 0, den_mau=hx("#D9F2FF"), kieu_san="go")
     # đồ nền: giá sách và tủ tường nam (sau lưng Dương ở C28), tranh, đồng hồ, cửa sổ; bảng ghim tường bắc
     ke_sach("B.ks", (0, 1), cx, cy - 5.0, -3.2, 0.0, 2.4, 2.3)
     _vat_tuong("B.tu", (0, 1), cx, cy - 5.0, 1.2, 0.3, 1.0, 1.6, 0.5, 2.0, hx("#B58B5A"), chan=True)
@@ -498,7 +513,7 @@ def _phong_B():
     cua_so("B.cs", (-1, 0), cx + 7.0, cy, 2.0, 2.3, 2.2, 1.3)
     tranh("B.tr2", (0, -1), cx, cy + 5.0, 3.0, 2.3, 0.9, 0.65, kieu=1)
     ke_sach("B.ks2", (0, -1), cx, cy + 5.0, -3.8, 0.0, 2.0, 2.3)
-    vat("B.ban", "cube", (cx, cy + 1.45, 0.725), (4.0, 1.0, 0.05), rgb=(.50, .34, .22), ntap="phong", chan=True)
+    vat("B.ban", "cube", (cx, cy + 1.45, 0.725), (4.0, 1.0, 0.05), rgb=(.50, .34, .22), ntap="phong", chan=True, kieu="go")
     for sx in (-1, 1):
         for sy in (-1, 1):
             vat("B.chan", "cube", (cx + sx * 1.9, cy + 1.45 + sy * 0.4, 0.35), (0.08, 0.08, 0.7), rgb=(.3, .22, .15), ntap="phong")
@@ -549,13 +564,13 @@ def _phong_ban_luong():
     """Sân khấu nhỏ cho cảnh bảng lương (đặc tả), đặt ngoài trời xa."""
     x, y = -90, -60
     LUONG["x"], LUONG["y"] = x, y
-    vat("L.ban", "cube", (x, y, 0.4), (3.4, 1.0, 0.8), rgb=hx("#B07A48"), ntap="phong")
-    vat("L.mat_ban", "cube", (x, y, 0.81), (3.5, 1.1, 0.04), rgb=hx("#D9A76A"), ntap="phong")
+    vat("L.ban", "cube", (x, y, 0.4), (3.4, 1.0, 0.8), rgb=hx("#B07A48"), ntap="phong", kieu="go")
+    vat("L.mat_ban", "cube", (x, y, 0.81), (3.5, 1.1, 0.04), rgb=hx("#D9A76A"), ntap="phong", kieu="go")
     # quầy phát lương: ba người đứng sau bàn (y + 0.75), nhìn về phía máy; mỗi người một xấp tiền trên bàn
     LUONG["xap"] = []
     for k, dx in enumerate((-0.85, 0.0, 0.85)):
         LUONG["xap"].append(vat("L.xap%d" % k, "cube", (x + dx, y - 0.1, 0.84), (.30, .16, 0.05), rgb=hx("#6FBF73"), ntap="phong"))
-    vat("L.hau", "cube", (x, y + 1.7, 1.2), (6.0, 0.1, 2.4), rgb=hx("#E8C170"), ntap="phong")                # vách phía sau
+    vat("L.hau", "cube", (x, y + 1.7, 1.2), (6.0, 0.1, 2.4), rgb=hx("#E8C170"), ntap="phong", kieu="tuong")                # vách phía sau
     for sx in (-2.7, 2.7):
         vat("L.cot", "cube", (x + sx, y + 1.5, 1.3), (0.12, 0.12, 2.6), rgb=hx("#8A5A32"), ntap="phong")
     for k in range(10):            # dải cờ sọc đỏ trắng treo trên vách (không có mái che để cảnh sáng, không bị bóng đổ xỉn)
@@ -576,8 +591,18 @@ def _dung_cu_dong():
         o = vat("bui", "cube", (0, 0, -9), (0.025, 0.025, 0.025), rgb=(.85, .75, .55), ntap="phong", emit=0.4)
         o.hide_render = True
         GIAY["bui"].append(o)
-    GIAY["dat_tran"] = vat("dat_tran", "cyl", (-30.0, 38.75, 0.07), (0.001, 0.001, 0.03), rgb=(.45, .33, .20), ntap="co")
+    GIAY["dat_tran"] = vat("dat_tran", "cyl", (-30.0, 38.75, 0.07), (0.001, 0.001, 0.03), rgb=(.46, .27, .0), ntap="co", kieu="nhe")
     GIAY["dat_tran"].hide_render = True
+    rd = random.Random(36)
+    GIAY["cuc_dat"] = []
+    for i in range(26):        # cục đất vụn dọc vệt tay gạt, để đọc ra là đất chứ không phải cái đĩa
+        gx, gy = -30.0 + rd.uniform(-.62, .62), 38.80 + rd.uniform(-.22, .36)
+        s = rd.uniform(.03, .075)
+        tren = ((gx + 30.0) / 0.55) ** 2 + ((gy - 38.75) / 0.29) ** 2 < 1.0        # nằm trên vệt đất hay trên cỏ
+        o = vat("cuc_dat", "ico", (gx, gy, (0.085 if tren else 0.04) + s * 0.22), (s, s, s * 0.7), (rd.uniform(0, 3), rd.uniform(0, 3), rd.uniform(0, 3)),
+                rgb=(.34, .19, .0) if i % 2 else (.55, .33, .02), ntap="co")
+        o.hide_render = True
+        GIAY["cuc_dat"].append(o)
     GIAY["tien"] = []
     for k in range(8):
         o = vat("tien", "cube", (-90, -60, -9), (0.24, 0.12, 0.012), rgb=hx("#6FBF73"), ntap="phong")

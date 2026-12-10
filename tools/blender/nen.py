@@ -37,8 +37,117 @@ def _lin(c):
     return tuple((x ** 2.2) for x in c[:3])
 
 
-def mat(rgb, rough=0.85, emit=0.0, alpha=1.0):
-    key = (tuple(round(x, 3) for x in rgb[:3]), rough, emit, alpha)
+def _proc(m, b, kieu, c):
+    """Bề mặt thủ tục theo toạ độ thế giới (không phụ thuộc cỡ vật): kieu = co | nhua | tuong | ngoi | go | gach | nhe.
+    Nhân màu gốc c (tuyến tính) với các lớp nhiễu và dải, thêm nhám và gồ nhẹ. Chỉ dùng cho vật đứng yên."""
+    nt = m.node_tree
+    nd = nt.nodes
+    L = nt.links
+    pos = nd.new("ShaderNodeNewGeometry")
+
+    def nguon(stretch=None):
+        if stretch is None:
+            return pos.outputs["Position"]
+        mp = nd.new("ShaderNodeMapping")
+        mp.inputs["Scale"].default_value = stretch
+        L.new(pos.outputs["Position"], mp.inputs["Vector"])
+        return mp.outputs["Vector"]
+
+    def nhieu(scale, chi_tiet=4.0, nham=0.55, stretch=None):
+        n = nd.new("ShaderNodeTexNoise")
+        n.inputs["Scale"].default_value = scale
+        n.inputs["Detail"].default_value = chi_tiet
+        n.inputs["Roughness"].default_value = nham
+        L.new(nguon(stretch), n.inputs["Vector"])
+        return n.outputs["Fac"]
+
+    def khoang(fac, lo, hi):
+        mr = nd.new("ShaderNodeMapRange")
+        mr.inputs["To Min"].default_value = lo
+        mr.inputs["To Max"].default_value = hi
+        L.new(fac, mr.inputs["Value"])
+        return mr.outputs["Result"]
+
+    cur = None
+
+    def nhan(fac):
+        nonlocal cur
+        mx = nd.new("ShaderNodeMix")
+        mx.data_type = "RGBA"
+        mx.blend_type = "MULTIPLY"
+        mx.inputs[0].default_value = 1.0
+        if cur is None:
+            mx.inputs[6].default_value = (c[0], c[1], c[2], 1)
+        else:
+            L.new(cur, mx.inputs[6])
+        L.new(fac, mx.inputs[7])
+        cur = mx.outputs[2]
+
+    gồ = None
+    if kieu == "co":
+        nhan(khoang(nhieu(0.06, 3), 0.66, 1.30))         # mảng nắng và bóng râm cả đồng cỏ (nhìn từ trên cao)
+        nhan(khoang(nhieu(0.3, 3), 0.80, 1.20))          # đám cỏ vài mét
+        nhan(khoang(nhieu(1.3, 3), 0.84, 1.18))          # mảng đậm nhạt gần
+        nhan(khoang(nhieu(38, 5), 0.82, 1.14))           # hạt mịn
+        gồ = (nhieu(45, 4), 0.22)
+        b.inputs["Roughness"].default_value = 0.95
+    elif kieu == "nhua":
+        nhan(khoang(nhieu(0.12, 3), 0.84, 1.14))         # vết ố, vá lớn trên mặt đường
+        nhan(khoang(nhieu(1.6, 3), 0.86, 1.10))
+        nhan(khoang(nhieu(70, 6), 0.84, 1.14))
+        gồ = (nhieu(110, 4), 0.12)
+        b.inputs["Roughness"].default_value = 0.78
+    elif kieu == "tuong":
+        nhan(khoang(nhieu(5, 3), 0.92, 1.06))
+        nhan(khoang(nhieu(85, 2), 0.95, 1.04))
+        gồ = (nhieu(90, 3), 0.06)
+        b.inputs["Roughness"].default_value = 0.92
+    elif kieu == "ngoi":       # hàng ngói: dải ngang theo độ cao + mỗi viên một sắc
+        w = nd.new("ShaderNodeTexWave")
+        w.wave_type = "BANDS"
+        w.bands_direction = "Z"
+        w.inputs["Scale"].default_value = 5.0
+        w.inputs["Distortion"].default_value = 0.0
+        L.new(pos.outputs["Position"], w.inputs["Vector"])
+        nhan(khoang(w.outputs["Fac"], 0.74, 1.08))
+        nhan(khoang(nhieu(9, 2), 0.88, 1.10))
+        gồ = (w.outputs["Fac"], 0.25)
+        b.inputs["Roughness"].default_value = 0.7
+    elif kieu == "go":         # vân gỗ kéo dài
+        w = nd.new("ShaderNodeTexWave")
+        w.wave_type = "BANDS"
+        w.bands_direction = "Y"
+        w.inputs["Scale"].default_value = 7.0
+        w.inputs["Distortion"].default_value = 4.0
+        w.inputs["Detail"].default_value = 2.0
+        L.new(nguon((1.0, 0.25, 1.0)), w.inputs["Vector"])
+        nhan(khoang(w.outputs["Fac"], 0.80, 1.14))
+        nhan(khoang(nhieu(14, 3, 0.5, (1.0, 0.12, 1.0)), 0.90, 1.08))
+        gồ = (w.outputs["Fac"], 0.10)
+        b.inputs["Roughness"].default_value = 0.6
+    elif kieu == "gach":       # gạch vuông 2 m xen sắc nhẹ + nhiễu
+        ck = nd.new("ShaderNodeTexChecker")
+        ck.inputs["Scale"].default_value = 0.5
+        ck.inputs["Color1"].default_value = (1, 1, 1, 1)
+        ck.inputs["Color2"].default_value = (0.9, 0.9, 0.9, 1)
+        L.new(pos.outputs["Position"], ck.inputs["Vector"])
+        nhan(ck.outputs["Color"])
+        nhan(khoang(nhieu(7, 3), 0.92, 1.07))
+        nhan(khoang(nhieu(80, 3), 0.94, 1.05))
+        b.inputs["Roughness"].default_value = 0.7
+    else:                       # nhe
+        nhan(khoang(nhieu(9, 3), 0.93, 1.07))
+    L.new(cur, b.inputs["Base Color"])
+    if gồ:
+        bp = nd.new("ShaderNodeBump")
+        bp.inputs["Strength"].default_value = gồ[1]
+        bp.inputs["Distance"].default_value = 0.05
+        L.new(gồ[0], bp.inputs["Height"])
+        L.new(bp.outputs["Normal"], b.inputs["Normal"])
+
+
+def mat(rgb, rough=0.85, emit=0.0, alpha=1.0, kieu=None):
+    key = (tuple(round(x, 3) for x in rgb[:3]), rough, emit, alpha, kieu)
     if key in _MAT:
         return _MAT[key]
     m = bpy.data.materials.new("mt%d" % len(_MAT))
@@ -47,6 +156,8 @@ def mat(rgb, rough=0.85, emit=0.0, alpha=1.0):
     r, g, bl = _lin(rgb)
     b.inputs["Base Color"].default_value = (r, g, bl, 1)
     b.inputs["Roughness"].default_value = rough
+    if kieu:
+        _proc(m, b, kieu, (r, g, bl))
     if emit:
         b.inputs["Emission Color"].default_value = (r, g, bl, 1)
         b.inputs["Emission Strength"].default_value = emit
@@ -135,7 +246,7 @@ def _mesh(kind):
 
 
 def vat(ten, kind="cube", loc=(0, 0, 0), scale=(1, 1, 1), rot=(0, 0, 0), rgb=(.7, .7, .7), cha=None, ntap=None,
-        rough=0.85, emit=0.0, alpha=1.0, chan=False):
+        rough=0.85, emit=0.0, alpha=1.0, chan=False, kieu=None):
     o = bpy.data.objects.new(ten, _mesh(kind))
     (TAP[ntap] if ntap else SC.collection).objects.link(o)
     o.location = loc
@@ -143,7 +254,7 @@ def vat(ten, kind="cube", loc=(0, 0, 0), scale=(1, 1, 1), rot=(0, 0, 0), rgb=(.7
     o.scale = scale
     s = o.material_slots[0]
     s.link = "OBJECT"
-    s.material = mat(rgb, rough, emit, alpha)
+    s.material = mat(rgb, rough, emit, alpha, kieu)
     if cha is not None:
         o.parent = cha
     if chan:
@@ -317,7 +428,7 @@ class Nguoi:
     def _M3(m):
         return m.to_3x3()
 
-    def dat(self, p, h, hz=None, lean=0.0, dau=(0.0, 0.0), chan=None, tay=None, xoan=0.0, lac=0.0):
+    def dat(self, p, h, hz=None, lean=0.0, dau=(0.0, 0.0), chan=None, tay=None, xoan=0.0, lac=0.0, rut=0.0):
         """lean > 0 là cúi về phía trước. chan/tay: ('g', (th_L, k_L, th_R, k_R)) góc trực tiếp; ('ik', TL, TR, pole) mục tiêu thế giới (None = buông)."""
         A, B = self.A, self.B
         legs = (0.0, 0.0, 0.0, 0.0)
@@ -334,6 +445,9 @@ class Nguoi:
         self.hong.location = (lac * 0.04, 0, hz)
         self.than.rotation_euler = (-lean, -lac * 0.5, xoan)
         self.dau.rotation_euler = (dau[0], 0, dau[1])
+        self.dau.location = (0, 0, 0.60 - 0.045 * rut)         # rut 0..1: rụt cổ, so vai
+        for s, sg in (("L", -1), ("R", 1)):
+            self.tt[s].location = (sg * (0.35 - 0.02 * rut), 0, 0.55 + 0.07 * rut)
         M3h = Mh.to_3x3()
         M3t = Mt.to_3x3()
         # chân

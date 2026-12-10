@@ -1,4 +1,4 @@
-﻿"""Máy quay 37 cảnh (C01..C37) và ánh sáng từng cảnh. Máy là hàm của thời gian: trong cảnh nội suy tuyến tính giữa A và B.
+"""Máy quay 37 cảnh (C01..C37) và ánh sáng từng cảnh. Máy là hàm của thời gian: trong cảnh nội suy tuyến tính giữa A và B.
 Hai kiểu: 'abs' (vị trí máy A->B và điểm nhìn A->B, có thể là toạ độ hoặc ('ac', tên, (dx_phai, dy_truoc, dz)));
           'orb' (quay quanh mục tiêu: fr = tỉ lệ chiều cao người trong khung HOẶC d = khoảng cách, az độ so với hướng người, el độ).
 Khung dọc 9:16, cảm biến dọc 36 mm: chiều cao khung tại khoảng cách d = d * 36 / tiêu cự.
@@ -45,13 +45,13 @@ def tao_shots():
     ab("C07", (30, -39, 4.0), (30, -47, 8.0), (30, -20, 1.8), (30, -14, 2.0), 28, "nhat")                  # nhìn thẳng xuống chỗ trống, quay chậm
     # ---- nghề ghi nhớ đường (C08-C15)
     ob("C08", A("dan5", (0, 0, 1.0)), dict(fr=.40, az=20, el=3), dict(fr=.40, az=38, el=3), 45, "sang", "dan5")  # dân ngoái lại lo lắng
-    ab("C09", (-90.5, -62.7, 1.9), (-90.0, -62.3, 1.95), (-90.0, -59.4, 1.0), (-89.95, -59.5, 1.05), 27, "sang")   # quầy phát lương thật: bác sĩ, kỹ sư nhìn xấp tiền dày của người áo vàng
+    ab("C09", (-90.5, -62.7, 1.9), (-90.0, -62.3, 1.95), (-90.0, -59.4, 1.0), (-89.95, -59.5, 1.05), 27, "sangB")   # quầy phát lương thật: bác sĩ, kỹ sư nhìn xấp tiền dày của người áo vàng
     ab("C10", ("ac", "bacsi", (4.8, 0.5, 1.4)), ("ac", "kysu", (4.8, 0.5, 1.4)), A("bacsi", (0, 0, 1.1)), A("kysu", (0, 0, 1.1)), 35, "sang", ru=0.012)  # trượt ngang theo hai người
     ab("C11", (-30, -6.0, 0.35), (-30, -7.6, 0.55), (-30, -18.9, 3.9), (-30, -18.9, 5.0), 28, "sang")         # góc thấp lên biển hiệu, đội đứng trước
     ab("C12", (-30, -1.0, 14), (-30, -5.5, 8.5), (-30, -10, 0.5), (-30, -12, 0.5), 28, "som")                 # từ trên cao: cả đội toả ra
     ob("C13", A("nv1", (0, 0, 0.9)), dict(fr=.40, az=0, el=8), dict(fr=.40, az=18, el=6), 28, "som", "nv1", ru=0.012)  # máy đi lùi trước mặt người đạp xe
     ob("C14", A("nv5", (0, 0, 1.0)), dict(fr=.60, az=160, el=2), dict(fr=.66, az=176, el=3), 35, "xien", "nv5")   # sau vai nhân viên: thấy người đọc và biển ngõ, 55-75% khung
-    ab("C15", (-8.0, -14.60, 2.15), (-7.98, -14.64, 1.95), ("ac", "nv5", (0, 0.44, 1.12)), ("ac", "nv5", (0, 0.44, 1.12)), 45, "sang")  # sổ: chữ hiện dần
+    ab("C15", (-8.0, -15.35, 2.05), (-7.98, -15.30, 1.90), ("ac", "nv5", (0, 0.44, 1.25)), ("ac", "nv5", (0, 0.44, 1.25)), 35, "sang")  # sổ: chữ hiện dần
     # ---- bản đồ quý, người nhớ lại nhờ bản đồ (C16-C19)
     ab("C16", (cxT - 2, cyT - 0.8, 2.1), (cxT - 2.6, cyT + 3.2, 1.6), (cxT - 2, cyT + 4.77, 2.1), (cxT - 1.1, cyT + 4.77, 1.55), 45, "tr")  # đẩy vào: góc bản đồ sụt
     ob("C17", (cxT + 6.2, cyT + 0.4, 1.1), dict(d=1.9, az=60, el=4), dict(d=1.7, az=112, el=14), 45, "tr")   # quay quanh bản đồ và thỏi vàng
@@ -65,7 +65,7 @@ def tao_shots():
     ab("C23", (cxK + 0.2, cyK - 3.9, 1.75), (cxK + 2.4, cyK - 3.2, 1.8), (cxK, cyK - 4.85, 1.7), A("duong", (0, 0, 1.2)), 45, "tr", lu=2.2)  # từ tờ lịch sang Dương bê hộp
     # ---- phát hiện (C24-C29)
     ab("C24", (cxK - 1.9, cyK + 1.8, 0.25), (cxK - 1.3, cyK + 2.2, 0.3), (cxK - 0.6, cyK + 3.0, 1.0), (cxK - 0.4, cyK + 2.9, 1.5), 28, "tr", ru=0.012)  # góc thấp sát sàn
-    ab("C25", (cxK - 1.40, cyK + 1.48, 1.2), (cxK - 1.12, cyK + 1.97, 1.15), (cxK - 0.75, cyK + 3.1, 1.03), (cxK - 0.75, cyK + 3.1, 1.03), 45, "tr")      # đại cận nhãn 1995, máy dịch sang phải 15 độ để tay không che chữ
+    ab("C25", (cxK - 1.40, cyK + 1.48, 0.84), (cxK - 1.12, cyK + 1.97, 0.82), (cxK - 0.75, cyK + 3.1, 1.03), (cxK - 0.75, cyK + 3.1, 1.03), 45, "tr")      # đại cận nhãn 1995, máy dịch sang phải 15 độ để tay không che chữ
     ab("C26", (cxK + 1.0, cyK + 0.5, 1.4), (cxK + 2.5, cyK - 0.5, 1.8), (cxK - 0.75, cyK + 4.0, 1.0), (cxK - 0.75, cyK + 4.0, 1.0), 35, "tr", roll=(4, 2), ru=0.02)  # nghiêng nhẹ, giật
     ab("C27", (cxB - 0.4, cyB - 2.2, 4.0), (cxB + 1.3, cyB - 1.8, 1.7), A("duong", (0, 0.2, 1.0)), (cxB + 0.7, cyB + 1.5, 1.0), 35, "tr", lu=1.0)  # từ trên bàn trượt sang màn hình
     ab("C28", (cxB - 0.9, cyB + 4.5, 1.45), (cxB - 0.7, cyB + 4.0, 1.4), (cxB - 0.4, cyB + 0.55, 1.10), (cxB - 0.4, cyB + 0.55, 1.15), (40, 48), "tr", "duong")  # đẩy+zoom: khựng lại, người 55-75% khung, mép bàn ở tiền cảnh
@@ -78,7 +78,7 @@ def tao_shots():
     ob("C33", A("duong", (0, 0, 0.9)), dict(fr=.32, az=90, el=22), dict(fr=.32, az=112, el=26), 35, "xam", "duong", ru=0.01)  # lặp bố cục C22 nhưng lạnh, không còn ai
     ab("C34", ("ac", "duong", (-0.6, -2.0, 1.6)), ("ac", "duong", (-0.2, -3.4, 2.1)), (-30, 48, 0.8), (-30, 48, 0.8), 35, "xam")   # sau lưng Dương nhìn quanh
     ab("C35", (-20, 36.4, 0.45), (-27, 40.0, 0.5), (-40, 52, 0.7), (-34, 52, 0.7), 45, "xam", ru=0.006)       # luồn thấp qua ngọn cỏ lay
-    ob("C36", P("tay_xom"), dict(d=1.75, az=75, el=16), dict(d=1.45, az=55, el=12), 35, "xam")                 # sát mặt đất nhìn xéo tay gạt cỏ lộ đất trần
+    ab("C36", (-29.30, 40.62, 0.42), (-29.40, 40.38, 0.40), (-30.0, 38.74, 0.43), (-30.0, 38.74, 0.41), 35, "xam")      # thấp phía trước, nhìn chếch lên: mặt Dương cúi + hai tay gạt cỏ lộ đất nâu
     ab("C37", (-30, 31.5, 1.8), (-30, 23.5, 3.4), (-30, 42, 1.4), (-30, 46, 1.1), 45, "xam")                  # Dương giơ bản đồ 1995 trước bãi cỏ, máy lùi lên cao
     # ---- thẻ loại cảnh (để đo đa dạng) và các cú lia nhanh ghép cặp theo hướng hành động
     TAG = {"C01": ("cau", "goc"), "C02": ("luot",), "C03": ("goc",), "C04": ("goc",), "C05": ("cau", "goc"), "C07": ("goc",),
@@ -119,6 +119,7 @@ hx = tg.hx
 ANH = {   # màu mặt trời, cường độ, độ cao (độ), hướng (độ), màu chân trời, cường độ trời
     "som": ((1.0, .78, .55), 3.6, 18, 120, hx("#F2C99A"), 0.7),
     "sang": ((1.0, .95, .85), 4.2, 45, 140, hx("#63BFFF"), 0.8),
+    "sangB": ((1.0, .95, .85), 4.2, 45, 320, hx("#63BFFF"), 0.8),          # nắng từ phía máy: mặt người đối diện máy được chiếu sáng
     "xien": ((1.0, .85, .65), 3.9, 28, 200, hx("#A8D2F0"), 0.8),
     "chieu": ((1.0, .70, .40), 3.5, 14, 250, hx("#F0B07A"), 0.55),
     "nhat": ((.90, .92, .95), 2.4, 50, 140, hx("#C8D2DC"), 0.6),
@@ -128,10 +129,10 @@ ANH = {   # màu mặt trời, cường độ, độ cao (độ), hướng (đ�
     "lanh": ((.65, .78, 1.0), 1.6, 55, 140, hx("#9DB8D0"), 0.6),
     "chop": ((1.0, 1.0, 1.0), 7.0, 60, 140, (1.0, 1.0, 1.0), 3.0),
 }
-SKY_TOP = {"som": hx("#4C7FC4"), "sang": hx("#166AD4"), "xien": hx("#2C74C8"), "chieu": hx("#4B6FB0"), "nhat": hx("#7C93B0"),
+SKY_TOP = {"som": hx("#4C7FC4"), "sang": hx("#166AD4"), "sangB": hx("#166AD4"), "xien": hx("#2C74C8"), "chieu": hx("#4B6FB0"), "nhat": hx("#7C93B0"),
            "xam": hx("#6E859E"), "hoi": hx("#C77C26"), "lanh": hx("#5A7FA8")}
-RIM = {"som": 1.8, "sang": 2.0, "xien": 1.8, "chieu": 2.0, "nhat": 1.0, "xam": 0.9, "hoi": 1.6, "lanh": 1.0, "chop": 0.0, "tr": 0.0}
-SAT = {"C33": 0.32, "C34": 0.30, "C35": 0.30, "C36": 0.30, "C37": 0.28, "C32": 1.12}      # cô đơn, hụt hẫng: bão hòa 0,25-0,40; hồi tưởng đậm hơn
+RIM = {"sangB": 2.0, "som": 1.8, "sang": 2.0, "xien": 1.8, "chieu": 2.0, "nhat": 1.0, "xam": 0.9, "hoi": 1.6, "lanh": 1.0, "chop": 0.0, "tr": 0.0}
+SAT = {"C33": 0.38, "C34": 0.36, "C35": 0.36, "C36": 0.40, "C37": 0.34, "C32": 1.12}      # cô đơn, hụt hẫng: bão hòa 0,25-0,40; hồi tưởng đậm hơn
 # cảnh đối thoại, phản ứng, chỉ trỏ: người chiếm 55-75% chiều cao khung (vượt TRAN có chủ đích, đưa vào CHUA)
 TRUNG = ("C03", "C14", "C19", "C20", "C28")
 
@@ -172,7 +173,7 @@ def khoi_tao(w, h):
     mr = nd.new("ShaderNodeMapRange")
     mr.clamp = True
     mr.inputs["From Min"].default_value = 0.0
-    mr.inputs["From Max"].default_value = 0.55
+    mr.inputs["From Max"].default_value = 0.9
     mx = nd.new("ShaderNodeMix")
     mx.data_type = "RGBA"
     nt.links.new(tc.outputs["Generated"], sep.inputs["Vector"])
@@ -198,9 +199,12 @@ def khoi_tao(w, h):
     g.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
     rl = g.nodes.new("CompositorNodeRLayers")
     GRADE = g.nodes.new("CompositorNodeHueSat")
+    bc = g.nodes.new("CompositorNodeBrightContrast")       # đường cong chữ S nhẹ: bóng sâu hơn, sáng rõ hơn
+    bc.inputs["Contrast"].default_value = 0.10
     out = g.nodes.new("NodeGroupOutput")
     g.links.new(rl.outputs["Image"], GRADE.inputs["Image"])
-    g.links.new(GRADE.outputs["Image"], out.inputs["Image"])
+    g.links.new(GRADE.outputs["Image"], bc.inputs["Image"])
+    g.links.new(bc.outputs["Image"], out.inputs["Image"])
     nen.SC.compositing_node_group = g
     nen.SC.render.use_compositing = True
 
