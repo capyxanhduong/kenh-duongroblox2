@@ -45,7 +45,7 @@ def tao_shots():
     ab("C07", (30, -39, 4.0), (30, -47, 8.0), (30, -20, 1.8), (30, -14, 2.0), 28, "nhat")                  # nhìn thẳng xuống chỗ trống, quay chậm
     # ---- nghề ghi nhớ đường (C08-C15)
     ob("C08", A("dan5", (0, 0, 1.0)), dict(fr=.40, az=20, el=3), dict(fr=.40, az=38, el=3), 45, "sang", "dan5")  # dân ngoái lại lo lắng
-    ab("C09", (-90.5, -62.7, 1.9), (-90.0, -62.3, 1.95), (-90.0, -59.4, 1.0), (-89.95, -59.5, 1.05), 27, "sangB")   # quầy phát lương thật: bác sĩ, kỹ sư nhìn xấp tiền dày của người áo vàng
+    ab("C09", (-90.5, -62.7, 1.9), (-90.0, -62.3, 1.95), (-90.0, -59.4, 1.0), (-89.95, -59.5, 1.05), 25, "sangB")   # quầy phát lương thật: bác sĩ, kỹ sư nhìn xấp tiền dày của người áo vàng
     ab("C10", ("ac", "bacsi", (4.8, 0.5, 1.4)), ("ac", "kysu", (4.8, 0.5, 1.4)), A("bacsi", (0, 0, 1.1)), A("kysu", (0, 0, 1.1)), 35, "sang", ru=0.012)  # trượt ngang theo hai người
     ab("C11", (-30, -6.0, 0.35), (-30, -7.6, 0.55), (-30, -18.9, 3.9), (-30, -18.9, 5.0), 28, "sang")         # góc thấp lên biển hiệu, đội đứng trước
     ab("C12", (-30, -1.0, 14), (-30, -5.5, 8.5), (-30, -10, 0.5), (-30, -12, 0.5), 28, "som")                 # từ trên cao: cả đội toả ra
@@ -60,7 +60,7 @@ def tao_shots():
        38, "sang", "dan9")             # OTS sát vai khách: thấy người dân chỉ đường, vai khách ở tiền cảnh
     # ---- Dương xuất hiện (C20-C23)
     ob("C20", A("duong", (0, 0, 1.0)), dict(fr=.64, az=12, el=-4), dict(fr=.68, az=-22, el=-2), 35, "sang", "duong")  # góc thấp trước mặt: Dương chào, 55-75% khung
-    ob("C21", A("duong", (0, 0.14, 1.28)), dict(d=1.15, az=22, el=4), dict(d=0.95, az=10, el=6), 45, "sang", "duong")  # đại cận thẻ THỰC TẬP / 2 THÁNG
+    ob("C21", A("duong", (0.09, 0.20, 1.10)), dict(d=1.30, az=20, el=3), dict(d=1.02, az=8, el=4), 45, "sang", "duong")  # đại cận thẻ THỰC TẬP / 2 THÁNG
     ob("C22", A("duong", (0, 0, 0.9)), dict(fr=.32, az=90, el=22), dict(fr=.32, az=112, el=26), 35, "sang", "duong", ru=0.01)  # cao, trượt ngang: hồ phía sau
     ab("C23", (cxK + 0.2, cyK - 3.9, 1.75), (cxK + 2.4, cyK - 3.2, 1.8), (cxK, cyK - 4.85, 1.7), A("duong", (0, 0, 1.2)), 45, "tr", lu=2.2)  # từ tờ lịch sang Dương bê hộp
     # ---- phát hiện (C24-C29)
@@ -69,10 +69,10 @@ def tao_shots():
     ab("C26", (cxK + 1.0, cyK + 0.5, 1.4), (cxK + 2.5, cyK - 0.5, 1.8), (cxK - 0.75, cyK + 4.0, 1.0), (cxK - 0.75, cyK + 4.0, 1.0), 35, "tr", roll=(4, 2), ru=0.02)  # nghiêng nhẹ, giật
     ab("C27", (cxB - 0.4, cyB - 2.2, 4.0), (cxB + 1.3, cyB - 1.8, 1.7), A("duong", (0, 0.2, 1.0)), (cxB + 0.7, cyB + 1.5, 1.0), 35, "tr", lu=1.0)  # từ trên bàn trượt sang màn hình
     ab("C28", (cxB - 0.9, cyB + 4.5, 1.45), (cxB - 0.7, cyB + 4.0, 1.4), (cxB - 0.4, cyB + 0.55, 1.10), (cxB - 0.4, cyB + 0.55, 1.15), (40, 48), "tr", "duong")  # đẩy+zoom: khựng lại, người 55-75% khung, mép bàn ở tiền cảnh
-    ab("C29", (cxB - 0.4, cyB + 0.9, 2.7), (cxB - 0.4, cyB + 1.0, 2.2), P("dau_ngon"), P("dau_ngon"), 45, "tr")                      # bám đầu ngón tay trên bản đồ
+    ab("C29", (cxB - 0.60, cyB + 1.02, 2.65), (cxB - 0.24, cyB + 1.06, 2.35), (cxB - 0.60, cyB + 1.47, 0.78), (cxB - 0.24, cyB + 1.47, 0.78), 52, "tr")                      # bám đầu ngón tay trên bản đồ
     # ---- con đường hiện ra trong trí nhớ (C30-C32)
     ab("C30", (-30, 42.0, 6.0), (-30, 56, 8.5), P("dau_duong"), P("dau_duong"), 28, "hoi")                    # bay theo con đường mọc dần ra hồ
-    ab("C31", (cxB - 0.4, cyB + 0.95, 2.6), (cxB - 0.4, cyB + 1.05, 2.2), P("dau_ngon"), P("dau_ngon"), 45, "tr")  # ngón tay gạch dưới nhãn
+    ab("C31", (cxB - 0.52, cyB + 1.04, 2.50), (cxB - 0.30, cyB + 1.08, 2.25), (cxB - 0.52, cyB + 1.49, 0.78), (cxB - 0.30, cyB + 1.49, 0.78), 54, "tr")  # ngón tay gạch dưới nhãn
     ab("C32", (-30.0, 41.5, 1.5), (-30.0, 57, 2.0), (-30, 66, 1.4), (-30, 66, 1.6), 35, "hoi", ru=0.01)       # bay thấp giữa những bóng ma đang đi
     # ---- thực tế: bãi cỏ (C33-C37)
     ob("C33", A("duong", (0, 0, 0.9)), dict(fr=.32, az=90, el=22), dict(fr=.32, az=112, el=26), 35, "xam", "duong", ru=0.01)  # lặp bố cục C22 nhưng lạnh, không còn ai

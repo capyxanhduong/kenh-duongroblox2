@@ -47,3 +47,7 @@ Mảng màu phẳng trên khối trơn là chưa đạt. Mức tối thiểu (`t
 - Nhà hai tầng sát đường, ban công có cột và chậu hoa, biển treo, máy lạnh, bồn nước trên mái, thêm một dãy nhà cao phía sau.
 - Cờ giăng ngang phố, đèn đường treo hoa, cột điện dây võng, hàng quán.
 - Nắng ấm mạnh, trời phụ yếu để bóng đậm; trời xanh có mây bồng; làm mờ hậu cảnh (khẩu 1,4–2,8, cảnh đọc chữ khép 5–6).
+
+## 8. Render và ghép cả phim
+- Soát đủ mọi cảnh bằng ảnh tĩnh (`dung.py --chup`) và sửa trước, rồi mới render cả phim: `quay.py --fps 24 --res 540x960 --mau 32 --procs 2` (đo 2026-12-10: 1319 khung, khoảng 65 phút).
+- Ghép giọng + phụ đề kiểu Rô (1–3 chữ, trắng viền đen, từ khoá đỏ): `ghep_ro.py <thu_muc_khung> <giong.wav> <giong.json> <ra.mp4> 24`. Chữ lấy từ `kich-ban.md`, mốc giờ lấy từ giọng. Bản 54,9 s nặng 20 MB.

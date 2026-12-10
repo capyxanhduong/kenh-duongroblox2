@@ -417,8 +417,85 @@ def ven_ho(chua):
         x += w + rnd.uniform(2.6, 4.2)
 
 
+def bai_hoang():
+    """Bãi đất hoang cuối phim: đá, gốc cây cụt, bụi cỏ khô, hàng rào gãy; chừa chỗ Dương đứng."""
+    g = Gop()
+    r = random.Random(91)
+    n = 0
+    while n < 240:
+        x, y = r.uniform(-47, -13), r.uniform(37.6, 65)
+        if math.hypot(x + 30, y - 39) < 2.6 or (-37.5 < x < -31.5 and 38 < y < 44) or (abs(x + 30) < 1.3 and y < 44):
+            continue
+        n += 1
+        k = r.random()
+        if k < 0.45:                                   # bụi cỏ khô
+            for _ in range(7):
+                h = r.uniform(0.3, 0.85)
+                g.hop((x + r.uniform(-.25, .25), y + r.uniform(-.25, .25), h / 2), (0.04, 0.04, h), r.choice(["#C9A94E", "#A88A3A", "#8F9A3C"]), r.uniform(0, 3))
+        elif k < 0.75:                                 # đá tảng
+            for _ in range(r.randint(1, 3)):
+                s = r.uniform(0.18, 0.60)
+                g.hop((x + r.uniform(-.4, .4), y + r.uniform(-.4, .4), s * 0.3), (s, s * r.uniform(.7, 1.3), s * 0.65), r.choice(["#9A958C", "#7F7A72", "#B5AFA3"]), r.uniform(0, 3))
+        elif k < 0.85:                                 # gốc cây cụt
+            g.hop((x, y, 0.22), (0.42, 0.42, 0.44), "#6B4A30", r.uniform(0, 3))
+            g.hop((x, y, 0.46), (0.34, 0.34, 0.04), "#B58A55", r.uniform(0, 3))
+        else:                                          # hoa dại
+            for _ in range(4):
+                dx, dy = r.uniform(-.3, .3), r.uniform(-.3, .3)
+                g.hop((x + dx, y + dy, 0.28), (0.03, 0.03, 0.56), "#5E8A2E")
+                g.hop((x + dx, y + dy, 0.58), (0.12, 0.12, 0.08), r.choice(["#E8D24A", "#D9D4F0"]))
+    for i in range(14):                                # hàng rào gãy phía xa
+        x = -44 + i * 2.2
+        if r.random() < 0.7:
+            g.hop((x, 58.0 + r.uniform(-.3, .3), 0.45), (0.16, 0.16, r.uniform(0.5, 1.0)), "#7A5632", r.uniform(-.3, .3))
+        if r.random() < 0.5:
+            g.hop((x + 1.1, 58.0, r.uniform(0.35, 0.75)), (2.0, 0.08, 0.12), "#8A6238", r.uniform(-.12, .12))
+    g.tao("bai_hoang")
+
+
+def nha_go_cu():
+    """Nhà gỗ cũ ở cuối hẻm: ván ghép, khung cửa, cửa sổ, bậc thềm. Mỗi mảnh vào tg.NHA_CU nên cùng tan biến ở C06."""
+    ox, oy = 30.0, -34.0
+    r = random.Random(6)
+
+    def them_(loc, size, mau):
+        o = nen.vat("nc_ct", "cube", loc, size, rgb=hx(mau), rough=0.8, ntap="nha_cu")
+        tg.NHA_CU.append((o, r.random()))
+
+    y = oy + 3.04
+    z, k = 0.45, 0
+    while z < 3.25:
+        for x0, x1 in ((-3.95, -3.05), (-1.75, -0.85), (0.85, 1.75), (3.05, 3.95)):
+            them_((ox + (x0 + x1) / 2, y, z), (x1 - x0, 0.05, 0.22), ["#8A5A32", "#9C6A3C", "#774A28"][k % 3])
+        if z > 2.5:
+            for x0 in (-2.4, 0.0, 2.4):
+                them_((ox + x0, y, z), (1.3, 0.05, 0.22), ["#9C6A3C", "#774A28", "#8A5A32"][k % 3])
+        z += 0.255
+        k += 1
+    for x in (-0.80, 0.80):
+        them_((ox + x, y + 0.08, 1.25), (0.16, 0.12, 2.45), "#E6C58A")
+    them_((ox, y + 0.08, 2.50), (1.85, 0.14, 0.18), "#E6C58A")
+    for i in range(5):
+        them_((ox - 0.52 + i * 0.26, y + 0.09, 1.22), (0.235, 0.06, 2.25), "#5A3720" if i % 2 else "#6B4228")
+    them_((ox + 0.42, y + 0.15, 1.15), (0.11, 0.08, 0.11), "#F2C23A")
+    for sx in (-2.4, 2.4):
+        for dz in (-0.55, 0.55):
+            them_((ox + sx, y + 0.10, 1.8 + dz), (1.32, 0.14, 0.13), "#E6C58A")
+        for dx in (-0.60, 0.0, 0.60):
+            them_((ox + sx + dx, y + 0.11, 1.8), (0.10, 0.10, 1.0), "#E6C58A")
+        them_((ox + sx, y + 0.20, 1.12), (1.45, 0.32, 0.20), "#C9603A")
+        for i in range(6):
+            them_((ox + sx - 0.55 + i * 0.22, y + 0.20, 1.33), (0.18, 0.18, 0.18), ["#3FA62E", "#F2557A", "#57BF35"][i % 3])
+    for i, w in enumerate((2.6, 2.0)):
+        them_((ox, y + 0.45 - i * 0.18, 0.09 + i * 0.16), (w, 0.55 - i * 0.2, 0.16), "#B9B2A4")
+    for i in range(24):                                # mái hiên ngói
+        them_((ox - 3.9 + i * 0.34, y + 0.28, 3.30), (0.30, 0.65, 0.12), "#C2432D" if i % 2 else "#A93826")
+
+
 def them(chua):
     mat_dat()
+    bai_hoang()
+    nha_go_cu()
     ven_ho(chua)
     for i, (ten, cx, cy, w, d, h) in enumerate(tg.NHA_DS):
         if ten != "ts":

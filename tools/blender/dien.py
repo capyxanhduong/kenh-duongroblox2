@@ -188,9 +188,9 @@ def khoi_tao_dien():
     # ---- C09: quầy phát lương. Bác sĩ, kỹ sư nhận xấp tiền mỏng, nhìn sang người áo vàng nhận xấp dày (so sánh), cảnh thật chứ không phải bảng chữ
     lx, ly = tg.LUONG.get("x", -90.0), tg.LUONG.get("y", -60.0)
     t9a, t9b = T("C09") - 0.1, T("C09", 1) - 0.001
-    seg("bacsi", t9a, t9b, "luong", p=(lx - 0.85, ly + 0.75), vai="bs", mat="buon", nhin=(lx + 0.85, ly + 0.2))
+    seg("bacsi", t9a, t9b, "luong", p=(lx - 1.02, ly + 0.75), vai="bs", mat="buon", nhin=(lx + 0.85, ly + 0.2))
     seg("kysu", t9a, t9b, "luong", p=(lx, ly + 0.75), vai="ks", mat="ngac_nhien", nhin=(lx + 0.85, ly + 0.2))
-    seg("nv1", t9a, t9b, "luong", p=(lx + 0.85, ly + 0.75), vai="nv", mat="vui", nhin=(lx + 0.85, ly - 1.0))
+    seg("nv1", t9a, t9b, "luong", p=(lx + 1.02, ly + 0.75), vai="nv", mat="vui", nhin=(lx + 0.85, ly - 1.0))
     # ---- đội ghi nhớ đường: xuất phát từ sân (C12-C13)
     start = {1: (-33, -9.5), 2: (-31, -10.6), 3: (-29, -9.5), 4: (-27, -10.6)}
     for i in range(1, 5):
@@ -499,7 +499,7 @@ def ap_dung(t):
             fw = huong(h)
             u = clamp01((t - s["t0"]) / max(s["t1"] - s["t0"], 1e-3))
             tl = Vector(p) + rt * (-0.30) + fw * 0.10 + Vector((0, 0, 0.80 + 0.05 * math.sin(t * 12)))
-            tr = Vector(p) + rt * 0.10 + fw * 0.20 + Vector((0, 0, 1.12))
+            tr = Vector(p) + rt * 0.40 + fw * 0.26 + Vector((0, 0, 0.98 + 0.03 * math.sin(t * 12)))
             c.dat(p, h, chan=("g", (0, 0, 0, 0)), tay=("ik", tl, tr, Vector((0, 0, -1))), lean=0.04, dau=(0.40 if u < 0.65 else -0.05, 0.0))
             c.bieu_cam(0.3 if u > 0.65 else 0.0, 0.0)
         elif k == "mang":

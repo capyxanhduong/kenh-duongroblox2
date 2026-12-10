@@ -557,6 +557,7 @@ def _may_bong(world):
 
 
 def anh_sang(may):
+    may.SAT.update({"C33": 0.62, "C34": 0.60, "C35": 0.60, "C36": 0.66, "C37": 0.58})
     may.ANH["sang"] = ((1.0, .86, .62), 5.6, 38, 140, hx("#B4E0EE"), 0.62)
     may.ANH["sangB"] = ((1.0, .86, .62), 5.2, 38, 320, hx("#B4E0EE"), 0.68)
     may.ANH["xien"] = ((1.0, .80, .52), 5.4, 27, 200, hx("#B4E0EE"), 0.62)
@@ -584,6 +585,8 @@ def anh_sang(may):
         d = Vector((fwd.x, fwd.y, 0)).normalized() if abs(fwd.x) + abs(fwd.y) > 1e-4 else Vector((0, 1, 0))
         hat.rotation_euler = Vector((d.x, d.y, -0.25)).normalized().to_track_quat("-Z", "Y").to_euler()
         L.energy = 0.62 if may.ngoai_troi(ma) else 0.22
+        if not may.ngoai_troi(ma):
+            may.RIM_PT.data.energy *= 0.12 if ma == "C18" else 0.5
 
     def dat_grade(ma, t):
         grade_goc(ma, t)
@@ -594,6 +597,10 @@ def anh_sang(may):
 
     def dat_may(ma, t):
         kq = may_goc(ma, t)
+        if ma == "C35":                                  # không để lá cỏ nào chắn ngay trước ống kính
+            for o in tg.CO:
+                if "_gx" in o and math.hypot(o["_gx"] - may.CAM.location.x, o["_gy"] - may.CAM.location.y) < 1.7:
+                    o.hide_render = True
         nen.TAP["phong"].hide_render = ma == "C01"       # cảnh bay cao: giấu ba phòng đặt ngoài rìa
         pos, look = kq[0], kq[1]
         xa = max(0.3, (look - pos).length)
