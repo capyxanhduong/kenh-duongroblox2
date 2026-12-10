@@ -38,3 +38,4 @@ Nắng một hướng chéo từ trên, bóng sắc vừa; trời `#117AEA` (đ�
 
 ## 6. Tệp dựng
 `tools/blender/goc_pho_ro.py`: góc phố mẫu theo chuẩn này.
+`tools/blender/the_gioi_ro.py`: phủ chuẩn này lên thế giới phim 37 cảnh (giữ bố cục và góc máy): mặt tiền, thêm tầng lầu, bó vỉa, cột dây, hàng quán, rào hồ, sân đội, hẻm có dây phơi, cây bo tròn, mây khối, núi ba lớp. **Bẫy:** núi xa phải chừa vùng ba phòng trong nhà (x = 200), nếu không vòm núi lọt vào phòng.

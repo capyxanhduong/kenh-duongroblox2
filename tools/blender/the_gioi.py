@@ -3,6 +3,7 @@ Bố cục (mét): phố chính chạy gần trục X (y ~ 0..8), hồ ở y >= 
 Ba phòng trong nhà đặt xa ở x = 200: trụ sở y=0, kho y=40, bàn đối chiếu y=80.
 """
 import math
+import os
 import random
 
 from mathutils import Vector
@@ -24,6 +25,8 @@ def hx(s):
     return tuple(int(s[i:i + 2], 16) / 255.0 for i in (1, 3, 5))
 
 
+NHA_DS = []          # (tên, cx, cy, rộng, sâu, cao) mọi nhà dựng bằng nha(), để gắn cửa
+CAY_VT = []          # vị trí cây
 NHA_CU = []          # [(obj, trễ 0..1)]
 CO = []              # lá cỏ (ẩn trong cảnh minh họa), mỗi lá là một vật; CO_PIV là gốc bụi để lay
 CO_PIV = []          # gốc từng bụi cỏ (khớp rỗng) để lay cả bụi
@@ -94,6 +97,7 @@ def nha(ten, cx, cy, w, d, h, rgb, roof=(.55, .2, .15), rot=0.0, ntap="nha", cha
         out.append(vat(ten + ".mai", "pyr", (cx, cy, h + 0.9), (w * 1.12, d * 1.12, 1.8), (0, 0, rot), roof, ntap=ntap, kieu="ngoi"))
     if chan:
         nen.dang_chan((cx, cy, h / 2), (w, d, h + (1.8 if mai else 0)), (0, 0, rot))
+    NHA_DS.append((ten, cx, cy, w, d, h))
     return out
 
 
@@ -204,6 +208,7 @@ def xay(chua, ngau_nhien=7):
         if any(math.hypot(x - a, y - b) < 3.2 for a, b in cx + tr):
             continue
         tr.append((x, y))
+        CAY_VT.append((x, y))
         if rnd.random() < 0.3:   # dừa
             hh = rnd.uniform(6, 8)
             vat("dua", "cyl", (x, y, hh / 2), (0.35, 0.35, hh), rgb=(.45, .35, .25), ntap="cay", kieu="go")
@@ -266,6 +271,11 @@ def xay(chua, ngau_nhien=7):
     _phong_B()
     _phong_ban_luong()
     _dung_cu_dong()
+    if os.environ.get("BAN_DEP") == "1":
+        import chi_tiet
+        chi_tiet.them(chua)
+        import lam_dep
+        lam_dep.them(chua)
     return {"cx": cx, "tr": tr}
 
 
@@ -296,7 +306,7 @@ def _phong(ten, cx, cy, w, d, h, tuong, san, den, nang, den_mau=(1.0, 0.88, 0.7)
     vat(ten + ".cD", "cube", (cx + w / 2 - 0.02, cy, 0.09), (0.04, d, 0.18), rgb=cl, ntap="phong")
     import bpy
     for dx in (-2.4, 2.4):            # hai tấm đèn trần phát sáng
-        vat(ten + ".tam_den", "cube", (cx + dx, cy, h - 0.01), (2.4, 1.3, 0.03), rgb=(den_mau[0], den_mau[1], den_mau[2]), ntap="phong", emit=2.2)
+        vat(ten + ".tam_den", "cube", (cx + dx, cy, h - 0.01), (1.5, 0.8, 0.03), rgb=(den_mau[0], den_mau[1], den_mau[2]), ntap="phong", emit=0.9)
     L = bpy.data.lights.new(ten + "_den", "AREA")
     L.shape = "RECTANGLE"
     L.size, L.size_y = 5.0, 1.6

@@ -1,4 +1,4 @@
-﻿"""Dựng và quay khối thô (Cổng 2) cho video "con đường làng". Chạy: blender -b -P dung.py -- <tham số>
+"""Dựng và quay khối thô (Cổng 2) cho video "con đường làng". Chạy: blender -b -P dung.py -- <tham số>
   --ra <thư mục>         thư mục ra (khung PNG hoặc ảnh tĩnh)
   --fps 15 --res 360x640 --mau 8      cấp blockout (QA: --res 540x960 --mau 16; Final: 1080x1920, 32 mẫu, 24 fps)
   --f0 1 --f1 N --buoc 1              dải khung; --buoc 4 là quay thưa đường máy (THU=4)
@@ -24,6 +24,7 @@ import dong
 import may
 import nen
 import the_gioi as tg
+import the_gioi_ro
 
 
 def tham_so():
@@ -54,7 +55,10 @@ def dung(a):
 
     def chua(x, y, r):
         return any(math.hypot(x - p, y - q) < r for p, q in mc)
+    the_gioi_ro.truoc()
     tg.xay(chua)
+    the_gioi_ro.them(chua)
+    the_gioi_ro.anh_sang(may)
     dong.tao()
     r = sc.render
     r.engine = "BLENDER_EEVEE"
@@ -71,7 +75,7 @@ def dung(a):
             print("không đặt được", k, e)
     sc.view_settings.view_transform = "Standard"
     sc.view_settings.look = "None"
-    sc.view_settings.exposure = -0.25
+    sc.view_settings.exposure = -0.15
     sc.frame_start = 1
     sc.frame_end = int(round(a.tong * a.fps)) + 1
     return sc

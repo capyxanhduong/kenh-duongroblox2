@@ -11,6 +11,7 @@ import os
 from mathutils import Vector
 
 import nen
+import nhan_vat_ro
 import the_gioi as tg
 from nen import Nguoi, Xe, huong, heading_tu
 
@@ -96,7 +97,7 @@ def via(x0, x1, off, kieu="S"):
 
 # ---------------------------------------------------------------- khai báo
 def them_nguoi(ten, **kw):
-    NGUOI[ten] = Nguoi(ten, **kw)
+    NGUOI[ten] = nhan_vat_ro.NguoiRo(ten, ma_bong=kw.get("ma", False))
     SEG[ten] = []
     return NGUOI[ten]
 
@@ -124,10 +125,6 @@ def _giay(ten, w, h, rgb=(.86, .76, .50), duong=True):
 def khoi_tao_dien():
     VANG = (.97, .80, .10)
     d = them_nguoi("duong", ao=VANG, ao_phu=(.95, .95, .95), quan=(.18, .24, .40), toc=(.08, .06, .05))
-    # thẻ "THỰC TẬP / 2 THÁNG" trên ngực (chữ đọc được khớp lời "mới vào đội được 2 tháng")
-    d.parts.append(nen.vat("duong.the", "cube", (0, 0.146, 0.38), (0.26, 0.012, 0.17), rgb=(.96, .96, .92), cha=d.than))
-    d.parts.append(nen.chu("THỰC TẬP", (0, 0.154, 0.43), (math.pi / 2, 0, math.pi), 0.042, (.1, .1, .1), cha=d.than, extrude=0.003))
-    d.parts.append(nen.chu("2 THÁNG", (0, 0.154, 0.34), (math.pi / 2, 0, math.pi), 0.042, (.8, .1, .1), cha=d.than, extrude=0.003))
     d.hien(False)
     them_nguoi("cu", ao=(.55, .40, .25), quan=(.12, .12, .12), toc=(.88, .88, .88), mu="non_la", da=(.88, .68, .52))
     pal = [((.8, .25, .2), (.2, .2, .3)), ((.2, .55, .75), (.3, .25, .2)), ((.85, .6, .2), (.2, .3, .25)),
@@ -336,7 +333,7 @@ def _xe_pose(c, xe, p, h, s_dist, t_chay):
 def _luong(c, s, t, ten):
     """Quầy phát lương (C09): đứng sau bàn nhìn về phía máy (-Y). 'bs' bác sĩ, 'ks' kỹ sư: tay hờ trên xấp mỏng, đầu quay liếc sang xấp dày của người áo vàng
     ('nv'), người này hai tay vịn xấp dày, nhún vui."""
-    p = (s["p"][0], s["p"][1] - 0.05, 0.0)
+    p = (s["p"][0], s["p"][1] - 0.05, 0.22)
     h = math.pi
     d = Vector((s["nhin"][0] - p[0], s["nhin"][1] - p[1], 0.0))
     ang = math.atan2(-(d.x * math.cos(h) + d.y * math.sin(h)), d.y * math.cos(h) - d.x * math.sin(h))
@@ -373,6 +370,8 @@ def _vat_o(o, loc, rot=(0, 0, 0)):
 
 def ap_dung(t):
     want = set()
+    nhan_vat_ro.GIO[0] = t
+    nhan_vat_ro.GIO[1] = next((m for m, (a, b) in TG.items() if a <= t < b), "C37")
     for ten, c in NGUOI.items():
         s = _doan(ten, t)
         if s is None:
