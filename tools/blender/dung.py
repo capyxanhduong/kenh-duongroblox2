@@ -19,6 +19,8 @@ import bpy
 from bpy_extras.object_utils import world_to_camera_view
 from mathutils import Vector
 
+import check_intersect
+import check_safe_frame
 import dien
 import dong
 import may
@@ -147,14 +149,24 @@ def kiem(sc, a):
     chan = nen.CHAN
     f1 = a.f1 or sc.frame_end
     dac_cach = {"C21": "đại cận thẻ tên", "C36": "tay chạm đất"}
-    for f in range(a.f0, f1 + 1, a.buoc):
+    bo_giao = check_intersect.BoKiemGiaoCat(sc)
+    ngoai_le_sf = check_safe_frame.doc_ngoai_le()
+    # Quét 3 frame (đầu, giữa, cuối) cho mỗi cảnh khi --kiem
+    khung_3 = set()
+    for ma_c, (t0_c, t1_c) in dien.TG.items():
+        fa = max(1, int(round(t0_c * a.fps)) + 1)
+        fc = min(sc.frame_end, max(fa, int(round(t1_c * a.fps))))
+        fb = (fa + fc) // 2
+        khung_3.update((fa, fb, fc))
+    frames = sorted(khung_3) if a.buoc == 1 else range(a.f0, f1 + 1, a.buoc)
+    for f in frames:
         t = (f - 1) / a.fps
         ma = dat_thoi_gian(t)
         bpy.context.view_layer.update()
         cam = may.CAM
         pos = Vector(cam.location)
         _, look, lens, u = may.dat_may(ma, t)
-        d = bao.setdefault(ma, dict(khung=0, trong_vat=[], che=0, dam_nguoi=[], nguoi_max=0.0, dau_max=0.0, che_vat=set(), nguoi_vat=[], chan_loi=[]))
+        d = bao.setdefault(ma, dict(khung=0, trong_vat=[], che=0, dam_nguoi=[], nguoi_max=0.0, dau_max=0.0, che_vat=set(), nguoi_vat=[], chan_loi=[], giao_cat=[], khung_err=[], khung_warn=[]))
         d["khung"] += 1
         chan = [b for b in nen.CHAN if not (t >= dien.T('C06', 1) - 0.1 and abs((b[0][0] + b[1][0]) / 2 - 30.0) < 0.1 and abs((b[0][1] + b[1][1]) / 2 + 34.0) < 0.1)]
         for i, (mn, mx) in enumerate(chan):
@@ -200,8 +212,18 @@ def kiem(sc, a):
             hb = world_to_camera_view(sc, cam, g + Vector((0, 0, 1.38)))
             d["nguoi_max"] = max(d["nguoi_max"], abs(top.y - foot.y))
             d["dau_max"] = max(d["dau_max"], abs(top.y - hb.y))
+            if f in khung_3 or a.buoc > 1:
+                sf = check_safe_frame.kiem_khung_an_toan(sc, cam, dien.NGUOI, sub, ma_canh=ma, ngoai_le=ngoai_le_sf)
+                if sf["muc"] == "ERROR":
+                    d["khung_err"].append((f, sub, sf["ly_do"]))
+                elif sf["muc"] == "WARN":
+                    d["khung_warn"].append((f, sub, sf["ly_do"]))
+        if f in khung_3 or a.buoc > 1:
+            gc = bo_giao.kiem_khung(dien.NGUOI, cam=cam)
+            if gc:
+                d["giao_cat"].append((f, gc[:3]))
     out = {}
-    print("%-5s %5s %8s %6s %8s %8s %8s %6s %6s" % ("canh", "khung", "trong_vat", "che", "dam", "nguoi%", "dau%", "n.vat", "chan"))
+    print("%-5s %5s %8s %6s %8s %8s %8s %6s %6s %5s %5s %5s" % ("canh", "khung", "trong_vat", "che", "dam", "nguoi%", "dau%", "n.vat", "chan", "bvh", "sfErr", "sfWrn"))
     van_de = 0
     for ma in sorted(bao):
         d = bao[ma]
@@ -210,13 +232,15 @@ def kiem(sc, a):
         else:
             ok_tran = ma in dac_cach or (d["nguoi_max"] <= 0.45 and d["dau_max"] <= 0.18)
         ghi = ""
-        if d["trong_vat"] or d["che"] > d["khung"] * 0.1 or d["dam_nguoi"] or d["nguoi_vat"] or d["chan_loi"] or not ok_tran:
+        if d["trong_vat"] or d["che"] > d["khung"] * 0.1 or d["dam_nguoi"] or d["nguoi_vat"] or d["chan_loi"] or d["giao_cat"] or d["khung_err"] or not ok_tran:
             ghi = "<-- XEM"
             van_de += 1
-        print("%-5s %5d %8d %6d %8d %8.0f %8.0f %6d %6d %s" % (ma, d["khung"], len(d["trong_vat"]), d["che"], len(d["dam_nguoi"]),
-                                                   d["nguoi_max"] * 100, d["dau_max"] * 100, len(d["nguoi_vat"]), len(d["chan_loi"]), ghi))
+        print("%-5s %5d %8d %6d %8d %8.0f %8.0f %6d %6d %5d %5d %5d %s" % (ma, d["khung"], len(d["trong_vat"]), d["che"], len(d["dam_nguoi"]),
+                                                   d["nguoi_max"] * 100, d["dau_max"] * 100, len(d["nguoi_vat"]), len(d["chan_loi"]), len(d["giao_cat"]), len(d["khung_err"]), len(d["khung_warn"]), ghi))
         out[ma] = dict(khung=d["khung"], trong_vat=d["trong_vat"][:6], che=d["che"], dam_nguoi=d["dam_nguoi"][:6],
-                       nguoi_vat=d["nguoi_vat"][:6], chan_loi=d["chan_loi"][:6], nguoi_pct=round(d["nguoi_max"] * 100, 1), dau_pct=round(d["dau_max"] * 100, 1), che_vat=sorted(d["che_vat"])[:6])
+                       nguoi_vat=d["nguoi_vat"][:6], chan_loi=d["chan_loi"][:6], giao_cat=d["giao_cat"][:6],
+                       khung_err=d["khung_err"][:6], khung_warn=d["khung_warn"][:6],
+                       nguoi_pct=round(d["nguoi_max"] * 100, 1), dau_pct=round(d["dau_max"] * 100, 1), che_vat=sorted(d["che_vat"])[:6])
     os.makedirs(a.ra, exist_ok=True)
     json.dump(out, open(os.path.join(a.ra, "kiem.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print("TỔNG cảnh cần xem:", van_de)

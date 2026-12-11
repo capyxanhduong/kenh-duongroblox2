@@ -16,8 +16,13 @@ adspower*.json
 *.mov
 *.wav
 *.mp3
+*.blend
+*.blend1
 node_modules/
 out/
+
+# Ảnh chụp cắt từ video gốc của Rô (tuyệt đối không đẩy lên repo công khai)
+kinh-nghiem/anh-mau-ro/
 
 # Tư liệu nặng / video đối thủ
 tu-lieu/

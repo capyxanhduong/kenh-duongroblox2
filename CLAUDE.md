@@ -12,11 +12,13 @@ Repo này **độc lập**. Ngôn ngữ làm việc với chủ sở hữu: **ti
 Cấm: vật liệu PBR tả thực, đèn lồng, câu đối, phong cách phố cổ.
 
 ## Bắt đầu mỗi phiên (tiết kiệm token)
-Đọc theo đúng thứ tự 4 tệp gọn sau trước khi làm việc hoặc hỏi chủ sở hữu:
+Đọc theo đúng thứ tự các tệp gọn sau trước khi làm việc hoặc hỏi chủ sở hữu:
 1. `style-chuan-ro.md` (toàn bộ thông số EEVEE, màu sắc, camera, xương, quy trình 4 cổng).
-2. `tu-dien-chu-so-huu.md` (cách nói tắt của chủ sở hữu và hành động tương ứng).
-3. `khoi-dong-video-moi.md` (những việc đã biết không được hỏi lại, những việc cần hỏi).
-4. `quy-trinh/quy-trinh-chuan.md` (quy trình 4 cổng chi tiết).
+2. `kinh-nghiem/tham-chieu-hinh.md` (chuẩn đối chiếu hình ảnh với mẫu Rô).
+3. `thu-vien/nhan-vat/README.md` (và các file JSON mô tả nhân vật nếu có).
+4. `tu-dien-chu-so-huu.md` (cách nói tắt của chủ sở hữu và hành động tương ứng).
+5. `khoi-dong-video-moi.md` (những việc đã biết không được hỏi lại, những việc cần hỏi).
+6. `quy-trinh/quy-trinh-chuan.md` (quy trình 4 cổng chi tiết).
 Chỉ mở thêm `prompt/*`, `chuan-nhip-camera.md`, hoặc `kinh-nghiem/*` khi cần tra thông số sâu cho bước đang làm.
 
 ## Quy tắc hệ thống & Bảo mật
@@ -29,11 +31,14 @@ Chỉ mở thêm `prompt/*`, `chuan-nhip-camera.md`, hoặc `kinh-nghiem/*` khi 
 ## Luật riêng & Phân công AI (đã chốt)
 - **Engine:** **Chỉ dùng EEVEE** (đã bỏ Cycles).
 - **Giọng đọc:** **Đã bỏ VoiceStudio**. Giọng do chủ sở hữu gửi file vào; lấy mốc từng từ bằng `faster-whisper large-v3` (`vad_filter=True`).
-- **Phân công AI (Claude làm sếp):** Claude dựng thế giới, camera, ánh sáng, look-dev, soi lỗi, kịch bản; Gemini đối chiếu/phân tích ảnh mẫu; DeepSeek viết mã thuần các hàm/script dễ đặc tả. **Bỏ Telegram.**
+- **Phân công AI (2× Claude Pro luân phiên):**
+  - **Gemini Pro:** Phân tích mẫu Rô, chốt kịch bản/bảng cảnh, và soi duyệt ảnh lưới / video `540p` (`<= 25 MB`).
+  - **Claude Code (2× Claude Pro luân phiên):** Đảm nhiệm 100% Look-dev, dựng thế giới `goc_pho_ro`, dựng & sửa toàn bộ cảnh `tools/blender/` và diễn xuất; khi gần chạm giới hạn thì đổi tài khoản và mở phiên mới gọn theo từng cụm nhỏ (1–3 cảnh).
+  - **DeepSeek:** Chỉ chạy script cố định (`faster-whisper`, FFmpeg, `bang_anh.py`), không dùng debug Blender.
 - **Bản quyền phong cách:** Học phong cách hình, nhịp, cấu trúc kể của kênh mẫu; trang phục và bối cảnh Việt riêng; **không** dùng tên/logo/tài sản thật của Roblox; asset ngoài chỉ dùng CC0 hoặc CC BY (ghi `CREDITS.txt`).
 - **Ngoại lệ Shorts:** Video dọc `9:16` dài ~2–2,5 phút.
 - **Tài nguyên PC:** Dừng nếu ổ C `< 15 GB` (cần `>= 40 GB` trước khi quay); tối đa 2 tiến trình Blender song song; gửi bản `540p <= 25 MB` khi chủ sở hữu dùng điện thoại.
-- **Tự chấm điểm:** Theo `tu-cham-diem-video.md` (subagent độc lập, tối đa 3 vòng; mục kiểm 3D là gợi ý linh hoạt theo đánh giá của chủ sở hữu).
+- **Soi duyệt & Kiểm tra:** Gemini Pro soi ảnh lưới / video `540p` kết hợp 2 script kiểm tra tự động (`check_intersect.py`, `check_safe_frame.py`). Không dùng subagent tự chấm 3 vòng.
 
 ## Thư mục đầu ra (tách khỏi repo cũ)
 - Mọi video render, khung PNG và giọng đọc của repo này để riêng trong `C:\Projects\kenh-duongroblox2-out\<ten-video>\` (không dùng `C:\Projects\kenh-botocdo-out\` của repo cũ). Thư mục này nằm ngoài repo, không commit.

@@ -1,5 +1,7 @@
 # Tự chấm điểm video (video mẫu của phiên tìm ngách và mọi video trong repo kênh)
 
+> **Cập nhật quy trình (2026-12-11):** Đã **bỏ bước gọi subagent tự chấm 3 vòng**. Thay bằng chạy 2 script kiểm tra tự động (`check_intersect.py`, `check_safe_frame.py`) và xuất bản `540p` (`<= 25 MB`) / ảnh lưới (`bang_anh.py`) gửi Gemini Pro soi duyệt.
+
 Áp dụng cho: (1) **video mẫu/thử** trước khi chọn ngách; (2) **mọi video** trong repo kênh trước khi đưa chủ sở hữu duyệt.
 Ngày tạo: 2026-11-11 (chủ sở hữu yêu cầu). Chưa chạy thử trên video thật; sửa bảng tiêu chí sau 3 video đầu.
 
