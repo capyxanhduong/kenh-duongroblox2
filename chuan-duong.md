@@ -44,6 +44,7 @@ Chưa khớp mẫu (ghi nhận): chân Dương dài hơn mẫu ~8%, đầu nhỏ
 
 Phụ kiện/kiểu tóc mới: thêm hàm vào `PHU_KIEN` / `_toc_khoi_hinh` trong `duong_tuy_bien.py`. Mặt (lông mày, kính, râu) lấy từ bảng `tai-nguyen/mat_ro/<mã>.png`; chọn mã có màu lông mày khớp màu tóc.
 **Dàn nhân vật Tập 2** (`tools/blender/tap2_chung.py`, `TRANG_PHUC`): Dương (gile navy, áo trong kem, khăn vàng đất, bốt nâu, tóc đỏ cam), ông nội (gile len nâu, 3 khuy đồng, tóc bạc), Thị trưởng (áo choàng dài trắng kem, cầu vai và viền vàng), 8 cụ già, 16 dân làng, 2 trẻ em: mỗi người một màu, giày kín. Dựng bằng `chung.nguoi("<tên>", vị_trí, hướng, động_tác)`.
+**Trang phục vẽ 2D (`hoa=`):** `tools/blender/ve_trang_phuc.py` (Pillow) vẽ 12 texture sắc nét kiểu hoạt hình (nét viền, đường may, khuy, túi, thắt lưng, gấu, giày/bốt có đế và dây buộc; KHÔNG ảnh chụp PBR) và `duong_tuy_bien` áp lên thân/tay/quần/giày. Mẫu: `gile_co_dien` (Dương), `ao_len_khuy` (ông nội, `khuy=` chọn khuy còn lại, khuy rơi có vết chỉ), `ao_choang_quy_toc` (Thị trưởng), `ao_dan_lang`, `ao_khoac_mo` (dân làng, trẻ em, cụ già). Blender không có Pillow: ảnh sinh tự động bằng Python hệ thống (đặt `PYTHON_PILLOW` nếu không tự tìm thấy) vào `tai-nguyen/trang_phuc_ve/` (đã .gitignore). Soi nhanh: `python ve_trang_phuc.py --thu --ra <tờ mẫu.jpg>`.
 Động tác có sẵn trong rig: `duong_dung`, `duong_di_bo`, `duong_chi_tay`, `duong_chay`.
 
 ## 3. Thế giới

@@ -30,3 +30,6 @@ tu-lieu/
 # Python cache
 __pycache__/
 *.pyc
+
+# Texture trang phục vẽ 2D sinh tự động bởi ve_trang_phuc.py (dựng lại khi thiếu)
+tools/blender/tai-nguyen/trang_phuc_ve/

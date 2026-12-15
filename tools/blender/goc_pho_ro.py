@@ -443,7 +443,7 @@ def _nhan_ban(goc, ten):
 
 def goi_nguoi(vi_tri, huong, dong_tac="duong_dung", khung=7, bieu_cam=1, cao=1.70, *, ten="nguoi", la_duong=False,
               trang_phuc=None, kieu_toc="ngan", mau_toc=None, ao_mau=None, tay_mau=None, quan_mau=None, giay_mau=None,
-              giay_kieu="giay", phu_kien=(), kx=dang_duong.KX):
+              giay_kieu="giay", phu_kien=(), kx=dang_duong.KX, hoa=None, bang_hoa=None):
     """HÀM CHUNG gộp MỘT nhân vật bất kỳ (Dương hay nhân vật phụ) trên cùng khung rig chunky + nhựa mịn + hệ 24 mặt 2D.
     Chiều cao đúng `cao` m, bề ngang x kx, đặt tại vi_tri (mét), huong = góc quay quanh Z (0 = nhìn về +Y).
     dong_tac: duong_dung | duong_di_bo | duong_chi_tay | duong_chay. Mặt và biểu cảm: dien_xuat.dien(arm, mã_mặt, ...).
@@ -467,19 +467,19 @@ def goi_nguoi(vi_tri, huong, dong_tac="duong_dung", khung=7, bieu_cam=1, cao=1.7
     lookdev_ro.min_nhua([arm])
     import duong_tuy_bien
     duong_tuy_bien.ap_dung(arm, kieu_toc, mau_toc, ao_mau, quan_mau, giay_mau, phu_kien,
-                           tay_mau=tay_mau, giay_kieu=giay_kieu, la_duong=la_duong)
+                           tay_mau=tay_mau, giay_kieu=giay_kieu, la_duong=la_duong, hoa=hoa, bang_hoa=bang_hoa)
     return arm
 
 
 def goi_duong(vi_tri, huong, dong_tac="duong_di_bo", khung=7, bieu_cam=1, cao=dang_duong.CAO_DUONG, trang_phuc="thun_do_soc",
               *, kieu_toc="rig", mau_toc=None, ao_mau=None, tay_mau=None, quan_mau=None, giay_mau=None, giay_kieu="giay",
-              phu_kien=(), kx=dang_duong.KX):
+              phu_kien=(), kx=dang_duong.KX, hoa=None, bang_hoa=None):
     """Dương = goi_nguoi(la_duong=True): nam trẻ tóc đỏ trên rig chunky, nhựa mịn, 24 mặt + 20 cảm xúc.
     Tuỳ biến theo bối cảnh (chuan-duong.md mục 2): trang_phuc (bộ in sẵn), kieu_toc, mau_toc (phải đỏ/đỏ cam), ao_mau, tay_mau,
     quan_mau, giay_mau, giay_kieu, phu_kien (xem duong_tuy_bien.py)."""
     return goi_nguoi(vi_tri, huong, dong_tac, khung, bieu_cam, cao, ten="Duong", la_duong=True, trang_phuc=trang_phuc,
                      kieu_toc=kieu_toc, mau_toc=mau_toc, ao_mau=ao_mau, tay_mau=tay_mau, quan_mau=quan_mau,
-                     giay_mau=giay_mau, giay_kieu=giay_kieu, phu_kien=phu_kien, kx=kx)
+                     giay_mau=giay_mau, giay_kieu=giay_kieu, phu_kien=phu_kien, kx=kx, hoa=hoa, bang_hoa=bang_hoa)
 
 
 # nhân vật phụ (cùng khung xương với Dương): mã, cao (m), vị trí, hướng (0 = nhìn +Y), động tác, biểu cảm

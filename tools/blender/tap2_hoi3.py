@@ -459,11 +459,11 @@ def pose_c18(u):
     dat_mat(ong, "ong_cu", "nghi_ngo")
     dat_dang(ong, {"dau": (-4, 0, 0)})
     dat_cau_dao("len")
-    M = O + f * 2.0
+    M = O + f * 1.5
     hg_m = nen.heading_tu(-f.x, -f.y)
     dat_vi_tri(tt, tuple(M + Vector((0, 0, 0.04))), hg_m)
     dat_mat(tt, NV["thitruong"].ma, "gian")
-    cam = O - r * 1.35 - f * 0.9 + Vector((0, 0, 0.9))                       # lệch sang trái ông và lùi: thấy rõ Thị trưởng, vai ông không che
+    cam = O - r * 2.4 - f * 1.5 + Vector((0, 0, 1.75))                        # lệch trái, lên nhẹ: vai ông chỉ còn ~15% góc dưới phải, lộ trọn mặt Thị trưởng
     muc = O + Vector((0, 0, 1.55))
     rot = {"than": (-6, 0, 0), "dau": (-8, 0, 0)}
     dat_dang(tt, rot)
@@ -475,7 +475,7 @@ def pose_c18(u):
     rot.update(sol)
     dat_dang(tt, rot)
     print("C18 tay thi truong sai lech %.3f m" % sai, flush=True)
-    cam_nhin(cam, M + Vector((0, 0, 1.75)), 28)
+    cam_nhin(cam, M + Vector((0, 0, 1.85)), 28)
     return dict(cam=cam, tgt=M + Vector((0, 0, 1.6)), mat_w=0.25, ham_k=0.35, khoa=0.0, loa=0.5)
 
 

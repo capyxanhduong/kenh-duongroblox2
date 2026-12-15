@@ -5,6 +5,7 @@ Dương (la_duong=True): chỉ giữ nhận diện nam trẻ tóc đỏ (đổi 
 Nhân vật phụ (la_duong=False): dựng MỚI hoàn toàn trang phục, kiểu tóc, màu tóc, giày kín cho từng vai diễn; cấm đưa
 dàn nhân vật Tập 1 (Đội Ghi Nhớ Đường: áo công nhân, cà vạt đỏ, khăn quàng đỏ, dép xỏ ngón) sang tập khác.
 Gọi qua goc_pho_ro.goi_nguoi / goi_duong. Phụ kiện bám xương nên đi theo dáng (cùng cách khuy áo ông nội đã dùng).
+Trang phục vẽ 2D (hoa=): gile_co_dien, ao_len_khuy, ao_choang_quy_toc, ao_dan_lang, ao_khoac_mo (ve_trang_phuc.py vẽ texture Pillow, áp lên thân, tay, quần, giày).
 Kiểu tóc: "rig" (tóc sợi của rig), "khoi" (lookdev_ro.toc_moi), "ngan", "dai", "bui", "tet", "bac", "hoi" (hình khối, bám xương dau).
 Phụ kiện: kinh, mu, khan_co, balo, non_la, mu_vai, mu_long, khan_choang, tap_de, vay, ao_choang, cau_vai, khuy (tên hoặc (tên, hex[, tham số])).
 """
@@ -155,14 +156,12 @@ def _vay(arm, mau="#3B4A6B"):
 
 
 def _ao_choang(arm, mau="#EFE6CF", vien="#D9A93A"):
-    """Áo choàng dài: tấm lưng chạm gần gót, hai vạt sườn, viền vàng ở cổ, ngực và gấu; bám xương than."""
+    """Áo choàng dài: tấm lưng chạm gần gót, hai vạt sườn, viền vàng ở gấu; bám xương than. Họa tiết mặt trước do ve_trang_phuc vẽ."""
     _k(arm, "than", (0.0, -1.5, 4.6), (5.5, 0.5, 9.0), mau, rough=0.6)
     for s in (-1, 1):
         _k(arm, "than", (s * 2.55, -0.1, 3.5), (0.5, 2.8, 5.6), mau, rough=0.6)
-        _k(arm, "than", (s * 0.95, 1.13, 7.1), (0.22, 0.2, 4.2), vien, rough=0.4)
         _k(arm, "than", (s * 2.55, 0.5, 0.75), (0.6, 3.0, 0.3), vien, rough=0.4)
     _k(arm, "than", (0.0, -1.5, 0.45), (5.6, 0.62, 0.38), vien, rough=0.4)
-    _k(arm, "than", (0.0, 0.0, 9.3), (3.3, 2.8, 0.5), vien, rough=0.4)
 
 
 def _cau_vai(arm, mau="#D9A93A"):
@@ -237,12 +236,45 @@ def _toc_khoi_hinh(arm, kieu, mau):
 KIEU_TOC_KHOI = ("ngan", "dai", "bui", "tet", "bac", "hoi")
 
 
+def _ap_hoa(arm, hoa, bang):
+    """Áp 12 texture trang phục vẽ 2D (ve_trang_phuc) lên thân, tay, chân; ô màu trơn trên đầu/đáy khối đổi theo màu áo/tay/quần.
+    Vật liệu bản sao riêng từng nhân vật (đổi màu, hoa văn không ảnh hưởng người khác)."""
+    import os
+    import ve_trang_phuc
+    thu_muc = ve_trang_phuc.dam_bao(hoa, bang)
+    P = ve_trang_phuc.bang_day_du(bang)
+    mau_vung = {"mau_3_138_31": P["ao"], "mau_14_14_16": P["quan"]}
+    for o in lookdev_ro.luoi_cua(arm):
+        goc = o.name.split(".")[0]
+        da_lam = {}
+        for sl in o.material_slots:
+            m = sl.material
+            if not m:
+                continue
+            ten = m.name.split(".")[0]
+            if ten in mau_vung:
+                hexc = P["tay"] if (ten == "mau_3_138_31" and goc in ("tay_R", "tay_L")) else mau_vung[ten]
+                if ten not in da_lam:
+                    da_lam[ten] = _nhua(hexc)
+                sl.link = "OBJECT"
+                sl.material = da_lam[ten]
+            elif ten.startswith("in_") and os.path.exists(os.path.join(thu_muc, ten[3:] + ".png")):
+                if ten not in da_lam:
+                    mc = m.copy()
+                    mc.node_tree.nodes["anh"].image = bpy.data.images.load(os.path.join(thu_muc, ten[3:] + ".png"), check_existing=True)
+                    da_lam[ten] = mc
+                sl.link = "OBJECT"
+                sl.material = da_lam[ten]
+
+
 def ap_dung(arm, kieu_toc="rig", mau_toc=None, ao_mau=None, quan_mau=None, giay_mau=None, phu_kien=(), *,
-            tay_mau=None, giay_kieu="giay", la_duong=True):
+            tay_mau=None, giay_kieu="giay", la_duong=True, hoa=None, bang_hoa=None):
     """Áp tuỳ biến lên một nhân vật dùng rig Dương (đã nhân bản riêng vật liệu tóc/mặt).
     kieu_toc: "rig" | "khoi" | "ngan" | "dai" | "bui" | "tet" | "bac" | "hoi".
     mau_toc, ao_mau, tay_mau, quan_mau, giay_mau: mã hex (None = giữ nguyên). tay_mau: màu riêng của hai tay áo (áo trong);
     mặc định tay cùng màu thân. giay_kieu: "giay" | "bot". phu_kien: tên hoặc (tên, hex[, tham số]).
+    hoa: tên mẫu trang phục vẽ 2D (ve_trang_phuc.MAU) thay cho màu trơn; bang_hoa: màu phụ (trong, dai, dong, khuy, bien).
+    Có hoa thì giày/bốt được vẽ ngay trên chân (không dùng hộp giày).
     la_duong=False: nhân vật phụ, được dùng mọi màu tóc (Dương lệch tông đỏ bị cảnh báo)."""
     if kieu_toc == "khoi":
         lookdev_ro.toc_moi(arm)
@@ -252,14 +284,19 @@ def ap_dung(arm, kieu_toc="rig", mau_toc=None, ao_mau=None, quan_mau=None, giay_
         raise ValueError("kieu_toc phải là rig, khoi hoặc %s; nhận %r" % (", ".join(KIEU_TOC_KHOI), kieu_toc))
     if mau_toc:
         _doi_mau_toc(arm, mau_toc, la_duong)
-    if ao_mau:
-        _doi_vat_lieu(arm, AO, ao_mau, bo_luoi=("tay_R", "tay_L") if tay_mau else ())
-    if tay_mau:
-        _doi_vat_lieu(arm, AO, tay_mau, cac_luoi=("tay_R", "tay_L"))
-    if quan_mau:
-        _doi_vat_lieu(arm, QUAN, quan_mau)
-    if giay_mau:
-        _giay(arm, giay_mau, giay_kieu)
+    if hoa:
+        bang = dict(bang_hoa or {})
+        bang.update(ao=ao_mau, tay=tay_mau or ao_mau, quan=quan_mau, giay=giay_mau, kieu_giay=giay_kieu)
+        _ap_hoa(arm, hoa, bang)
+    else:
+        if ao_mau:
+            _doi_vat_lieu(arm, AO, ao_mau, bo_luoi=("tay_R", "tay_L") if tay_mau else ())
+        if tay_mau:
+            _doi_vat_lieu(arm, AO, tay_mau, cac_luoi=("tay_R", "tay_L"))
+        if quan_mau:
+            _doi_vat_lieu(arm, QUAN, quan_mau)
+        if giay_mau:
+            _giay(arm, giay_mau, giay_kieu)
     for pk in phu_kien:
         if isinstance(pk, str):
             ten, args = pk, ()
