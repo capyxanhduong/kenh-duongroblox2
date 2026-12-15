@@ -214,11 +214,11 @@ def ao(sc, nhom, nguon, xa=0.7, manh=0.85):
     x = nhom.nodes.new("ShaderNodeMix")
     x.data_type = "RGBA"
     x.blend_type = "MULTIPLY"
-    # trời không có AO (giá trị 0): chỉ nhân ở điểm có vật, theo độ sâu
+    # trời có AO = 0 (Blender 5 cho Depth < 1000 cả ở trời): chỉ nhân ở điểm AO > 0, không làm tối bầu trời
     co_vat = nhom.nodes.new("ShaderNodeMath")
-    co_vat.operation = "LESS_THAN"
-    nhom.links.new(rl.outputs["Depth"], co_vat.inputs[0])
-    co_vat.inputs[1].default_value = 1000.0
+    co_vat.operation = "GREATER_THAN"
+    nhom.links.new(kenh, co_vat.inputs[0])
+    co_vat.inputs[1].default_value = 0.001
     he = nhom.nodes.new("ShaderNodeMath")
     he.operation = "MULTIPLY"
     nhom.links.new(co_vat.outputs[0], he.inputs[0])

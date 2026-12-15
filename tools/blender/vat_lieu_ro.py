@@ -34,9 +34,11 @@ class _VL:
     def lien(self, a, b):
         self.nt.links.new(a, b)
 
-    def map(self, ti_le=1.0, stretch=(1, 1, 1), xoay=(0, 0, 0)):
+    def map(self, ti_le=1.0, stretch=(1, 1, 1), xoay=(0, 0, 0), k=1.0):
+        """ti_le: số, hoặc bộ 3 (x, y, z) khi vật bị o.scale không đều (Object coords là khối đơn vị: đưa kích thước thật vào đây)."""
         mp = self.nd.new("ShaderNodeMapping")
-        mp.inputs["Scale"].default_value = tuple(ti_le * s for s in stretch)
+        t3 = tuple(ti_le) if isinstance(ti_le, (tuple, list)) else (ti_le,) * 3
+        mp.inputs["Scale"].default_value = tuple(a * s * k for a, s in zip(t3, stretch))
         mp.inputs["Rotation"].default_value = xoay
         self.lien(self.pos, mp.inputs["Vector"])
         return mp.outputs["Vector"]
@@ -84,10 +86,14 @@ class _VL:
         return self.m
 
 
-def gach(mau="#B5573A", vua="#2A1A16", ti_le=1.0, bump=0.25, rong=0.5, cao=0.2):
-    """Tường gạch xếp so le: mỗi viên một sắc, vữa lõm, bump nhẹ."""
+# xoay để hoa văn 2D (gạch, đá lát) nằm trên mặt YZ của vật (tường quay ra +/-X): hoán vị trục (x,y,z) -> (y,z,x)
+MAT_YZ = (0.0, -1.5707963, -1.5707963)
+
+
+def gach(mau="#B5573A", vua="#2A1A16", ti_le=1.0, bump=0.25, rong=0.5, cao=0.2, xoay=(0, 0, 0)):
+    """Tường gạch xếp so le: mỗi viên một sắc, vữa lõm, bump nhẹ. Gạch nằm trên mặt XY của vật; tường đứng thì xoay=MAT_YZ (xem dưới)."""
     v = _VL("vl_gach", 0.8)
-    vec = v.map(ti_le)
+    vec = v.map(ti_le, xoay=xoay)
     br = v.nd.new("ShaderNodeTexBrick")
     br.inputs["Color1"].default_value = _lin(mau, 1.0)
     br.inputs["Color2"].default_value = _lin(mau, 0.72)
@@ -104,10 +110,10 @@ def gach(mau="#B5573A", vua="#2A1A16", ti_le=1.0, bump=0.25, rong=0.5, cao=0.2):
     return v.xong(mau_ra)
 
 
-def da_lat(mau="#7D8A9E", mau2="#536073", ti_le=1.0, bump=0.2, vua="#3A4558"):
+def da_lat(mau="#7D8A9E", mau2="#536073", ti_le=1.0, bump=0.2, vua="#3A4558", xoay=(0, 0, 0)):
     """Nền đá lát ô: ba bốn sắc độ giữa mau và mau2, khe sâu."""
     v = _VL("vl_da_lat", 0.78)
-    vec = v.map(ti_le)
+    vec = v.map(ti_le, xoay=xoay)
     br = v.nd.new("ShaderNodeTexBrick")
     br.inputs["Color1"].default_value = _lin(mau)
     br.inputs["Color2"].default_value = _lin(mau2, 1.25)
@@ -127,7 +133,7 @@ def san_thep_gan(mau="#222E46", gan="#4A5C80", ti_le=1.0, bump=0.5):
     v = _VL("vl_thep_gan", 0.4, 0.6)
     ws = []
     for goc in (0.785, -0.785):
-        vec = v.map(ti_le * 6, xoay=(0, 0, goc))
+        vec = v.map(ti_le, k=6, xoay=(0, 0, goc))
         w = v.nd.new("ShaderNodeTexWave")
         w.wave_type, w.bands_direction = "BANDS", "X"
         w.inputs["Scale"].default_value = 1.0
@@ -143,7 +149,7 @@ def san_thep_gan(mau="#222E46", gan="#4A5C80", ti_le=1.0, bump=0.5):
     mx.inputs[6].default_value = _lin(mau)
     mx.inputs[7].default_value = _lin(gan)
     v.lien(gan_fac.outputs[0], mx.inputs[0])
-    mau_ra = v.nhan(mx.outputs[2], v.khoang(v.nhieu(v.map(ti_le * 0.8), 2.0), 0.9, 1.08))
+    mau_ra = v.nhan(mx.outputs[2], v.khoang(v.nhieu(v.map(ti_le, k=0.8), 2.0), 0.9, 1.08))
     v.bump(gan_fac.outputs[0], bump, 0.03)
     return v.xong(mau_ra)
 
@@ -180,7 +186,7 @@ def van_go(mau="#A8601E", mau2="#7A3F14", ti_le=1.0, bump=0.12):
 def da_cong_trinh(mau="#8A98AC", mau2="#46536A", ti_le=1.0, bump=0.35):
     """Đá khối công trình: tế bào Voronoi (cạnh sẫm, ruột sáng) cộng nhiễu loang."""
     v = _VL("vl_da_ct", 0.88)
-    vec = v.map(ti_le * 1.5)
+    vec = v.map(ti_le, k=1.5)
     vo = v.nd.new("ShaderNodeTexVoronoi")
     vo.feature, vo.distance = "F1", "EUCLIDEAN"
     vo.inputs["Scale"].default_value = 2.0
