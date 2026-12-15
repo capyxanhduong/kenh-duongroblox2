@@ -44,3 +44,4 @@ Khuôn mỗi mục: `YYYY-MM-DD HH:MM | loại | nội dung 1–3 dòng (kèm l�
 2026-12-16 | Hồi 2 Tập 2 dựng C08–C13 (tap2_hoi2.py, HAM_LANH): lòng tháp tròn + cầu thang xoắn ốc 120 bậc; C13 ghép 2 lớp (ghep_hoi2.py) để vòng kính lúp làm dịu lóa; POV C10 ẩn thân Dương, chỉ giữ cánh tay | có: chuan-duong.md
 2026-12-16 | Hồi 3 Tập 2 dựng C14–C20 (tap2_hoi3.py, phòng máy lệch ROOM 400 m cùng file với tháp ngoài); import tap2_hoi1/2 cần guard __main__; cần cầu dao dựng sẵn 2 trạng thái (không xoá vật sau khi dựng BVH); C13 ghép lại từ ảnh C15 bằng ghep_hoi2.py --c15 | có: chuan-duong.md
 2026-12-16 | Duyệt chốt Hồi 3; C20 đổi bảng số sang 1000 cho khớp C06–C07 | có: tap2_hoi3.py
+2026-12-16 | Hồi 4 Tập 2 dựng C21–C26 (tap2_hoi4.py): tái dùng quảng trường + tháp Hồi 1; tháp tắt hẳn emission và nhân màu 0,30 cho sẫm đen; sao là vật phát sáng nhỏ ở bán kính 220 m (chỉ bật ở C21–C22); BINH_MINH dùng chưa đối chiếu mẫu | chưa
