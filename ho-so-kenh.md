@@ -30,7 +30,7 @@ Chỉ học hình, nhịp, cấu trúc kể; không sao chép kịch bản, gi�
 Tham khảo thêm: `DpNEB4XbrmY` (áo đỏ và 400 con quạ, `kinh-nghiem/phan-tich-ao-do-dan-qua.md`), `K1-go33kCas` (Vệt chai sáng, `kinh-nghiem/phan-tich-camera-vet-chai-sang.md`).
 
 ## Cách kể
-- Nhịp 35–45 cắt/phút, cảnh trung vị 1,5–1,6 s, 290–305 từ/phút (`chuan-nhip-camera.md`).
+- Số đo tham khảo của kênh mẫu: 35–45 cắt/phút, cảnh trung vị 1,5–1,6 s, 290–305 từ/phút (`chuan-nhip-camera.md`); không phải định mức, nhịp cắt theo `prompt/giao-an-phim-ngan-duong.md`.
 - Cài chi tiết sớm, cú lật giải thích lại chính cái luật, kết bằng một hình ảnh nhỏ và lặng.
 - Phụ đề 1–3 từ trắng viền đen, từ nhấn đỏ, khoảng 68% chiều cao.
 

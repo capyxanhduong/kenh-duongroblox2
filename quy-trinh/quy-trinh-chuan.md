@@ -7,7 +7,7 @@
 ## Cổng 1: Đề tài, Kịch bản & Giọng
 1. Phân tích xu hướng mẫu mới nếu cần, viết kịch bản (đếm từ bằng lệnh trước khi báo độ dài; mục tiêu ~2–2,5 phút).
 2. Chủ sở hữu gửi file giọng; lấy mốc từng từ bằng `faster-whisper large-v3` (`vad_filter=True`, `min_silence_duration_ms=200`).
-3. Lập bảng cảnh theo từng câu thoại (`prompt/bang-canh-mau.md`), kiểm ngân sách camera (`chuan-nhip-camera.md`).
+3. Lập bảng cảnh theo từng câu thoại (`prompt/bang-canh-mau.md`), đối chiếu số đo camera tham khảo (`chuan-nhip-camera.md`, không phải định mức).
 4. **Chốt hướng mở đầu & bối cảnh với chủ sở hữu bằng chữ hoặc sơ đồ trước khi dựng.**
 
 ## Cổng 2: Blockout (Khối thô) & Test Chuyển động 15–20s

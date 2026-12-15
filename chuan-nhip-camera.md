@@ -1,4 +1,5 @@
 # Chuẩn nhịp và camera (so với kênh tham chiếu Rô tới chơi)
+> **Cập nhật 2026-12-15:** Mọi số đo trong tệp này (cắt/phút, trung vị, tỉ lệ cảnh mạnh/đứng yên, các mức tối thiểu) chỉ là **số đo tham khảo của kênh mẫu**, không phải định mức. Số shot, độ dài shot, nhịp cắt và góc máy là Tầng 2 linh hoạt, theo `prompt/giao-an-phim-ngan-duong.md`.
 
 Nguồn số đo: bảng chủ sở hữu và phiên làm video đầu đo cùng cách (2026-11-26). **Cảnh báo:** chuẩn dựa trên một kênh và hai video (chọn theo lượt xem cao); lượt xem cao chưa chắc do camera. Coi là mốc tham chiếu, không phải luật tuyệt đối. Ngưỡng định nghĩa "cảnh chuyển động mạnh" chưa được ghi, nên chỉ so được khi đo **cùng cách**.
 

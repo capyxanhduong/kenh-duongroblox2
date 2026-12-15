@@ -2,19 +2,15 @@
 
 Chủ sở hữu yêu cầu 2026-12-10. Lý do: phiên trước dựng thế giới theo số đo (nhịp, độ động máy) mà không xem hình mẫu, ra phong cách lệch (màu phẳng trống, rồi phố cổ đèn lồng, câu đối).
 
-## 1. Xem 3 ảnh này trước (mở bằng công cụ đọc ảnh, không chỉ đọc chữ)
-| Ảnh | Nhìn gì |
-|---|---|
-| `kinh-nghiem/anh-mau-ro/ro-1-pho-nhan-vat.jpg` | nhân vật to, giữa khung; nhà gỗ hai tầng hai bên; trời xanh đậm; phụ đề trắng |
-| `kinh-nghiem/anh-mau-ro/ro-2-pho-chieu-nha-go.jpg` | nắng chiều ấm, bóng đổ rõ; nhà có hiên, ban công, cột gỗ; mây khối trắng; đồ vật sinh hoạt |
-| `kinh-nghiem/anh-mau-ro/ro-3-pho-nha-gach.jpg` | mặt phố gạch nhiều tầng, cửa sổ khung trắng thụt sâu; hai người chiếm hơn nửa khung |
+## 1. Xem ảnh mẫu trước (mở bằng công cụ đọc ảnh, không chỉ đọc chữ)
+Theo [keyframe nét](keyframe-net.md): mở tờ ghép đúng việc đang làm trong `kinh-nghiem/anh-mau-ro/keyframe-net/` (dựng người: `BANG-1`, `BANG-2`; dựng cảnh: `BANG-4`, `BANG-5`).
 
-Ảnh là khung của video "Bùn quý hơn vàng" (Rô Tới Chơi, `HdVuuyiIx7A`). **Chỉ để học phong cách**, không đưa vào sản phẩm, không chép thiết kế nhân vật hay bối cảnh của họ.
+Ảnh là khung của video Rô Tới Chơi. **Chỉ để học phong cách**, không đưa vào sản phẩm, không chép thiết kế nhân vật hay bối cảnh của họ.
 
 ## 2. Kết luận hình ảnh
 - **Khối nhựa kiểu Roblox, bề mặt sạch**, màu bão hoà, mỗi vật một màu rõ. Không phải ảnh thật.
 - **Chi tiết đến từ hình học**: bó vỉa, khung cửa sổ thụt sâu, mái hiên, lan can, cột, biển hiệu, dây điện, đồ vật.
-- [Q] Trong ảnh mẫu, tường gạch, ván gỗ, đất cát có **hoa văn vẽ kiểu hoạt hình**. Mình làm hoa văn đó bằng hình học (viên gạch nổi, ván ghép) hoặc hai sắc màu; **cấm ảnh chụp PBR**.
+- [Q] Trong ảnh mẫu, tường gạch, ván gỗ, đất cát có **hoa văn vẽ kiểu hoạt hình**. Mình được làm hoa văn đó bằng vật liệu vẽ hoặc hình học (chốt 2026-12-15); **cấm ảnh chụp PBR**.
 - **Nắng một hướng, bóng đổ rõ**, trời xanh đậm chuyển nhạt, mây khối trắng.
 - **Đóng khung gần**: người chiếm khoảng nửa khung trở lên ở cảnh trung; luôn có ít nhất 2 lớp trước sau.
 - **Trang phục bão hoà** để tách khỏi nền.
@@ -33,4 +29,8 @@ Chủ sở hữu yêu cầu 2026-12-10. Lý do: phiên trước dựng thế gi�
 `kenh-botocdo` (Bo Tóc Đỏ, đám mây cảm xúc) là **kênh khác**, không dùng làm chuẩn cho repo này.
 
 ## 5. Trước khi gửi ảnh cho chủ sở hữu
-Đặt ảnh mình cạnh ảnh mẫu và tự trả lời: (1) bề mặt có sạch và bão hoà như mẫu không; (2) có bóng đổ rõ không; (3) khung có chỗ nào trống to không; (4) Dương có đúng tóc đỏ, áo sọc, và đủ to không; (5) có lọt đèn lồng, câu đối, vật liệu ảnh thật không.
+Đặt ảnh mình cạnh ảnh mẫu và tự trả lời: (1) bề mặt có sạch và bão hoà như mẫu không; (2) có bóng đổ rõ không; (3) khung có chỗ nào trống to không; (4) Dương có đúng tóc đỏ, áo sọc, và đủ to không; (5) có lọt câu đối, vật liệu ảnh chụp thật không.
+
+## Bài học gộp từ nhật ký (2026-12-11)
+- Lỗi Tập 1 chủ sở hữu chốt: đường nhựa sạch (không cỏ, đá, mảnh vụn); không có cục mây trắng bẹt đơn độc; không cắt trán, tóc đỏ hay nửa mặt ở mép khung; tay không che chữ đạo cụ; nhà biến mất gọn; cảnh lạnh cuối phim vẫn giữ tóc đỏ và áo vàng tươi. Cú lia vào/ra góc lớn (40–45°) quăng mặt ra mép khung: giữ dưới 12° khi có chủ thể. Hue Correct kéo riêng dải đỏ, vàng sau khi rút bão hoà.
+- Lỗi hệ thống: `check_intersect` cũ báo BVH = 0 giả (allow-list so chuỗi con, toạ độ cục bộ, `than`/`dau` là khớp rỗng). Thêm luật kiểm mới phải thử ngược (bật lại lỗi cũ xem có bắt không). Không tra `sc.objects[tên]` trong vòng lặp mỗi khung (40 s); giữ tham chiếu vật (0,3 s mỗi khung).
