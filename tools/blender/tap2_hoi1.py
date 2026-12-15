@@ -760,4 +760,5 @@ def main():
             print("ANH", ma, u, flush=True)
 
 
-main()
+if __name__ == "__main__":
+    main()

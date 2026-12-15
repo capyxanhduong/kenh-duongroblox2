@@ -220,7 +220,7 @@ def tao_kinh_lup():
                                      location=(0, 0, 0), rotation=(math.pi / 2, 0, 0))
     vong = bpy.context.active_object                                      # vành rỗng: nhìn xuyên qua kính được từ cả hai phía
     vong.name = "kinh_lup_vanh"
-    vong.data.materials.append(nen.mat(hx(DONG), rough=0.35))
+    vong.data.materials.append(nen.mat(hx("#D99A3C"), rough=0.3, emit=0.5))        # đồng vàng sáng
     vong.parent = KL_GOC
     KL_VAT.append(vong)
 
@@ -544,7 +544,14 @@ def vong_kinh_px(res):
     phai = cam.matrix_world.to_3x3() @ Vector((1, 0, 0))
     uv0 = world_to_camera_view(sc, cam, c)
     uv1 = world_to_camera_view(sc, cam, c + phai * 0.099)        # bán kính ngoài của vành kính lúp
-    return dict(cx=uv0.x * res[0], cy=(1 - uv0.y) * res[1], r=abs(uv1.x - uv0.x) * res[0])
+    nut = []
+    for p1, p2 in (((0.045, -0.008, 0.050), (0.012, -0.008, 0.016)), ((0.032, -0.008, 0.034), (0.055, -0.008, 0.012))):
+        seg = []
+        for q in (p1, p2):
+            uv = world_to_camera_view(sc, cam, KL_GOC.matrix_world @ Vector(q))
+            seg.append((uv.x * res[0], (1 - uv.y) * res[1]))
+        nut.append(seg)
+    return dict(cx=uv0.x * res[0], cy=(1 - uv0.y) * res[1], r=abs(uv1.x - uv0.x) * res[0], r_trong=0.77 / 0.99, nut=nut)
 
 
 # ------------------------------------------------------------ chính
@@ -626,4 +633,5 @@ def main():
             print("ANH", ma, u, flush=True)
 
 
-main()
+if __name__ == "__main__":
+    main()
