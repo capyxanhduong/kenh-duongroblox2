@@ -14,7 +14,7 @@
 |---|---|
 | Nhựa da, áo, quần | Roughness 0,40; Specular IOR Level 0,35; gỡ mọi node Bump |
 | Da | vàng ấm (250,188,82) = `DA_MOI` trong `lookdev_ro.py` (chốt 2026-12-15), đổi cả trên bảng mặt lẫn bàn tay; Saturation ảnh mặt = 1,0 |
-| Tóc Dương | **giữ tóc cũ của rig** (`toc_duong`, đỏ đậm, hai mái vuốt, lót `mu_toc`), không dùng `lookdev_ro.toc_moi` (`chuan-duong.md`) |
+| Tóc Dương | luôn đỏ; mặc định tóc rig (`toc_duong`, đỏ đậm, hai mái vuốt), đổi `kieu_toc`/`mau_toc` theo `chuan-duong.md` mục 2 |
 | AO | lớp AO nhân trong bộ ghép, xa 0,7 m, mạnh 0,85, **che khỏi trời theo độ sâu** (không che thì trời đen) |
 | Ánh sáng | trời 0,52; nắng chính 5,3 ấm; đèn phụ 0,40; hắt mặt 0,95 ấm (hắt lạnh làm da vàng ám xanh rêu); exposure +0,05 |
 | DOF | **tắt** (`use_dof = False`, khoá cứng Tầng 1): hậu cảnh và biển hiệu phải sắc nét. Bật thử bằng biến môi trường `BAT_DOF=1` |

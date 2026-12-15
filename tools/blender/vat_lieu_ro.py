@@ -1,0 +1,210 @@
+"""Shader thủ tục cho MÔI TRƯỜNG kiểu Rô: sắc độ biến thiên + bump nhẹ, đổi màu bằng tham số (mã hex).
+
+    import vat_lieu_ro as VL
+    o.data.materials.append(VL.gach("#B5573A"));  VL.gan(o, VL.da_lat("#7D8A9E", "#536073"))
+
+Nhân vật KHÔNG dùng module này: nhân vật 100% nhựa mịn Roughness 0,40, không bump (`nhua_nhan_vat`, lookdev_ro.min_nhua).
+Cấm ảnh chụp PBR tả thực: mọi vật liệu ở đây là hoa văn thủ tục vẽ kiểu hoạt hình. Toạ độ theo thế giới (Object), không cần UV.
+"""
+import bpy
+
+
+def _hx(s):
+    return tuple(int(s[i:i + 2], 16) / 255.0 for i in (1, 3, 5))
+
+
+def _lin(s, he=1.0):
+    return tuple(((v / 12.92) if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4) * he for v in _hx(s)) + (1.0,)
+
+
+class _VL:
+    """Bộ dựng node gọn."""
+
+    def __init__(self, ten, rough=0.7, metal=0.0):
+        self.m = bpy.data.materials.new(ten)
+        self.m.use_nodes = True
+        self.nt = self.m.node_tree
+        self.nd = self.nt.nodes
+        self.b = next(n for n in self.nd if n.type == "BSDF_PRINCIPLED")
+        self.b.inputs["Roughness"].default_value = rough
+        self.b.inputs["Metallic"].default_value = metal
+        tc = self.nd.new("ShaderNodeTexCoord")
+        self.pos = tc.outputs["Object"]
+
+    def lien(self, a, b):
+        self.nt.links.new(a, b)
+
+    def map(self, ti_le=1.0, stretch=(1, 1, 1), xoay=(0, 0, 0)):
+        mp = self.nd.new("ShaderNodeMapping")
+        mp.inputs["Scale"].default_value = tuple(ti_le * s for s in stretch)
+        mp.inputs["Rotation"].default_value = xoay
+        self.lien(self.pos, mp.inputs["Vector"])
+        return mp.outputs["Vector"]
+
+    def nhieu(self, vec, scale, chi_tiet=3.0, nham=0.5):
+        n = self.nd.new("ShaderNodeTexNoise")
+        n.inputs["Scale"].default_value = scale
+        n.inputs["Detail"].default_value = chi_tiet
+        n.inputs["Roughness"].default_value = nham
+        self.lien(vec, n.inputs["Vector"])
+        return n.outputs["Fac"]
+
+    def khoang(self, fac, lo, hi):
+        mr = self.nd.new("ShaderNodeMapRange")
+        mr.inputs["To Min"].default_value, mr.inputs["To Max"].default_value = lo, hi
+        self.lien(fac, mr.inputs["Value"])
+        return mr.outputs["Result"]
+
+    def nhan(self, mau, fac):
+        """Nhân màu `mau` (socket hoặc tuple) với hệ số fac (float socket)."""
+        mx = self.nd.new("ShaderNodeMix")
+        mx.data_type, mx.blend_type = "RGBA", "MULTIPLY"
+        mx.inputs[0].default_value = 1.0
+        if isinstance(mau, tuple):
+            mx.inputs[6].default_value = mau
+        else:
+            self.lien(mau, mx.inputs[6])
+        self.lien(fac, mx.inputs[7])
+        return mx.outputs[2]
+
+    def bump(self, cao, manh, dist=0.05):
+        if manh <= 0:
+            return
+        bp = self.nd.new("ShaderNodeBump")
+        bp.inputs["Strength"].default_value = manh
+        bp.inputs["Distance"].default_value = dist
+        self.lien(cao, bp.inputs["Height"])
+        self.lien(bp.outputs["Normal"], self.b.inputs["Normal"])
+
+    def xong(self, mau):
+        if isinstance(mau, tuple):
+            self.b.inputs["Base Color"].default_value = mau
+        else:
+            self.lien(mau, self.b.inputs["Base Color"])
+        return self.m
+
+
+def gach(mau="#B5573A", vua="#2A1A16", ti_le=1.0, bump=0.25, rong=0.5, cao=0.2):
+    """Tường gạch xếp so le: mỗi viên một sắc, vữa lõm, bump nhẹ."""
+    v = _VL("vl_gach", 0.8)
+    vec = v.map(ti_le)
+    br = v.nd.new("ShaderNodeTexBrick")
+    br.inputs["Color1"].default_value = _lin(mau, 1.0)
+    br.inputs["Color2"].default_value = _lin(mau, 0.72)
+    br.inputs["Mortar"].default_value = _lin(vua)
+    br.inputs["Scale"].default_value = 1.0
+    br.inputs["Mortar Size"].default_value = 0.018
+    br.inputs["Mortar Smooth"].default_value = 0.1
+    br.inputs["Bias"].default_value = 0.0
+    br.inputs["Brick Width"].default_value = rong
+    br.inputs["Row Height"].default_value = cao
+    v.lien(vec, br.inputs["Vector"])
+    mau_ra = v.nhan(br.outputs["Color"], v.khoang(v.nhieu(vec, 6), 0.88, 1.08))
+    v.bump(br.outputs["Fac"], bump)
+    return v.xong(mau_ra)
+
+
+def da_lat(mau="#7D8A9E", mau2="#536073", ti_le=1.0, bump=0.2, vua="#3A4558"):
+    """Nền đá lát ô: ba bốn sắc độ giữa mau và mau2, khe sâu."""
+    v = _VL("vl_da_lat", 0.78)
+    vec = v.map(ti_le)
+    br = v.nd.new("ShaderNodeTexBrick")
+    br.inputs["Color1"].default_value = _lin(mau)
+    br.inputs["Color2"].default_value = _lin(mau2, 1.25)
+    br.inputs["Mortar"].default_value = _lin(vua)
+    br.inputs["Mortar Size"].default_value = 0.025
+    br.inputs["Mortar Smooth"].default_value = 0.05
+    br.inputs["Brick Width"].default_value = 0.5
+    br.inputs["Row Height"].default_value = 0.25
+    v.lien(vec, br.inputs["Vector"])
+    mau_ra = v.nhan(br.outputs["Color"], v.khoang(v.nhieu(vec, 3.5), 0.85, 1.12))
+    v.bump(br.outputs["Fac"], bump)
+    return v.xong(mau_ra)
+
+
+def san_thep_gan(mau="#222E46", gan="#4A5C80", ti_le=1.0, bump=0.5):
+    """Sàn thép gân: hai dải chéo giao nhau tạo gân hình thoi nổi, kim loại mờ."""
+    v = _VL("vl_thep_gan", 0.4, 0.6)
+    ws = []
+    for goc in (0.785, -0.785):
+        vec = v.map(ti_le * 6, xoay=(0, 0, goc))
+        w = v.nd.new("ShaderNodeTexWave")
+        w.wave_type, w.bands_direction = "BANDS", "X"
+        w.inputs["Scale"].default_value = 1.0
+        w.inputs["Distortion"].default_value = 0.0
+        v.lien(vec, w.inputs["Vector"])
+        ws.append(w.outputs["Fac"])
+    gan_fac = v.nd.new("ShaderNodeMath")
+    gan_fac.operation = "MULTIPLY"
+    v.lien(ws[0], gan_fac.inputs[0])
+    v.lien(ws[1], gan_fac.inputs[1])
+    mx = v.nd.new("ShaderNodeMix")
+    mx.data_type = "RGBA"
+    mx.inputs[6].default_value = _lin(mau)
+    mx.inputs[7].default_value = _lin(gan)
+    v.lien(gan_fac.outputs[0], mx.inputs[0])
+    mau_ra = v.nhan(mx.outputs[2], v.khoang(v.nhieu(v.map(ti_le * 0.8), 2.0), 0.9, 1.08))
+    v.bump(gan_fac.outputs[0], bump, 0.03)
+    return v.xong(mau_ra)
+
+
+def ong_kim_loai(mau="#2D63B8", bump=0.05):
+    """Ống/cột kim loại sơn: bóng, vệt dọc rất nhẹ."""
+    v = _VL("vl_ong", 0.28, 0.85)
+    vec = v.map(1.0, stretch=(1.0, 1.0, 0.15))
+    mau_ra = v.nhan(_lin(mau), v.khoang(v.nhieu(vec, 4), 0.92, 1.06))
+    v.bump(v.nhieu(vec, 30, 2), bump, 0.01)
+    return v.xong(mau_ra)
+
+
+def van_go(mau="#A8601E", mau2="#7A3F14", ti_le=1.0, bump=0.12):
+    """Ván gỗ: dải vân dọc xen hai sắc, nhiễu kéo dài."""
+    v = _VL("vl_go", 0.6)
+    vec = v.map(ti_le, stretch=(1.0, 0.25, 1.0))
+    w = v.nd.new("ShaderNodeTexWave")
+    w.wave_type, w.bands_direction = "BANDS", "Y"
+    w.inputs["Scale"].default_value = 7.0
+    w.inputs["Distortion"].default_value = 4.0
+    w.inputs["Detail"].default_value = 2.0
+    v.lien(vec, w.inputs["Vector"])
+    mx = v.nd.new("ShaderNodeMix")
+    mx.data_type = "RGBA"
+    mx.inputs[6].default_value = _lin(mau)
+    mx.inputs[7].default_value = _lin(mau2)
+    v.lien(w.outputs["Fac"], mx.inputs[0])
+    mau_ra = v.nhan(mx.outputs[2], v.khoang(v.nhieu(vec, 14, 3, 0.5), 0.9, 1.08))
+    v.bump(w.outputs["Fac"], bump, 0.02)
+    return v.xong(mau_ra)
+
+
+def da_cong_trinh(mau="#8A98AC", mau2="#46536A", ti_le=1.0, bump=0.35):
+    """Đá khối công trình: tế bào Voronoi (cạnh sẫm, ruột sáng) cộng nhiễu loang."""
+    v = _VL("vl_da_ct", 0.88)
+    vec = v.map(ti_le * 1.5)
+    vo = v.nd.new("ShaderNodeTexVoronoi")
+    vo.feature, vo.distance = "F1", "EUCLIDEAN"
+    vo.inputs["Scale"].default_value = 2.0
+    v.lien(vec, vo.inputs["Vector"])
+    cr = v.nd.new("ShaderNodeValToRGB")
+    cr.color_ramp.elements[0].color = _lin(mau2)
+    cr.color_ramp.elements[1].color = _lin(mau)
+    v.lien(vo.outputs["Distance"], cr.inputs["Fac"])
+    mau_ra = v.nhan(cr.outputs["Color"], v.khoang(v.nhieu(vec, 5), 0.86, 1.10))
+    v.bump(vo.outputs["Distance"], bump, 0.08)
+    return v.xong(mau_ra)
+
+
+def nhua_nhan_vat(mau="#FF4B3E"):
+    """Nhựa mịn của nhân vật: Roughness 0,40, KHÔNG bump, KHÔNG nhiễu."""
+    v = _VL("vl_nhua_nv", 0.40)
+    v.b.inputs["Specular IOR Level"].default_value = 0.35
+    return v.xong(_lin(mau))
+
+
+def gan(o, m, chi_so=0):
+    """Gắn vật liệu vào ô vật liệu `chi_so` của vật (tạo ô nếu chưa có)."""
+    if len(o.data.materials) <= chi_so:
+        o.data.materials.append(m)
+    else:
+        o.data.materials[chi_so] = m
+    return o

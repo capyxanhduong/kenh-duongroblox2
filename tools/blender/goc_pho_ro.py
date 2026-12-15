@@ -15,6 +15,7 @@ D = os.path.dirname(os.path.abspath(__file__))
 DUONG = os.path.join(D, "tai-nguyen", "duong")
 sys.path.insert(0, D)
 sys.path.insert(0, DUONG)
+import dang_duong
 import lookdev_ro
 import nen
 from nen import vat, thanh, chu
@@ -26,6 +27,12 @@ rnd = random.Random(11)
 
 def hx(s):
     return tuple(int(s[i:i + 2], 16) / 255.0 for i in (1, 3, 5))
+
+
+# màu có thể ghi đè theo tập (mặc định giữ nguyên như cũ)
+MAU_KINH, PHAT_KINH, MAU_VET_KINH = "#3F8FC4", 0.0, "#A9DEF7"
+MAU_NGOI = ("#A9604E", "#965242")
+MAU_VIEN_BIEN = "#F7E7B0"
 
 
 def khoi(loc, size, mau, rot=(0, 0, 0), kind="cube", rough=0.52, emit=0.0):
@@ -63,15 +70,15 @@ def bo_tron(loc, size, mau, r=0.3, emit=0.0, rot=(0, 0, 0), rough=0.8):
 # ------------------------------------------------------------ mặt tiền (mặt phẳng x = xf, quay ra đường theo hướng n = +1 / -1)
 def cua_so(xf, n, y, z, rong=0.9, cao=1.05, khung="#F4EFE4"):
     """Cửa sổ thụt sâu: khung dày nhô 0,18 m quanh ô kính nằm sát tường, đố chia ô, bậu nhô, vệt sáng chéo."""
-    khoi((xf + n * 0.015, y, z), (0.03, rong, cao), "#3F8FC4", rough=0.18)
+    khoi((xf + n * 0.015, y, z), (0.03, rong, cao), MAU_KINH, rough=0.18, emit=PHAT_KINH)
     for dz in (-cao / 2 - 0.06, cao / 2 + 0.06):
         khoi((xf + n * 0.09, y, z + dz), (0.18, rong + 0.26, 0.13), khung)
     for dy in (-rong / 2 - 0.065, rong / 2 + 0.065):
         khoi((xf + n * 0.09, y + dy, z), (0.18, 0.13, cao), khung)
     khoi((xf + n * 0.05, y, z), (0.05, 0.07, cao), khung)
     khoi((xf + n * 0.05, y, z + cao * 0.16), (0.05, rong, 0.07), khung)
-    khoi((xf + n * 0.034, y - rong * 0.2, z - cao * 0.14), (0.006, 0.08, cao * 0.5), "#A9DEF7", (0.62, 0, 0))
-    khoi((xf + n * 0.034, y - rong * 0.07, z - cao * 0.20), (0.006, 0.04, cao * 0.34), "#A9DEF7", (0.62, 0, 0))
+    khoi((xf + n * 0.034, y - rong * 0.2, z - cao * 0.14), (0.006, 0.08, cao * 0.5), MAU_VET_KINH, (0.62, 0, 0))
+    khoi((xf + n * 0.034, y - rong * 0.07, z - cao * 0.20), (0.006, 0.04, cao * 0.34), MAU_VET_KINH, (0.62, 0, 0))
     khoi((xf + n * 0.16, y, z - cao / 2 - 0.17), (0.32, rong + 0.42, 0.10), "#E6D8B8")
 
 
@@ -102,7 +109,7 @@ def mai_hien(xf, n, y, rong, z, mau1, mau2="#FBF6EA"):
 
 
 def bien(xf, n, y, z, chu_, nen_mau, rong=1.8):
-    khoi((xf + n * 0.12, y, z), (0.12, rong + 0.14, 0.62), "#F7E7B0")
+    khoi((xf + n * 0.12, y, z), (0.12, rong + 0.14, 0.62), MAU_VIEN_BIEN)
     khoi((xf + n * 0.19, y, z), (0.05, rong, 0.48), nen_mau)
     chu(chu_, (xf + n * 0.225, y, z), (math.pi / 2, 0, n * math.pi / 2), 0.29, (1.0, 0.98, 0.90), extrude=0.012)
 
@@ -140,8 +147,9 @@ def tuong_van(xf, n, y0, y1, z0, z1, mau_van):
         i += 1
 
 
-def mai_ngoi(xf, n, y0, y1, z, mau=("#A9604E", "#965242")):
+def mai_ngoi(xf, n, y0, y1, z, mau=None):
     """Mái dốc đưa ra đường, hàng ngói là gờ nổi."""
+    mau = mau or MAU_NGOI
     cy, ly = (y0 + y1) / 2, y1 - y0 + 0.35
     for k in range(6):
         khoi((xf + n * (0.62 - k * 0.30), cy, z + 0.10 + k * 0.17), (0.42, ly, 0.15), mau[k % 2])
@@ -376,8 +384,13 @@ def dung():
         may(x, y, z, to)
 
 
-def goi_duong(vi_tri, huong, dong_tac="duong_di_bo", khung=7, bieu_cam=1, cao=1.75, trang_phuc="thun_do_soc"):
-    """Gộp rig Dương, mặc bộ chuẩn, đặt vào cảnh (mét). huong: góc quay quanh Z, 0 = nhìn về +Y."""
+def goi_duong(vi_tri, huong, dong_tac="duong_di_bo", khung=7, bieu_cam=1, cao=dang_duong.CAO_DUONG, trang_phuc="thun_do_soc",
+              *, kieu_toc="rig", mau_toc=None, ao_mau=None, quan_mau=None, giay_mau=None, phu_kien=(), kx=dang_duong.KX):
+    """Gộp rig Dương (chunky: bề ngang x kx, cao đúng `cao` m), đặt vào cảnh (mét). huong: góc quay quanh Z, 0 = nhìn về +Y.
+
+    Lõi cố định: nam trẻ tóc đỏ, nhựa mịn Roughness 0,40 không bump, hệ 24 mặt + 20 cảm xúc.
+    Tuỳ biến theo bối cảnh (chuan-duong.md mục 2): trang_phuc (thư mục bộ in sẵn), kieu_toc, mau_toc (phải đỏ/đỏ cam),
+    ao_mau, quan_mau, giay_mau, phu_kien (xem duong_tuy_bien.py)."""
     with bpy.data.libraries.load(os.path.join(DUONG, "duong_rig.blend")) as (src, dst):
         dst.collections = ["Duong"]
         dst.actions = [dong_tac]          # động tác không đi kèm collection, phải gọi riêng
@@ -385,8 +398,8 @@ def goi_duong(vi_tri, huong, dong_tac="duong_di_bo", khung=7, bieu_cam=1, cao=1.
     import doi_trang_phuc
     doi_trang_phuc.mac("", trang_phuc)
     arm = bpy.data.objects["Duong"]
-    s = cao / 12.62
-    arm.scale = (s, s, s)
+    s = cao / dang_duong.RIG_CAO
+    arm.scale = (s * kx, s * kx, s)
     arm.location = vi_tri
     arm.rotation_mode = "XYZ"
     arm.rotation_euler = (0, 0, huong)
@@ -397,8 +410,10 @@ def goi_duong(vi_tri, huong, dong_tac="duong_di_bo", khung=7, bieu_cam=1, cao=1.
     arm["bieu_cam"] = bieu_cam
     arm.update_tag()
     nen.SC.frame_set(khung)
-    # TẠO HÌNH CHUẨN (chuan-duong.md): giữ tóc cũ của rig, thân và mặt nhựa mịn. Mọi cảnh đi qua đây.
+    # LÕI CHUẨN (chuan-duong.md): thân và mặt nhựa mịn; sau đó áp tuỳ biến ngoại hình của bối cảnh. Mọi cảnh đi qua đây.
     lookdev_ro.min_nhua([arm])
+    import duong_tuy_bien
+    duong_tuy_bien.ap_dung(arm, kieu_toc, mau_toc, ao_mau, quan_mau, giay_mau, phu_kien)
     return arm
 
 

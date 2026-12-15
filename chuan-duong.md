@@ -1,59 +1,60 @@
-# CHUẨN DƯƠNG VÀ THẾ GIỚI (phiên nào cũng theo, không tự chế)
+# CHUẨN DƯƠNG VÀ THẾ GIỚI (phiên nào cũng theo)
 
-Chủ sở hữu yêu cầu 2026-12-15: **một Dương duy nhất, một phong cách thế giới duy nhất**, đẹp và hợp từng kịch bản. Kịch bản chỉ được đổi trang phục, bối cảnh, tông màu.
+Chủ sở hữu chốt lại 2026-12-16: **giữ lõi kỹ thuật và nhận diện, mở khoá ngoại hình** để mỗi video có tạo hình hợp bối cảnh.
 
-## 1. Dương là ai (CỐ ĐỊNH mọi tập)
+## 1. Lõi cố định của Dương
 
-Gọi bằng **một hàm duy nhất**, hàm này tự gắn tạo hình chuẩn:
+Gọi bằng **một hàm duy nhất** `goi_duong` (gọi **TRƯỚC** mọi người khác; Dương thứ hai trở đi nhân bản bằng `nhan_ban`):
 
 ```python
 import goc_pho_ro as pho
 from dien_xuat import dien
-duong = pho.goi_duong((0, 3, 0), math.pi, "duong_dung", 7, 1, 1.75, "thun_do_soc")   # gọi TRƯỚC mọi người khác
+duong = pho.goi_duong((0, 3, 0), math.pi, "duong_dung", 7, 1)                 # mặc định: thun_do_soc, tóc rig
+duong = pho.goi_duong((0, 3, 0), math.pi, "duong_dung", 7, 1, 1.75, "dong_phuc_doi",
+                      kieu_toc="khoi", mau_toc="#C8321E", quan_mau="#222A3A", giay_mau="#F2F2F0",
+                      phu_kien=("kinh", ("mu", "#2B6CB0")))                   # tuỳ biến theo bối cảnh
 dien(duong, "duong", "ngac_nhien")
 ```
 
-| Phần | Chuẩn | Nằm ở |
+| Cố định | Chuẩn | Nằm ở |
 |---|---|---|
-| Khối người, tỷ lệ | rig `tools/blender/tai-nguyen/duong/duong_rig.blend`, cao 1,75 m | `goi_duong` |
-| Tóc | **tóc cũ của rig** (chủ sở hữu chốt 2026-12-15): đỏ đậm, sợi, hai mái vuốt (`toc_duong`, lót `mu_toc`). Không dùng `lookdev_ro.toc_moi` | có sẵn trong rig |
-| Da, chất liệu | nhựa mịn Roughness 0,40, không bump; da vàng ấm (250,188,82), chủ sở hữu chốt 2026-12-15 | `lookdev_ro.min_nhua`, `DA_MOI` |
-| Mặt | bảng 24 mặt `duong`, 20 cảm xúc | `thu-vien/nhan-vat/README.md`, `dien_xuat.py` |
+| Nhận diện | **nam trẻ tóc đỏ** (đỏ, đỏ cam, đỏ đậm; `mau_toc` lệch tông sẽ bị cảnh báo) | `duong_tuy_bien.py` |
+| Khung rig chunky | `duong_rig.blend`, cao 1,75 m, bề ngang X và Y nhân `KX = 1,17` (đo từ khung mẫu 495, `hieu-chuan-1-1`) | `dang_duong.py`, `goi_duong` |
+| Chất liệu | nhựa mịn Roughness 0,40, **không bump, không nhiễu**; da vàng ấm (250,188,82) | `lookdev_ro.min_nhua` |
+| Mặt | bảng 24 mặt `duong` + 20 cảm xúc; nhân vật phải sống (chớp mắt, nói, thở) | `thu-vien/nhan-vat/README.md`, `dien_xuat.py` |
+| Dáng nền | tay giãn ~18°, khuỷu cong, chân giãn (đã gắn vào `NEN` của `dien_xuat.py`) | `dien_xuat.py` |
 
-**Dáng đứng kiểu Rô (2026-12-15):** tay giãn ra khoảng 18°, khuỷu hơi cong, chân giãn và chùng nhẹ. Đã gắn sẵn vào dáng nền `NEN` của `dien_xuat.py`, nên mọi nhân vật gọi `dien()` hay `song()` đều đứng như vậy. Không đứng khép chân buông tay. Ảnh so sánh: `out/lookdev-thu/dang-dung-pho.jpg`.
+Chưa khớp mẫu (ghi nhận): chân Dương dài hơn mẫu ~8%, đầu nhỏ hơn mẫu ~10%; scale armature không sửa được, muốn khớp phải scale riêng xương `dau` và rút ngắn `dui/cang`.
 
-**Cấm:** tự dựng Dương bằng khối tay, nạp thẳng `duong_rig.blend` ở script khác, đổi tóc, mặt, da hay tỷ lệ theo ý riêng, lấy nhân vật khác (hoặc nhân vật trong ảnh mẫu Rô) làm Dương.
+**Cấm:** dựng Dương bằng khối tay, nạp thẳng `duong_rig.blend` ở script khác, bump hay nhiễu lên da/áo/tóc.
 
-## 2. Được đổi theo kịch bản
+## 2. Tuỳ biến theo bối cảnh từng video (tham số của `goi_duong`)
 
-- **Trang phục:** tham số `trang_phuc`. Đang có `thun_do_soc` (đồ thường, mặc định) và `dong_phuc_doi`. Bộ mới: thêm một thư mục 12 ảnh trong `tai-nguyen/duong/trang_phuc/`, giữ nguyên đầu, tóc, mặt.
-- **Phụ kiện, biến thể tuổi:** chỉ khi kịch bản cần; vẫn giữ tóc đỏ và mặt.
+| Tham số | Giá trị | Ghi chú |
+|---|---|---|
+| `trang_phuc` | thư mục trong `tai-nguyen/duong/trang_phuc/` (đang có `thun_do_soc`, `dong_phuc_doi`) | bộ mới = thêm thư mục 12 ảnh; **không bắt buộc** mặc `thun_do_soc` |
+| `kieu_toc` | `"rig"` (sợi, hai mái vuốt) hoặc `"khoi"` (tóc khối dựng bằng hình học) | luôn là tóc đỏ |
+| `mau_toc` | mã hex đỏ/đỏ cam | |
+| `ao_mau`, `quan_mau` | mã hex | thay hoa văn in bằng nhựa trơn |
+| `giay_mau` | mã hex | thêm giày che chân/dép in sẵn |
+| `phu_kien` | `"kinh"`, `"mu"`, `"khan_co"`, `"balo"` hoặc `(tên, hex)` | bám xương nên đi theo dáng |
+| `kx` | mặc định `1,17` | chỉ đổi khi chủ sở hữu duyệt |
+
+Phụ kiện mới: thêm hàm vào `PHU_KIEN` trong `duong_tuy_bien.py`. **Chưa kiểm bằng ảnh** (chỉ kiểm dựng được, bám xương đúng); soi ở lưới ảnh đầu tiên của Hồi dùng nó.
 
 ## 3. Thế giới
 
-**Cố định:**
-- Thế giới khối kiểu Roblox, cạnh bo, mỗi vật một màu rõ, chi tiết bằng hình học (gờ cửa, khung kính, bậc, bó vỉa). EEVEE, khung 9:16, roll 0°.
-- Đủ ba lớp tiền, trung, hậu cảnh. Đường phố phải có sinh hoạt: biển hiệu tiếng Việt đọc được, sạp, xe, cây, dây điện. Không để mặt đường trống quá 1/4 khung.
-- Ánh sáng có một nguồn chính rõ, bóng đổ rõ, mặt nhân vật luôn đọc được.
-- Người so đúng cỡ với cửa và vỉa hè.
-- Cấm: ảnh PBR tả thực, câu đối, chép bố cục hay nhân vật của video mẫu.
-- Được dùng khi kịch bản hợp (chốt 2026-12-15): đá, gỗ, gạch vẽ hoa văn, đèn lồng, đèn treo, phố cổ. Cảnh mẫu thử: `tools/blender/thu_canh_ngo.py` (hàm `da`, `van`, `den_long`).
+- Thế giới khối kiểu Roblox, cạnh bo; EEVEE, `9:16`, roll 0°, **use_dof = False**.
+- Đủ ba lớp tiền, trung, hậu cảnh; đường phố có sinh hoạt (biển hiệu tiếng Việt, sạp, xe, cây, dây điện).
+- Có một nguồn sáng chính rõ, bóng đổ rõ, mặt nhân vật luôn đọc được.
+- **Ánh sáng:** `tools/blender/anh_sang_ro.py` (6 preset: `NGAY_SANG`, `DEM_XANH`, `HAM_LANH`, `BAO_DONG_DO`, `TRONG_NHA_AM`, `BINH_MINH`; `BINH_MINH` chưa đối chiếu mẫu). Preset tối có sẵn Face Fill. Dùng `cau_hinh_render` của module này (AO không làm tối trời; `lookdev_ro.ao` cũ có lỗi đó).
+- **Vật liệu môi trường:** `tools/blender/vat_lieu_ro.py` (tường gạch, nền đá lát, sàn thép gân, ống kim loại, ván gỗ, đá công trình; có sắc độ biến thiên + bump nhẹ). Nhân vật không dùng module này.
+- Cấm: ảnh chụp PBR tả thực, câu đối, chép bố cục hay nhân vật của video mẫu. Được dùng khi kịch bản hợp: đá, gỗ, gạch vẽ hoa văn, đèn lồng, đèn treo, phố cổ.
+- Tỷ lệ người với nhà và đồ vật: `kinh-nghiem/ty-le-ro.md`. Đồ tái sử dụng: hàm trong `goc_pho_ro.py`.
+- Trước khi dựng ghi trong tiền kỳ: nơi nào, giờ nào, nguồn sáng, tông màu, số ô mẫu (`kinh-nghiem/keyframe-net.md`).
 
-**Đổi theo kịch bản:** địa điểm, thời điểm, thời tiết, tông màu. Trước khi dựng, ghi trong tiền kỳ: nơi nào, giờ nào, nguồn sáng, tông màu, và **số ô mẫu** đối chiếu (`kinh-nghiem/keyframe-net.md`).
-
-**Tỷ lệ người với nhà và đồ vật:** theo số đo Rô trong `kinh-nghiem/ty-le-ro.md` (Rô dựng nhà, cửa, đồ vật to hơn cỡ thật so với người).
-
-**Đồ tái sử dụng:** dựng từ `tools/blender/goc_pho_ro.py` (nhà, cây, cột điện, sạp, biển, mây). Đồ mới làm thành hàm trong đó để tập sau dùng lại, không viết bản riêng.
-
-## 4. Ảnh chuẩn Dương
-
-**Bảng chuẩn của Dương (đã duyệt 2026-12-15):** `thu-vien/anh-phong-cach/duong-chuan.jpg`. Render lại để đối chiếu:
-
-```powershell
-out\blender-5.0.1-windows-x64\blender.exe -b --factory-startup -P tools\blender\bang_duong.py -- out\lookdev-thu\bang-duong.jpg
-```
-
-Ảnh `thu-vien/anh-phong-cach/duong-va-bieu-cam.jpg` là bản thử cũ có kiểu tóc khác, **không** dùng làm mẫu tóc.
+## 4. Ảnh đối chiếu
+Bài hiệu chuẩn 1:1 (nội bộ, ngoài repo): `C:\Projects\kenh-duongroblox2-out\hieu-chuan-1-1\doi-chieu-1-1.jpg` và `bao-cao.md`. Bảng Dương cũ: `thu-vien/anh-phong-cach/duong-chuan.jpg` (chỉ để tham khảo tóc/da/mặt gốc).
 
 ## 5. Trước khi gửi duyệt
-Đặt Dương của cảnh cạnh bảng chuẩn: tóc, mặt, da, tỷ lệ phải y hệt. Đặt cảnh cạnh ô mẫu đã ghi. Lệch thì sửa rồi mới gửi.
+Dương trong lưới ảnh phải còn: tóc đỏ, nhựa mịn, mặt 24 mặt, tỷ lệ chunky. Đặt cảnh cạnh ô mẫu đã ghi; lệch tông ánh sáng/vật liệu thì sửa preset rồi mới gửi.

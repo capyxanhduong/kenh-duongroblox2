@@ -4,9 +4,9 @@
 
 ## 0. TẠO HÌNH CỐ ĐỊNH: Dương tóc đỏ (chủ sở hữu chốt 2026-12-10)
 
-**Luôn dùng rig có sẵn, không dựng Dương bằng khối tay, không đổi màu tóc.**
+**Luôn dùng rig có sẵn, không dựng Dương bằng khối tay. Tóc luôn đỏ; kiểu tóc, quần áo, giày, phụ kiện đổi được theo bối cảnh (chuan-duong.md mục 2).**
 
-> Từ 2026-12-15, tạo hình chuẩn ở [chuan-duong.md](../chuan-duong.md) đứng trên bảng này: tóc giữ nguyên như bảng, `goi_duong` chỉ đổi thân và mặt sang nhựa mịn.
+> Từ 2026-12-16, [chuan-duong.md](../chuan-duong.md) đứng trên bảng này. Bảng dưới là **mặc định** (`thun_do_soc`, tóc rig, dép), không còn là luật ép.
 
 | Phần | Chuẩn |
 |---|---|

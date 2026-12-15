@@ -3,10 +3,12 @@ import json
 import os
 import sys
 
+import dang_duong
+
 from bpy_extras.object_utils import world_to_camera_view
 from mathutils import Vector
 
-CAO_DUONG = 1.75   # chiều cao Dương theo chuan-duong.md (mét, kể cả tóc)
+CAO_DUONG = dang_duong.CAO_DUONG   # chiều cao Dương (mét, kể cả tóc); khung chunky chỉ nở bề ngang nên vẫn 1,75
 
 # Mặc định cũ khi không truyền gì (giữ để không vỡ lệnh gọi cũ); mỗi tập nên truyền đường dẫn riêng.
 _CANH_JSON_MAC_DINH = os.path.abspath(
@@ -55,7 +57,7 @@ def kiem_khung_an_toan(sc, cam, nguoi_dict, sub_name, ma_canh=None, ngoai_le=Non
     if ngoai_le and ma_canh in ngoai_le:
         return dict(muc="OK", ly_do=["ngoai_le_ots_insert"], head_uv=None, face_uv=None)
     if cao_mat is None:
-        cao_mat = cao_dau * 0.87   # mắt/mặt khoảng 87% chiều cao, cùng tỉ lệ 0,87 đang dùng khi dựng tập
+        cao_mat = cao_dau * dang_duong.TI_LE_MAT   # mặt/mắt ở khoảng 87% chiều cao
     c = nguoi_dict[sub_name]
     if not getattr(c, "vis", True):
         return dict(muc="OK", ly_do=[], head_uv=None, face_uv=None)
