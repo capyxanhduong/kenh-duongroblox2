@@ -168,18 +168,10 @@ def rai_vat(chua):
             s = rnd.uniform(0.03, 0.07)
             g.hop((x, y, z0 + s * 0.2), (s, s, s * 0.45), rnd.choice(["#7A6F66", "#9B8D80"]), rnd.uniform(0, 3))
 
-    for pts, rong, mat_do in ((tg.S_PTS, tg.S_W, 6), (tg.L_PTS, tg.L_W, 4)):
-        for a, b in zip(pts, pts[1:]):
-            L = math.hypot(b[0] - a[0], b[1] - a[1])
-            for _ in range(int(L * mat_do)):
-                u = rnd.random()
-                lech = rnd.choice([-1, 1]) * (rong / 2) * (1 - rnd.random() ** 2.2)    # dồn về lề
-                nx, ny = -(b[1] - a[1]) / L, (b[0] - a[0]) / L
-                mot(a[0] + (b[0] - a[0]) * u + nx * lech, a[1] + (b[1] - a[1]) * u + ny * lech, 0.062)
     for x0 in (30.0, -8.0):
-        for _ in range(160):
-            mot(x0 + rnd.uniform(-1.4, 1.4), rnd.uniform(-29, -3), 0.062)
-    for _ in range(220):
+        for _ in range(35):                           # chỉ lác đác, dồn sát chân tường; mặt đường nhựa để sạch
+            mot(x0 + rnd.choice([-1, 1]) * rnd.uniform(0.9, 1.4), rnd.uniform(-29, -3), 0.062)
+    for _ in range(60):
         mot(rnd.uniform(-43.5, -16.5), rnd.uniform(-16.5, -3.0), 0.05)
     g.tao("soi_la")
     c = Gop()

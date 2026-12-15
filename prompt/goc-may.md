@@ -7,7 +7,7 @@
 * **Toàn cảnh / thiết lập:** `24–35 mm`, người chiếm khoảng `20–45%` chiều cao khung. Dùng mở không gian, đi đường dài, kéo lùi kết.
 * **Trung cảnh / đối thoại / phản ứng:** `35–50 mm`, người chiếm khoảng `55–75%` chiều cao khung để thấy mặt và tay.
 * **Cận đặc tả (`Insert`):** `50–85 mm`, vật, tay, mắt hoặc màn hình chiếm khoảng `60–85%` khung.
-* **Khoảng cách:** nhân vật cao `~10–12` đơn vị, lens `40 mm`: toàn cảnh đặt máy cách `>= 14` đơn vị; vào trung cảnh thì tiến sát hoặc tăng tiêu cự nhưng không để máy cắt vào mặt (clipping).
+* **Khoảng cách:** số cũ tính theo đơn vị rig (Dương cao `12,62`, thường dựng `~10–12`). Hệ mét thật của `chuan-duong.md`: Dương cao `1,75 m` = `12,62 × 0,139`, nên nhân mọi khoảng cách đơn vị rig với `0,139` (ví dụ `14` đơn vị rig ≈ `1,95 m`). Lens `40 mm`: toàn cảnh đặt máy cách `>= 14` đơn vị rig (≈ `1,95 m` mét thật); vào trung cảnh thì tiến sát hoặc tăng tiêu cự nhưng không để máy cắt vào mặt (clipping).
 * **Vùng an toàn Shorts:** mặt, chữ đạo cụ và điểm nhìn chính tránh `10%` trên, `22%` dưới, `15%` cột phải (chi tiết khung vàng ở giáo án mục 1).
 * **Tính khung:** cảm biến dọc `36 mm`, chiều cao khung tại khoảng cách `d` là `d*36/tiêu cự`.
 

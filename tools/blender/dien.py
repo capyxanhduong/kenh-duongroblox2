@@ -8,6 +8,7 @@ import io
 import math
 import os
 
+import bpy
 from mathutils import Vector
 
 import nen
@@ -192,7 +193,7 @@ def khoi_tao_dien():
     seg("kysu", t9a, t9b, "luong", p=(lx, ly + 0.75), vai="ks", mat="ngac_nhien", nhin=(lx + 0.85, ly + 0.2))
     seg("nv1", t9a, t9b, "luong", p=(lx + 1.02, ly + 0.75), vai="nv", mat="vui", nhin=(lx + 0.85, ly - 1.0))
     # ---- đội ghi nhớ đường: xuất phát từ sân (C12-C13)
-    start = {1: (-33, -9.5), 2: (-31, -10.6), 3: (-29, -9.5), 4: (-27, -10.6)}
+    start = {1: (-31.9, -9.5), 2: (-30.65, -10.9), 3: (-29.35, -9.5), 4: (-28.1, -10.9)}   # đủ gọn để cả đội nằm trong khung dọc C11
     for i in range(1, 5):
         sx, sy = start[i]
         pts = [(sx, sy), (sx + 2, -3.0), (-22 + i, tg.S_y(-22) - 1.3 + 0.7 * (i % 2)), (-10, tg.S_y(-10) - 1.3), (15, tg.S_y(15) - 1.3),
@@ -550,9 +551,11 @@ def ap_dung(t):
             ky = tg.CUON if "y0" in tg.CUON else dict(x=0.0, y0=0.0, y1=-0.6, z=1.05)
             yc = ky["y0"] + (ky["y1"] - ky["y0"]) * smooth(u)
             fy = yc - 0.45 + 0.22
-            cao = 0.27 if s["c25"] <= t < s["c26"] else 0.0       # C25 đặc tả nhãn: tay giữ trên cuộn, không che chữ
-            tgt_l = Vector((ky["x"] - 0.12, fy, ky["z"] + cao))
-            tgt_r = Vector((ky["x"] + 0.12, fy, ky["z"] + cao))
+            dac_ta = s["c25"] <= t < s["c26"]                     # C25 đặc tả nhãn: tay lùi vào sau và dạng ra, không che chữ
+            cao = 0.30 if dac_ta else 0.0
+            lui, dang = (0.20, 0.24) if dac_ta else (0.0, 0.12)
+            tgt_l = Vector((ky["x"] - dang, fy + lui, ky["z"] + cao))
+            tgt_r = Vector((ky["x"] + dang, fy + lui, ky["z"] + cao))
             c.dat(p, 0.0, chan=("g", (0, 0, 0, 0)), tay=("ik", tgt_l, tgt_r, Vector((0, 0, -1))), lean=0.1 + 0.1 * u, dau=(0.15, 0.0))
             if t >= s["c25"]:
                 c.bieu_cam(0.8, 0.8, "ngac_nhien")
@@ -612,14 +615,17 @@ def _phu(t):
         t0, t1 = T("C24"), T("C25", 1)
         u = clamp01((t - t0) / (t1 - t0))
         ky["goc"].location = (ky["x"], ky["y0"] + (ky["y1"] - ky["y0"]) * smooth(u), ky["z"])
-    # nhà gỗ cũ tan thành khối (C06)
-    a, b = T("C06") + 0.35, T("C06", 1) - 0.1
+    # nhà gỗ cũ tan thành khối (C06): một đợt gọn từ mái xuống chân, mảnh cùng độ cao biến mất cùng lúc
+    a, b = T("C06") + 0.35, T("C06", 1) - 0.35
     for o, delay in tg.NHA_CU:
         if "_s0" not in o:
             o["_s0"] = tuple(o.scale)
         sc0 = o["_s0"]
         u = (t - a) / (b - a)
-        k = 0.0 if t < a else clamp01((u - delay * 0.55) / 0.45)
+        if "_z0" not in o:
+            o["_z0"] = float(o.location.z)
+        tre = clamp01(1.0 - o["_z0"] / 4.2) * 0.60 + delay * 0.06
+        k = 0.0 if t < a else clamp01((u - tre) / 0.32)
         o.hide_render = k >= 1.0
         o.hide_viewport = k >= 1.0
         o.scale = tuple(x * (1 - k) for x in sc0)
@@ -629,7 +635,7 @@ def _phu(t):
     g = smooth(g) if t < T("C30", 1) else 1.0
     R = tg.GIAY.get("R")
     if R is not None:
-        R.location = (-30, 40 + 13 * g, 0.05)
+        R.location = (-30, 40 + 13 * g, 0.02)
         R.scale = (4, max(0.01, 26 * g), 0.08)
         for k, o in enumerate(tg.GIAY["vach"]):
             o.hide_render = not (ao and (41.5 + k * 2.5) <= 40 + 26 * g)
@@ -643,6 +649,9 @@ def _phu(t):
     PTS["dau_duong"] = Vector((-30, 40 + 26 * g, 0.8))
     for o in tg.CO:
         o.hide_render = ao
+    hoang = bpy.data.objects.get("bai_hoang")       # đá, que, gốc cây của bãi hoang: không được nằm trên đường nhựa hồi tưởng
+    if hoang is not None:
+        hoang.hide_render = ao
     for i, piv in enumerate(tg.CO_PIV):      # cả bụi cỏ lay theo gió (từ C33 gió rõ hơn), mỗi bụi một pha
         ph = (i * 0.73) % 6.283
         a = 0.10 if t >= T("C33") - 0.05 else 0.04

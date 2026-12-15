@@ -14,7 +14,7 @@ Mục tiêu: làm video 3D phong cách khối kiểu Roblox, dọc 1080x1920, d�
 
 Chất lượng bắt buộc: khối có bevel nhỏ; mọi vật liệu dùng texture PBR CC0 thật (normal và roughness, có ố mòn nhẹ); đèn chính ấm, đèn phụ, đèn viền; cảnh đêm có đèn phát sáng; mỗi cảnh có tiền, trung, hậu cảnh và đạo cụ phụ; camera đa dạng (toàn, trung, cận, góc thấp, từ trên xuống), chuyển động êm theo chuan-nhip-camera.md; mặt nhân vật độ phân giải cao có biểu cảm đúng cảm xúc từng câu.
 
-Cách làm: (1) viết bảng cảnh theo từng câu thoại, có mức chuyển động từng cảnh; (2) xuất ảnh tĩnh mỗi cảnh, ghép thành ảnh ghép toàn phim có mã cảnh, gửi tôi xem; (3) tôi chỉ lỗi bằng mã cảnh, bạn chỉ sửa và render lại đúng các cảnh đó; (4) subagent mới tự chấm theo bảng 9 mục trước khi render cả phim; (5) chỉ render bản cuối khi tôi nói "đẹp, render toàn bộ".
+Cách làm: (1) viết bảng cảnh theo từng câu thoại, có mức chuyển động từng cảnh; (2) xuất ảnh tĩnh mỗi cảnh, ghép thành ảnh ghép toàn phim có mã cảnh, gửi tôi xem; (3) tôi chỉ lỗi bằng mã cảnh, bạn chỉ sửa và render lại đúng các cảnh đó; (4) Gemini Pro soi ảnh lưới / video `540p` kết hợp `check_intersect.py` và `check_safe_frame.py` trước khi render cả phim; (5) chỉ render bản cuối khi tôi nói "đẹp, render toàn bộ".
 
 Ràng buộc: tài sản CC0 hoặc CC BY ghi vào CREDITS.txt; không đăng; không gộp main; tắt VoiceStudio khi không cần để giải phóng VRAM; giữ chất lượng, tối ưu tốc độ (dùng cả CPU khi rảnh).
 ```

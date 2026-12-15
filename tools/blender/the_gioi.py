@@ -254,7 +254,7 @@ def xay(chua, ngau_nhien=7):
     CO[-1]["_gx"], CO[-1]["_gy"] = -1e4, -1e4
     AO.append(vat("R.duong", "cube", (-30, 53, 0.05), (4, 26, 0.08), rgb=(.25, .25, .27), ntap="ao", kieu="nhua"))
     for k in range(10):
-        AO.append(vat("R.vach%d" % k, "cube", (-30, 41.5 + k * 2.5, 0.1), (0.14, 1.2, 0.02), rgb=(.95, .95, .9), ntap="ao"))
+        AO.append(vat("R.vach%d" % k, "cube", (-30, 41.5 + k * 2.5, 0.065), (0.14, 1.2, 0.02), rgb=(.95, .95, .9), ntap="ao"))
     AO.append(vat("R.cot", "cube", (-27.2, 42.0, 0.9), (0.12, 0.12, 1.8), rgb=(.3, .3, .3), ntap="ao"))
     AO.append(vat("R.bang", "cube", (-27.2, 41.9, 1.9), (1.7, 0.06, 0.4), rgb=(.1, .35, .6), ntap="ao"))
     AO.append(chu("ĐƯỜNG DẪN HỒ", (-27.2, 41.85, 1.9), (math.pi / 2, 0, 0), 0.18, (.98, .98, .98), ntap="ao"))
@@ -588,7 +588,7 @@ def _phong_ban_luong():
     vat("L.bang", "cube", (x, y + 1.63, 2.0), (2.4, 0.05, 0.5), rgb=hx("#FFF8E5"), ntap="phong")
     chu("BẢNG LƯƠNG", (x, y + 1.595, 2.0), (math.pi / 2, 0, 0), 0.22, (.1, .1, .1), ntap="phong")
     for k in range(4):             # hộp tiền và sổ trên bàn để quầy có đồ thật
-        vat("L.so", "cube", (x - 1.55 + k * 0.1, y + 0.3, 0.86 + k * 0.012), (0.2, 0.28, 0.02), rgb=(.2, .3, .5), ntap="phong")
+        vat("L.so", "cube", (x - 1.55 + k * 0.1, y - 0.3, 0.86 + k * 0.012), (0.2, 0.28, 0.02), rgb=(.2, .3, .5), ntap="phong")
 
 
 def _dung_cu_dong():

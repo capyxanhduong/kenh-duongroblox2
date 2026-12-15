@@ -70,6 +70,7 @@ song(duong, "duong", "chao", t, noi=True, pha=0.0)   # phim: gọi mỗi khung (
 | `quyet_tam` | nắm tay trước ngực | quyết làm |
 | `to_mo` | cúi tới trước, nghiêng đầu | nhìn kỹ bản đồ, đồ vật |
 | `chan_ghet` | ngả ra, quay mặt, lè lưỡi | ghê, không chịu |
+| `cam_do` | tay phải gập đưa đồ ra trước, tay trái buông giãn, chân dạng | cầm đồ đứng kể, dáng Rô (mflANEFGv4o 43,2s) |
 
 24 mặt (4 mặt chỉ dùng cho chuyển động): `nham` (chớp mắt), `noi_a`, `noi_o`, `noi_e` (miệng nói).
 
@@ -79,7 +80,7 @@ song(duong, "duong", "chao", t, noi=True, pha=0.0)   # phim: gọi mỗi khung (
 - Góc xoay (độ): `tay_tren` x+ đưa tay ra trước/lên; z âm (tay R), dương (tay L) là dang ra; `than` x âm = cúi; `cang` x âm = gập gối; `dau` y = quay đầu.
 
 ## 5. LUẬT CHO NHÂN VẬT SỐNG
-1. **Mặt và dáng đổi cùng nhau.** Không để ai đứng thẳng, mặt thường quá 1 cảnh.
+1. **Mặt và dáng đổi cùng nhau.** Không để ai đứng thẳng, mặt thường quá 1 cảnh. Dáng nền đã là kiểu Rô: tay giãn, chân giãn và chùng nhẹ.
 2. **Đổi cảm xúc đúng vào từ nhấn** của lời đọc, không đổi giữa chừng vô cớ.
 3. **Hai người trong khung diễn hai cảm xúc đối nhau** (người cười kể, người nghi ngờ nghe; người tiu nghỉu, người sửng sốt).
 4. **Chớp mắt** khoảng 3,4 giây một lần; **đang nói thì miệng mấp máy**; **luôn thở và đổi trọng tâm**. `song()` làm sẵn cả ba, mỗi người một `pha` khác nhau.

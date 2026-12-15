@@ -12,10 +12,16 @@ from ve_mat_ro import TEN, COT, HANG
 D = os.path.dirname(os.path.abspath(__file__))
 MAT = os.path.join(D, "tai-nguyen", "mat_ro")
 
-NEN = {"tay_tren.R": (0, 0, -6), "tay_tren.L": (0, 0, 6)}
+# Dáng nền kiểu Rô (chủ sở hữu chỉ ra 2026-12-15): tay giãn ra ~18°, khuỷu hơi cong, chân giãn và chùng nhẹ.
+# Không đứng thẳng khép chân buông tay. Cảm xúc nào đặt xương nào thì ghi đè xương đó.
+NEN = {"tay_tren.R": (4, 0, -18), "tay_tren.L": (4, 0, 18), "tay_duoi.R": (8, 0, 0), "tay_duoi.L": (8, 0, 0),
+       "dui.R": (3, 0, -6), "dui.L": (3, 0, 6), "cang.R": (-6, 0, 0), "cang.L": (-6, 0, 0)}
 
 # cảm xúc: (mặt, {xương: (x, y, z)})
 CAM_XUC = {
+    # dáng theo khung Rô mflANEFGv4o 43,2s: tay phải gập khuỷu đưa đồ ra trước, tay trái buông giãn, chân dạng
+    "cam_do": ("binh_thuong", {"tay_tren.R": (4, 0, -12), "tay_duoi.R": (78, 0, 0), "tay_tren.L": (0, 0, 15), "tay_duoi.L": (4, 0, 0),
+                               "dui.R": (0, 0, -8), "dui.L": (0, 0, 8), "cang.R": (-3, 0, 0), "cang.L": (-3, 0, 0)}),
     "binh_thuong": ("binh_thuong", {"dau": (0, 6, 3), "than": (0, 4, 0)}),
     "chao": ("vui", {"tay_tren.R": (0, 0, -142), "tay_duoi.R": (18, 0, -22), "tay_tren.L": (6, 0, 12), "dau": (0, 8, -10), "than": (0, 6, 5)}),
     "cuoi_lon": ("cuoi_tit", {"than": (11, 0, 0), "dau": (14, 0, -6), "tay_tren.R": (18, 0, -38), "tay_duoi.R": (62, 0, 0),

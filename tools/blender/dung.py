@@ -41,6 +41,8 @@ def tham_so():
     p.add_argument("--buoc", type=int, default=1)
     p.add_argument("--chup", default="")
     p.add_argument("--kiem", action="store_true")
+    p.add_argument("--canh-json", default="", dest="canh_json",
+                   help="canh.json của tập đang dựng (miễn trừ OTS/insert cho check_safe_frame)")
     p.add_argument("--da-dang", action="store_true", dest="da_dang")
     p.add_argument("--tong", type=float, default=54.93)
     return p.parse_args(a)
@@ -150,7 +152,7 @@ def kiem(sc, a):
     f1 = a.f1 or sc.frame_end
     dac_cach = {"C21": "đại cận thẻ tên", "C36": "tay chạm đất"}
     bo_giao = check_intersect.BoKiemGiaoCat(sc)
-    ngoai_le_sf = check_safe_frame.doc_ngoai_le()
+    ngoai_le_sf = check_safe_frame.doc_ngoai_le(a.canh_json or None)
     # Quét 3 frame (đầu, giữa, cuối) cho mỗi cảnh khi --kiem
     khung_3 = set()
     for ma_c, (t0_c, t1_c) in dien.TG.items():
@@ -159,7 +161,10 @@ def kiem(sc, a):
         fb = (fa + fc) // 2
         khung_3.update((fa, fb, fc))
     frames = sorted(khung_3) if a.buoc == 1 else range(a.f0, f1 + 1, a.buoc)
-    for f in frames:
+    t_bd = time.time()
+    for so, f in enumerate(frames):
+        if so % 10 == 0:
+            print("kiem %d/%d, %.0f s" % (so, len(frames), time.time() - t_bd), flush=True)
         t = (f - 1) / a.fps
         ma = dat_thoi_gian(t)
         bpy.context.view_layer.update()
@@ -244,6 +249,11 @@ def kiem(sc, a):
     os.makedirs(a.ra, exist_ok=True)
     json.dump(out, open(os.path.join(a.ra, "kiem.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print("TỔNG cảnh cần xem:", van_de)
+    print("TỔNG bvh = %d, sfErr = %d" % (sum(len(d["giao_cat"]) for d in bao.values()), sum(len(d["khung_err"]) for d in bao.values())))
+    for ma in sorted(bao):
+        for loai in ("giao_cat", "khung_err"):
+            if bao[ma][loai]:
+                print("  ", ma, loai, bao[ma][loai])
 
 
 def da_dang(sc, a):

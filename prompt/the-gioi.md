@@ -3,11 +3,11 @@
 Đọc cùng `kinh-nghiem/tham-chieu-hinh.md` (phải xem ảnh mẫu) và `prompt/vat-lieu-texture.md`.
 
 ## 1. Một câu
-Thị trấn đồ chơi khối nhựa Roblox, sạch, màu bão hoà, nắng rõ bóng; **đẹp nhờ chi tiết hình học**, không nhờ ảnh vật liệu thật.
+Thị trấn đồ chơi khối nhựa Roblox, sạch, màu bão hoà, nắng rõ bóng; **đẹp nhờ chi tiết hình học và hoa văn vẽ**, không nhờ ảnh chụp vật liệu thật.
 
 ## 2. LUẬT CẤM
 - **Cấm vật liệu PBR tả thực** (ảnh chụp gạch, vữa, ngói, đá cuội, gỗ; tải từ Poly Haven hay nơi khác).
-- **Cấm đèn lồng, câu đối, cổng tam quan, mái đao cong, không khí phố cổ.**
+- **Cấm câu đối.** Đèn lồng, đèn treo, không khí phố cổ: được dùng khi kịch bản hợp (chủ sở hữu chốt 2026-12-15).
 - Cấm đồng cỏ, đường, sàn trống chiếm quá nửa khung mà không có vật gì.
 - Cấm đường chân trời trống.
 
@@ -35,6 +35,7 @@ Thị trấn đồ chơi khối nhựa Roblox, sạch, màu bão hoà, nắng r�
 
 ## 5. Ánh sáng
 Nắng một hướng chéo từ trên, bóng sắc vừa; trời `#117AEA` (đỉnh) xuống `#84C7E7` (chân trời); đèn trời phụ nhạt. Chi tiết theo cảm xúc: `prompt/anh-sang.md`.
+**Tông màu chọn theo kịch bản từng tập** (chủ sở hữu 2026-12-15): ba video mẫu được khen có ba tông khác nhau, mỗi tông hợp nội dung của nó. Màu trời ở trên là mặc định cho cảnh nắng, không phải tông bắt buộc cả tập. Xem `kinh-nghiem/keyframe-net.md`, mục mẫu ưu tiên.
 
 ## 6. Tệp dựng
 `tools/blender/goc_pho_ro.py`: góc phố mẫu theo chuẩn này.

@@ -45,9 +45,9 @@ def tao_shots():
     ab("C07", (30, -39, 4.0), (30, -47, 8.0), (30, -20, 1.8), (30, -14, 2.0), 28, "nhat")                  # nhìn thẳng xuống chỗ trống, quay chậm
     # ---- nghề ghi nhớ đường (C08-C15)
     ob("C08", A("dan5", (0, 0, 1.0)), dict(fr=.40, az=20, el=3), dict(fr=.40, az=38, el=3), 45, "sang", "dan5")  # dân ngoái lại lo lắng
-    ab("C09", (-90.5, -62.7, 1.9), (-90.0, -62.3, 1.95), (-90.0, -59.4, 1.0), (-89.95, -59.5, 1.05), 25, "sangB")   # quầy phát lương thật: bác sĩ, kỹ sư nhìn xấp tiền dày của người áo vàng
+    ab("C09", (-90.15, -63.35, 1.95), (-90.0, -63.2, 1.98), (-90.0, -59.4, 1.05), (-90.0, -59.45, 1.1), 22, "sangB")   # quầy phát lương thật: bác sĩ, kỹ sư nhìn xấp tiền dày của người áo vàng
     ab("C10", ("ac", "bacsi", (4.8, 0.5, 1.4)), ("ac", "kysu", (4.8, 0.5, 1.4)), A("bacsi", (0, 0, 1.1)), A("kysu", (0, 0, 1.1)), 35, "sang", ru=0.012)  # trượt ngang theo hai người
-    ab("C11", (-30, -6.0, 0.35), (-30, -7.6, 0.55), (-30, -18.9, 3.9), (-30, -18.9, 5.0), 28, "sang")         # góc thấp lên biển hiệu, đội đứng trước
+    ab("C11", (-30, -1.5, 0.40), (-30, -2.5, 0.55), (-30, -18.9, 3.6), (-30, -18.9, 4.4), 24, "sang")         # góc thấp lên biển hiệu, đội đứng trước
     ab("C12", (-30, -1.0, 14), (-30, -5.5, 8.5), (-30, -10, 0.5), (-30, -12, 0.5), 28, "som")                 # từ trên cao: cả đội toả ra
     ob("C13", A("nv1", (0, 0, 0.9)), dict(fr=.40, az=0, el=8), dict(fr=.40, az=18, el=6), 28, "som", "nv1", ru=0.012)  # máy đi lùi trước mặt người đạp xe
     ob("C14", A("nv5", (0, 0, 1.0)), dict(fr=.60, az=160, el=2), dict(fr=.66, az=176, el=3), 35, "xien", "nv5")   # sau vai nhân viên: thấy người đọc và biển ngõ, 55-75% khung
@@ -56,11 +56,11 @@ def tao_shots():
     ab("C16", (cxT - 2, cyT - 0.8, 2.1), (cxT - 2.6, cyT + 3.2, 1.6), (cxT - 2, cyT + 4.77, 2.1), (cxT - 1.1, cyT + 4.77, 1.55), 45, "tr")  # đẩy vào: góc bản đồ sụt
     ob("C17", (cxT + 6.2, cyT + 0.4, 1.1), dict(d=1.9, az=60, el=4), dict(d=1.7, az=112, el=14), 45, "tr")   # quay quanh bản đồ và thỏi vàng
     ab("C18", (cxT + 3.0, cyT - 2.8, 1.6), (cxT + 4.0, cyT - 0.8, 1.7), A("baove", (0, 0, 1.5)), (cxT + 6.1, cyT + 0.4, 1.1), 45, "tr", lu=1.6)  # qua vai bảo vệ khoá tủ
-    ab("C19", ("ac", "khach", (0.90, -1.50, 1.62)), ("ac", "khach", (0.95, -1.35, 1.62)), ("ac", "dan9", (0.0, 0, 1.2)), ("ac", "dan9", (0.05, 0, 1.2)),
-       38, "sang", "dan9")             # OTS sát vai khách: thấy người dân chỉ đường, vai khách ở tiền cảnh
+    ab("C19", ("ac", "khach", (1.15, -1.78, 1.72)), ("ac", "khach", (1.15, -1.74, 1.72)), ("ac", "dan9", (0.42, 0, 1.18)), ("ac", "dan9", (0.43, 0, 1.18)),
+       40, "sang", "dan9")             # OTS: đầu khách nằm trọn mép trái, người chỉ đường rõ mặt bên phải
     # ---- Dương xuất hiện (C20-C23)
     ob("C20", A("duong", (0, 0, 1.0)), dict(fr=.64, az=12, el=-4), dict(fr=.68, az=-22, el=-2), 35, "sang", "duong")  # góc thấp trước mặt: Dương chào, 55-75% khung
-    ob("C21", A("duong", (0.09, 0.20, 1.10)), dict(d=1.30, az=20, el=3), dict(d=1.02, az=8, el=4), 45, "sang", "duong")  # đại cận thẻ THỰC TẬP / 2 THÁNG
+    ob("C21", A("duong", (0.05, 0.10, 1.40)), dict(d=1.95, az=18, el=1), dict(d=1.75, az=8, el=2), 45, "sang", "duong")  # đại cận thẻ THỰC TẬP / 2 THÁNG
     ob("C22", A("duong", (0, 0, 0.9)), dict(fr=.32, az=90, el=22), dict(fr=.32, az=112, el=26), 35, "sang", "duong", ru=0.01)  # cao, trượt ngang: hồ phía sau
     ab("C23", (cxK + 0.2, cyK - 3.9, 1.75), (cxK + 2.4, cyK - 3.2, 1.8), (cxK, cyK - 4.85, 1.7), A("duong", (0, 0, 1.2)), 45, "tr", lu=2.2)  # từ tờ lịch sang Dương bê hộp
     # ---- phát hiện (C24-C29)
@@ -86,9 +86,9 @@ def tao_shots():
            "C14": ("goc",), "C15": ("lap", "goc"), "C18": ("goc",), "C20": ("goc",), "C22": ("bam", "lap"), "C24": ("goc",),
            "C26": ("goc",), "C27": ("cau",), "C29": ("lap", "goc"), "C30": ("cau",), "C31": ("lap", "goc"), "C32": ("luot",),
            "C33": ("bam", "lap"), "C34": ("bam",), "C35": ("luot",), "C36": ("goc",), "C37": ("cau",)}
-    LIA = {"C09": {"ra": (-40, 0.30)}, "C10": {"vao": (40, 0.30)},          # hai cảnh liền theo hướng đông
-           "C12": {"ra": (-45, 0.30)}, "C13": {"vao": (45, 0.30)},          # đội toả ra rồi tới người đạp xe
-           "C19": {"ra": (-40, 0.30)}, "C20": {"vao": (40, 0.30)},          # từ phố sang sân trụ sở
+    LIA = {"C09": {"ra": (-3, 0.20)}, "C10": {"vao": (40, 0.30)},          # hai cảnh liền theo hướng đông
+           "C12": {"ra": (-45, 0.30)}, "C13": {"vao": (10, 0.30)},          # đội toả ra rồi tới người đạp xe
+           "C19": {"ra": (-2, 0.20)}, "C20": {"vao": (7, 0.30)},          # từ phố sang sân trụ sở
            "C26": {"ra": (-50, 0.30)}, "C27": {"vao": (50, 0.30)},          # kéo cuộn giấy sang trải bản đồ
            "C32": {"ra": (-45, 0.30)}, "C33": {"vao": (45, 0.30)}}          # từ con đường ma sang đường thật
     for ma, tags in TAG.items():

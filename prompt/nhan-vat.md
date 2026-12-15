@@ -6,6 +6,8 @@
 
 **Luôn dùng rig có sẵn, không dựng Dương bằng khối tay, không đổi màu tóc.**
 
+> Từ 2026-12-15, tạo hình chuẩn ở [chuan-duong.md](../chuan-duong.md) đứng trên bảng này: tóc giữ nguyên như bảng, `goi_duong` chỉ đổi thân và mặt sang nhựa mịn.
+
 | Phần | Chuẩn |
 |---|---|
 | Tệp rig | `tools/blender/tai-nguyen/duong/duong_rig.blend` (gộp collection `Duong`, không bật chạy script trong tệp) |
@@ -36,7 +38,7 @@ Học từ 71 khung cận trong 3 video mẫu: mắt trắng to có con ngươi 
 - Xem bảng thử: `blender -b -P tools/blender/xem_bieu_cam.py -- <thư mục ra>`.
 
 ## 1. Tỷ lệ khối, Kích thước & Hệ thống Xương
-- **Tỷ lệ trong thế giới (`TYLE`):** Nhân vật chính (`Dương`/`Bo`) và bạn đặt hệ số `x0.77` (cao khoảng `~9,72` đơn vị); nhà `x(1.35, 1.35, 1.5)`; sạp hàng `x1.4`. Trẻ con hoặc nhân vật trong hồi tưởng phải thấp hơn và mặc áo khác màu người lớn (`do_ty_le.py`).
+- **Tỷ lệ trong thế giới (`TYLE`):** Chuẩn mét thật của `chuan-duong.md`: Dương cao **1,75 m** = `12,62` đơn vị rig × **`0,139`**. Hệ số cũ `x0.77` (`~9,72` đơn vị rig, tức `~1,35 m`) là bản trước chuẩn, chỉ dùng cho nhân vật phụ thấp hơn khi kịch bản cần, đổi sang mét bằng cùng hệ số `0,139`; nhà `x(1.35, 1.35, 1.5)`; sạp hàng `x1.4` (đơn vị rig, tỉ lệ với người theo `kinh-nghiem/ty-le-ro.md`). Trẻ con hoặc nhân vật trong hồi tưởng phải thấp hơn và mặc áo khác màu người lớn (`do_ty_le.py`).
 - **Lưu ý hàm `nv()`:** Khi đổi cỡ nhân vật, phải **nhân với cỡ gốc của rig** (`0,6–0,68`), tránh ghi đè làm em nhỏ cao bằng người lớn.
 - **Bevel & Độ mập:** Các khối thân/tay/chân có bevel nhỏ (`0,07–0,1` cho khối chính) để bắt đèn viền tốt; có thể làm khối mập nhẹ (`x1.2 / 1.16 / 1.07`) cho phong cách gần mẫu *Rô Tới Chơi*.
 - **Hệ xương chuẩn (tên không dấu, sai tên sẽ không có tác dụng mà không báo lỗi):**

@@ -238,13 +238,10 @@ def _san_tru_so():
 
 
 def _hem(chua):
-    """Hai hẻm: chậu cây sát tường, gạch lát xen màu, dây phơi quần áo bắc ngang trên cao."""
+    """Hai hẻm: chậu cây sát tường, dây phơi quần áo bắc ngang trên cao."""
     for x0, nua, y_dau, y_cuoi in ((30.0, 1.45, -5.0, -29.0), (-8.0, 1.35, -4.0, -27.0)):
         y, i = y_dau, 0
         while y > y_cuoi:
-            for k in range(3):
-                if (i + k) % 3 == 0:
-                    pho.khoi((x0 - 0.85 + k * 0.85, y, 0.068), (0.78, 0.62, 0.012), "#E8B878" if i % 2 else "#B9834F")
             if i % 4 == 1:
                 ben = 1 if (i // 4) % 2 else -1
                 if not chua(x0 + ben * nua, y, 0.7):
@@ -261,7 +258,7 @@ def _hem(chua):
 
 def _diem_nhan_pho(chua):
     """Sạp hàng sát lề ở đoạn máy lướt thấp (C02) và nắp cống trên phố."""
-    for x, lech in ((21.0, 3.2), (27.5, -3.4), (13.0, -3.3), (36.0, 3.3), (-14.0, 3.3)):
+    for x, lech in ((21.0, 5.2), (27.5, -3.4), (13.0, -3.3), (36.0, 3.3), (-14.0, 3.3)):
         y = tg.S_y(x) + lech
         if not chua(x, y, 1.2):
             pho.sap_trai_cay(x, y)
@@ -426,7 +423,7 @@ def _bui_hoa(chua):
                 pho.bo_tron((x + dx, y + dy, 0.28), (0.18, 0.18, 0.12), mau, 0.05)
 
 
-# ---------------------------------------------------------------- trời: mây khối, núi ba lớp
+# ---------------------------------------------------------------- trời: núi ba lớp (mây vẽ ở _may_bong)
 def _may_nui():
     for o in list(tg.nen.TAP["dat"].objects):
         if o.name.startswith("doi"):
@@ -443,17 +440,6 @@ def _may_nui():
             for dx, kr, kh, sg in ((0, 1.0, 1.0, 1.0), (rong * 0.22, 0.58, 0.76, 1.1)):
                 o = nen.vat("nui_ro", "cau", (x + dx, y - dx * 0.15, -2.0), (rong * kr * rnd.uniform(.85, 1.15), rong * kr * 0.8, h * kh * 2),
                             rgb=tuple(min(1.0, v * sg) for v in hx(mau)), rough=0.95, emit=sang)
-                o.visible_shadow = False
-    for i in range(18):
-        a = i * 2 * math.pi / 18 + 0.2
-        r = rnd.uniform(190, 260)
-        truoc_ = set(bpy.data.objects)
-        pho.may(0, 0, 0, rnd.uniform(1.1, 2.1))
-        g = nen.khop("may_goc", None, (r * math.cos(a), r * math.sin(a), rnd.uniform(45, 105)))
-        g.rotation_euler = (0, 0, a + math.pi / 2)      # mặt rộng của mây quay về thị trấn
-        for o in set(bpy.data.objects) - truoc_:
-            if o != g:
-                o.parent = g
                 o.visible_shadow = False
 
 
@@ -556,6 +542,28 @@ def _may_bong(world):
     L.new(c, bg.inputs["Color"])
 
 
+LANH = ("C33", "C34", "C35", "C36", "C37")       # cảnh cuối ánh lạnh
+
+
+def _giu_do_vang(may):
+    """Sau khi rút màu toàn khung, kéo riêng dải đỏ và vàng lên lại: tóc đỏ và áo vàng của Dương vẫn tươi trên nền lạnh.
+    Trả về ổ cắm Factor (0 = tắt)."""
+    g = may.GRADE.id_data
+    hc = g.nodes.new("CompositorNodeHueCorrect")
+    cong = hc.mapping.curves[1]                    # đường bão hoà theo sắc: 0,5 = giữ nguyên, 1,0 = gấp đôi
+    for p, y in zip(cong.points, (0.92, 0.86, 0.50, 0.50, 0.50, 0.50, 0.50, 0.80)):
+        p.location.y = y
+    hc.mapping.update()
+    cu = may.GRADE.outputs["Image"].links[0]
+    dich = cu.to_socket
+    g.links.remove(cu)
+    g.links.new(may.GRADE.outputs["Image"], hc.inputs["Image"])
+    g.links.new(hc.outputs["Image"], dich)
+    o = hc.inputs["Factor"]
+    o.default_value = 0.0
+    return o
+
+
 def anh_sang(may):
     may.SAT.update({"C33": 0.62, "C34": 0.60, "C35": 0.60, "C36": 0.66, "C37": 0.58})
     may.ANH["sang"] = ((1.0, .86, .62), 5.6, 38, 140, hx("#B4E0EE"), 0.62)
@@ -578,6 +586,7 @@ def anh_sang(may):
     hat = bpy.data.objects.new("hat_mat", L)
     nen.SC.collection.objects.link(hat)
     rim_goc, grade_goc = may.dat_rim, may.dat_grade
+    giu_mau = _giu_do_vang(may)
 
     def dat_rim(ma, t):
         rim_goc(ma, t)
@@ -592,6 +601,7 @@ def anh_sang(may):
         grade_goc(ma, t)
         s = may.GRADE.inputs["Saturation"]
         s.default_value = s.default_value * 1.12
+        giu_mau.default_value = 1.0 if ma in LANH else 0.0
 
     may_goc = may.dat_may
 
@@ -605,9 +615,10 @@ def anh_sang(may):
         pos, look = kq[0], kq[1]
         xa = max(0.3, (look - pos).length)
         dof = may.CAM.data.dof
-        dof.use_dof = True
-        dof.focus_distance = xa
-        dof.aperture_fstop = NET_SAU.get(ma, 1.4 if xa < 3.0 else 2.0 if xa < 8.0 else 2.8)
+        dof.use_dof = pho.BAT_DOF                # mặc định TẮT: hậu cảnh nét sạch (khoá cứng Tầng 1)
+        if pho.BAT_DOF:
+            dof.focus_distance = xa
+            dof.aperture_fstop = NET_SAU.get(ma, 1.4 if xa < 3.0 else 2.0 if xa < 8.0 else 2.8)
         return kq
 
     may.dat_rim, may.dat_grade, may.dat_may = dat_rim, dat_grade, dat_may
