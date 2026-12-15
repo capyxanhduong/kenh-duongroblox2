@@ -1,10 +1,11 @@
 # CHUẨN DƯƠNG VÀ THẾ GIỚI (phiên nào cũng theo)
 
 Chủ sở hữu chốt lại 2026-12-16: **giữ lõi kỹ thuật và nhận diện, mở khoá ngoại hình** để mỗi video có tạo hình hợp bối cảnh.
+**Luật nhân vật chung (cả kênh, chốt 2026-12-16):** CẤM đưa dàn nhân vật làm sẵn của Tập 1 (Đội Ghi Nhớ Đường: áo công nhân/phản quang, cà vạt đỏ, khăn quàng đỏ, polo vàng, dép xỏ ngón) sang tập khác (`goi_phu` đã khoá). Mọi nhân vật, kể cả nhân vật phụ, dựng bằng `goi_nguoi` (Dương = `goi_duong`) trên khung rig chunky + nhựa mịn + hệ 24 mặt 2D, và **mỗi tập dựng mới hoàn toàn** trang phục, kiểu tóc, giày kín, màu sắc theo vai diễn của kịch bản. Dương chỉ giữ nhận diện nam trẻ tóc đỏ.
 
 ## 1. Lõi cố định của Dương
 
-Gọi bằng **một hàm duy nhất** `goi_duong` (gọi **TRƯỚC** mọi người khác; Dương thứ hai trở đi nhân bản bằng `nhan_ban`):
+Gọi bằng `goi_duong` (thực chất là `goi_nguoi(la_duong=True)`; mọi nhân vật đều là bản sao độc lập của một rig mẫu ẩn, gọi thứ tự nào cũng được):
 
 ```python
 import goc_pho_ro as pho
@@ -28,19 +29,22 @@ Chưa khớp mẫu (ghi nhận): chân Dương dài hơn mẫu ~8%, đầu nhỏ
 
 **Cấm:** dựng Dương bằng khối tay, nạp thẳng `duong_rig.blend` ở script khác, bump hay nhiễu lên da/áo/tóc.
 
-## 2. Tuỳ biến theo bối cảnh từng video (tham số của `goi_duong`)
+## 2. Tuỳ biến theo bối cảnh từng video (tham số của `goi_nguoi` / `goi_duong`, xử lý ở `duong_tuy_bien.ap_dung`)
 
 | Tham số | Giá trị | Ghi chú |
 |---|---|---|
 | `trang_phuc` | thư mục trong `tai-nguyen/duong/trang_phuc/` (đang có `thun_do_soc`, `dong_phuc_doi`) | bộ mới = thêm thư mục 12 ảnh; **không bắt buộc** mặc `thun_do_soc` |
-| `kieu_toc` | `"rig"` (sợi, hai mái vuốt) hoặc `"khoi"` (tóc khối dựng bằng hình học) | luôn là tóc đỏ |
-| `mau_toc` | mã hex đỏ/đỏ cam | |
-| `ao_mau`, `quan_mau` | mã hex | thay hoa văn in bằng nhựa trơn |
-| `giay_mau` | mã hex | thêm giày che chân/dép in sẵn |
-| `phu_kien` | `"kinh"`, `"mu"`, `"khan_co"`, `"balo"` hoặc `(tên, hex)` | bám xương nên đi theo dáng |
+| `kieu_toc` | `"rig"` (sợi, hai mái vuốt), `"khoi"` (lookdev_ro.toc_moi) hoặc kiểu hình khối `"ngan"`, `"dai"`, `"bui"`, `"tet"`, `"bac"`, `"hoi"` | Dương luôn tóc đỏ; nhân vật phụ dùng mọi kiểu |
+| `mau_toc` | mã hex | Dương: đỏ/đỏ cam (lệch tông bị cảnh báo); nhân vật phụ: màu bất kỳ khớp lông mày bảng mặt |
+| `ao_mau`, `tay_mau`, `quan_mau` | mã hex | thay hoa văn in bằng nhựa trơn; `tay_mau` = màu riêng hai tay áo (áo trong) |
+| `giay_mau`, `giay_kieu` | mã hex; `"giay"` hoặc `"bot"` | giày kín che hẳn bàn chân (không dép); bốt cao tới giữa cẳng chân |
+| `phu_kien` | `kinh`, `mu`, `khan_co`, `balo`, `non_la`, `mu_vai`, `mu_long`, `khan_choang`, `tap_de`, `vay`, `ao_choang`, `cau_vai`, `khuy`; dạng tên hoặc `(tên, hex[, tham số])` | bám xương nên đi theo dáng |
+| `la_duong` | `True` chỉ cho Dương | `False`: nhân vật phụ |
 | `kx` | mặc định `1,17` | chỉ đổi khi chủ sở hữu duyệt |
 
-Phụ kiện mới: thêm hàm vào `PHU_KIEN` trong `duong_tuy_bien.py`. **Chưa kiểm bằng ảnh** (chỉ kiểm dựng được, bám xương đúng); soi ở lưới ảnh đầu tiên của Hồi dùng nó.
+Phụ kiện/kiểu tóc mới: thêm hàm vào `PHU_KIEN` / `_toc_khoi_hinh` trong `duong_tuy_bien.py`. Mặt (lông mày, kính, râu) lấy từ bảng `tai-nguyen/mat_ro/<mã>.png`; chọn mã có màu lông mày khớp màu tóc.
+**Dàn nhân vật Tập 2** (`tools/blender/tap2_chung.py`, `TRANG_PHUC`): Dương (gile navy, áo trong kem, khăn vàng đất, bốt nâu, tóc đỏ cam), ông nội (gile len nâu, 3 khuy đồng, tóc bạc), Thị trưởng (áo choàng dài trắng kem, cầu vai và viền vàng), 8 cụ già, 16 dân làng, 2 trẻ em: mỗi người một màu, giày kín. Dựng bằng `chung.nguoi("<tên>", vị_trí, hướng, động_tác)`.
+Động tác có sẵn trong rig: `duong_dung`, `duong_di_bo`, `duong_chi_tay`, `duong_chay`.
 
 ## 3. Thế giới
 

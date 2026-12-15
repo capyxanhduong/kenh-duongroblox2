@@ -105,7 +105,7 @@ def gach(mau="#B5573A", vua="#2A1A16", ti_le=1.0, bump=0.25, rong=0.5, cao=0.2, 
     br.inputs["Brick Width"].default_value = rong
     br.inputs["Row Height"].default_value = cao
     v.lien(vec, br.inputs["Vector"])
-    mau_ra = v.nhan(br.outputs["Color"], v.khoang(v.nhieu(vec, 6), 0.88, 1.08))
+    mau_ra = v.nhan(br.outputs["Color"], v.khoang(v.nhieu(vec, 14), 0.95, 1.04))
     v.bump(br.outputs["Fac"], bump)
     return v.xong(mau_ra)
 
@@ -123,7 +123,7 @@ def da_lat(mau="#7D8A9E", mau2="#536073", ti_le=1.0, bump=0.2, vua="#3A4558", xo
     br.inputs["Brick Width"].default_value = 0.5
     br.inputs["Row Height"].default_value = 0.25
     v.lien(vec, br.inputs["Vector"])
-    mau_ra = v.nhan(br.outputs["Color"], v.khoang(v.nhieu(vec, 3.5), 0.85, 1.12))
+    mau_ra = v.nhan(br.outputs["Color"], v.khoang(v.nhieu(vec, 12), 0.95, 1.04))
     v.bump(br.outputs["Fac"], bump)
     return v.xong(mau_ra)
 
@@ -184,19 +184,32 @@ def van_go(mau="#A8601E", mau2="#7A3F14", ti_le=1.0, bump=0.12):
 
 
 def da_cong_trinh(mau="#8A98AC", mau2="#46536A", ti_le=1.0, bump=0.35):
-    """Đá khối công trình: tế bào Voronoi (cạnh sẫm, ruột sáng) cộng nhiễu loang."""
+    """Đá khối công trình: mỗi viên một sắc độ riêng (Voronoi, đổi theo viên, không loang mây), khe đá sắc nét và lõm (khoảng
+    cách tới cạnh viên), nhiễu hạt rất mịn. Không dùng nhiễu loang lớn (trước đây tạo đốm mây mờ trên mặt đá)."""
     v = _VL("vl_da_ct", 0.88)
     vec = v.map(ti_le, k=1.5)
-    vo = v.nd.new("ShaderNodeTexVoronoi")
-    vo.feature, vo.distance = "F1", "EUCLIDEAN"
-    vo.inputs["Scale"].default_value = 2.0
-    v.lien(vec, vo.inputs["Vector"])
-    cr = v.nd.new("ShaderNodeValToRGB")
-    cr.color_ramp.elements[0].color = _lin(mau2)
-    cr.color_ramp.elements[1].color = _lin(mau)
-    v.lien(vo.outputs["Distance"], cr.inputs["Fac"])
-    mau_ra = v.nhan(cr.outputs["Color"], v.khoang(v.nhieu(vec, 5), 0.86, 1.10))
-    v.bump(vo.outputs["Distance"], bump, 0.08)
+    cell = v.nd.new("ShaderNodeTexVoronoi")
+    cell.feature, cell.distance = "F1", "EUCLIDEAN"
+    cell.inputs["Scale"].default_value = 2.0
+    v.lien(vec, cell.inputs["Vector"])
+    sep = v.nd.new("ShaderNodeSeparateColor")
+    v.lien(cell.outputs["Color"], sep.inputs["Color"])
+    tone = v.khoang(sep.outputs["Red"], 0.0, 1.0)
+    mx = v.nd.new("ShaderNodeMix")
+    mx.data_type = "RGBA"
+    mx.inputs[6].default_value = _lin(mau2)
+    mx.inputs[7].default_value = _lin(mau)
+    v.lien(tone, mx.inputs[0])
+    edge = v.nd.new("ShaderNodeTexVoronoi")
+    edge.feature = "DISTANCE_TO_EDGE"
+    edge.inputs["Scale"].default_value = 2.0
+    v.lien(vec, edge.inputs["Vector"])
+    seam = v.nd.new("ShaderNodeMapRange")                       # khe đá: tối và sắc trong ~0,05 quanh cạnh viên
+    seam.inputs["From Min"].default_value, seam.inputs["From Max"].default_value = 0.0, 0.055
+    seam.inputs["To Min"].default_value, seam.inputs["To Max"].default_value = 0.45, 1.0
+    v.lien(edge.outputs["Distance"], seam.inputs["Value"])
+    mau_ra = v.nhan(v.nhan(mx.outputs[2], seam.outputs["Result"]), v.khoang(v.nhieu(vec, 22), 0.97, 1.03))
+    v.bump(seam.outputs["Result"], bump, 0.06)
     return v.xong(mau_ra)
 
 

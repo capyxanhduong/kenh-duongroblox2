@@ -31,21 +31,24 @@ Phong cách nền: `kinh-nghiem/tham-chieu-hinh.md`, `prompt/the-gioi.md`.
 | `nho_1` | bé trai | 1,22 | đồng phục khăn quàng đỏ |
 | `nho_2` | bé gái | 1,16 | khăn quàng đỏ, nơ hồng |
 
-Tệp: Dương ở `tools/blender/tai-nguyen/duong/`; người khác ở `tools/blender/tai-nguyen/nhan_vat/<mã>.blend`; bảng mặt ở `tools/blender/tai-nguyen/mat_ro/<mã>.png`.
+> **Cập nhật 2026-12-16:** bảng dàn nhân vật Tập 1 ở trên (Đội Ghi Nhớ Đường: công nhân, cà vạt đỏ, khăn quàng đỏ, dép xỏ ngón) chỉ để tra cứu Tập 1. **CẤM dùng sang tập khác**; `goi_phu` đã khoá. Tập mới dựng nhân vật bằng `goc_pho_ro.goi_nguoi` (tuỳ biến trang phục, tóc, giày kín, màu theo vai) trên rig Dương. Chỉ còn dùng lại từ thư mục này **bảng mặt** `mat_ro/<mã>.png` (nét mặt, lông mày, kính, râu).
+
+Tệp: Dương ở `tools/blender/tai-nguyen/duong/` (rig dùng chung cho mọi người); bảng mặt ở `tools/blender/tai-nguyen/mat_ro/<mã>.png`; `tai-nguyen/nhan_vat/<mã>.blend` là đồ Tập 1, đã khoá.
 
 ## 2. Gọi nhân vật trong script
 ```python
 import goc_pho_ro as pho
 from dien_xuat import dien, song
 
-duong = pho.goi_duong((0, 3, 0), math.pi, "duong_dung", 1, 0, 1.75, "dong_phuc_doi")   # LUÔN gọi Dương TRƯỚC người khác
-cu = pho.goi_phu("ong_cu", 1.66, (-0.5, 3.1, 0), math.pi * 1.2, "duong_dung", 0)
+duong = pho.goi_duong((0, 3, 0), math.pi, "duong_dung", 1, 0, 1.75, "dong_phuc_doi")   # thứ tự gọi không còn quan trọng
+cu = pho.goi_nguoi((-0.5, 3.1, 0), math.pi * 1.2, "duong_dung", 1, 0, 1.66, kieu_toc="bac", mau_toc="#D6D6DC",
+                   ao_mau="#86593A", quan_mau="#2B2A33", giay_mau="#4A3326", phu_kien=(("khuy", "#C9873A"),))   # nhân vật phụ dựng mới
 dien(duong, "duong", "nghi_ngo")          # ảnh tĩnh: một cảm xúc
-dien(cu, "ong_cu", "cuoi_lon")
+dien(cu, "ong_cu", "cuoi_lon")        # "ong_cu" = bảng mặt dùng cho người này
 song(duong, "duong", "chao", t, noi=True, pha=0.0)   # phim: gọi mỗi khung (chớp mắt, nói, thở)
 ```
 `huong`: 0 = nhìn +Y; `math.pi` = quay mặt về máy đặt phía -Y.
-**Bẫy đã gặp:** gọi Dương sau người khác thì hàm thay áo sửa nhầm áo người trước, Dương giữ áo mặc định.
+Mọi người là bản sao độc lập (mặt, tóc, áo riêng), nên gọi thứ tự nào cũng được.
 
 ## 3. 20 cảm xúc: dùng khi nào
 | Tên | Dáng | Dùng khi |

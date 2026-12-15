@@ -384,37 +384,102 @@ def dung():
         may(x, y, z, to)
 
 
-def goi_duong(vi_tri, huong, dong_tac="duong_di_bo", khung=7, bieu_cam=1, cao=dang_duong.CAO_DUONG, trang_phuc="thun_do_soc",
-              *, kieu_toc="rig", mau_toc=None, ao_mau=None, quan_mau=None, giay_mau=None, phu_kien=(), kx=dang_duong.KX):
-    """Gộp rig Dương (chunky: bề ngang x kx, cao đúng `cao` m), đặt vào cảnh (mét). huong: góc quay quanh Z, 0 = nhìn về +Y.
+_RIG = {}                       # mẫu rig Dương (ẩn) để nhân bản; mọi nhân vật đều là bản sao của mẫu này
+_BAN = {"n": 0}
 
-    Lõi cố định: nam trẻ tóc đỏ, nhựa mịn Roughness 0,40 không bump, hệ 24 mặt + 20 cảm xúc.
-    Tuỳ biến theo bối cảnh (chuan-duong.md mục 2): trang_phuc (thư mục bộ in sẵn), kieu_toc, mau_toc (phải đỏ/đỏ cam),
-    ao_mau, quan_mau, giay_mau, phu_kien (xem duong_tuy_bien.py)."""
-    with bpy.data.libraries.load(os.path.join(DUONG, "duong_rig.blend")) as (src, dst):
-        dst.collections = ["Duong"]
-        dst.actions = [dong_tac]          # động tác không đi kèm collection, phải gọi riêng
-    nen.SC.collection.children.link(dst.collections[0])
-    import doi_trang_phuc
-    doi_trang_phuc.mac("", trang_phuc)
-    arm = bpy.data.objects["Duong"]
+
+def _mau_rig(trang_phuc=None):
+    """Nạp rig Dương MỘT lần (ẩn) làm mẫu: nhựa mịn Roughness 0,40, 24 mặt, 4 động tác. trang_phuc đổi bộ in sẵn của mẫu
+    (ảnh hưởng mọi bản sao còn dùng hoa văn in; nhân vật có ao_mau/quan_mau thì không bị ảnh hưởng)."""
+    if _RIG.get("ten", "") not in bpy.data.objects:
+        _RIG.clear()
+        with bpy.data.libraries.load(os.path.join(DUONG, "duong_rig.blend")) as (src, dst):
+            dst.collections = ["Duong"]
+            dst.actions = list(src.actions)          # duong_dung, duong_di_bo, duong_chi_tay, duong_chay
+        col = dst.collections[0]
+        nen.SC.collection.children.link(col)
+        import doi_trang_phuc
+        doi_trang_phuc.mac("", trang_phuc or "thun_do_soc")
+        arm = bpy.data.objects["Duong"]
+        lookdev_ro.min_nhua([arm])
+        for o in [x for x in col.all_objects if x is not None]:
+            o.hide_render = o.hide_viewport = True
+        _RIG.update(ten=arm.name, acts={a.name: a for a in dst.actions}, trang_phuc=trang_phuc or "thun_do_soc")
+    elif trang_phuc and trang_phuc != _RIG["trang_phuc"]:
+        import doi_trang_phuc
+        doi_trang_phuc.mac("", trang_phuc)
+        _RIG["trang_phuc"] = trang_phuc
+    return bpy.data.objects[_RIG["ten"]]
+
+
+def _nhan_ban(goc, ten):
+    """Bản sao độc lập của rig mẫu: mặt, tóc có vật liệu riêng (đổi biểu cảm, màu tóc không ảnh hưởng người khác)."""
+    col = bpy.data.collections.new(ten)
+    nen.SC.collection.children.link(col)
+    moi = goc.copy()
+    moi.name = ten
+    col.objects.link(moi)
+    moi.animation_data_clear()
+    moi.hide_render = moi.hide_viewport = False
+    for o in lookdev_ro.luoi_cua(goc):
+        n = o.copy()
+        if o.name.startswith(("dau_duong", "toc_duong", "mu_toc", "toc_khoi")):
+            n.data = o.data.copy()
+            for i, m in enumerate(list(n.data.materials)):
+                if m:
+                    n.data.materials[i] = m.copy()
+            for sl in n.material_slots:
+                if sl.link == "OBJECT" and sl.material:
+                    sl.material = sl.material.copy()
+        n.hide_render = n.hide_viewport = False
+        col.objects.link(n)
+        n.parent = moi
+        n.matrix_parent_inverse = o.matrix_parent_inverse.copy()
+        for md in n.modifiers:
+            if md.type == "ARMATURE":
+                md.object = moi
+    return moi
+
+
+def goi_nguoi(vi_tri, huong, dong_tac="duong_dung", khung=7, bieu_cam=1, cao=1.70, *, ten="nguoi", la_duong=False,
+              trang_phuc=None, kieu_toc="ngan", mau_toc=None, ao_mau=None, tay_mau=None, quan_mau=None, giay_mau=None,
+              giay_kieu="giay", phu_kien=(), kx=dang_duong.KX):
+    """HÀM CHUNG gộp MỘT nhân vật bất kỳ (Dương hay nhân vật phụ) trên cùng khung rig chunky + nhựa mịn + hệ 24 mặt 2D.
+    Chiều cao đúng `cao` m, bề ngang x kx, đặt tại vi_tri (mét), huong = góc quay quanh Z (0 = nhìn về +Y).
+    dong_tac: duong_dung | duong_di_bo | duong_chi_tay | duong_chay. Mặt và biểu cảm: dien_xuat.dien(arm, mã_mặt, ...).
+    Mọi tập dựng MỚI trang phục, kiểu tóc, giày kín, màu sắc cho từng vai (tham số của duong_tuy_bien.ap_dung);
+    CẤM đưa dàn nhân vật Tập 1 sang tập khác. la_duong=True chỉ cho Dương (nam trẻ tóc đỏ)."""
+    goc = _mau_rig(trang_phuc)
+    _BAN["n"] += 1
+    arm = _nhan_ban(goc, "%s_%02d" % (ten, _BAN["n"]))
     s = cao / dang_duong.RIG_CAO
     arm.scale = (s * kx, s * kx, s)
     arm.location = vi_tri
     arm.rotation_mode = "XYZ"
     arm.rotation_euler = (0, 0, huong)
-    act = dst.actions[0]
+    act = _RIG["acts"][dong_tac]
     arm.animation_data_create()
     arm.animation_data.action = act
     arm.animation_data.action_slot = act.slots[0]
     arm["bieu_cam"] = bieu_cam
     arm.update_tag()
     nen.SC.frame_set(khung)
-    # LÕI CHUẨN (chuan-duong.md): thân và mặt nhựa mịn; sau đó áp tuỳ biến ngoại hình của bối cảnh. Mọi cảnh đi qua đây.
     lookdev_ro.min_nhua([arm])
     import duong_tuy_bien
-    duong_tuy_bien.ap_dung(arm, kieu_toc, mau_toc, ao_mau, quan_mau, giay_mau, phu_kien)
+    duong_tuy_bien.ap_dung(arm, kieu_toc, mau_toc, ao_mau, quan_mau, giay_mau, phu_kien,
+                           tay_mau=tay_mau, giay_kieu=giay_kieu, la_duong=la_duong)
     return arm
+
+
+def goi_duong(vi_tri, huong, dong_tac="duong_di_bo", khung=7, bieu_cam=1, cao=dang_duong.CAO_DUONG, trang_phuc="thun_do_soc",
+              *, kieu_toc="rig", mau_toc=None, ao_mau=None, tay_mau=None, quan_mau=None, giay_mau=None, giay_kieu="giay",
+              phu_kien=(), kx=dang_duong.KX):
+    """Dương = goi_nguoi(la_duong=True): nam trẻ tóc đỏ trên rig chunky, nhựa mịn, 24 mặt + 20 cảm xúc.
+    Tuỳ biến theo bối cảnh (chuan-duong.md mục 2): trang_phuc (bộ in sẵn), kieu_toc, mau_toc (phải đỏ/đỏ cam), ao_mau, tay_mau,
+    quan_mau, giay_mau, giay_kieu, phu_kien (xem duong_tuy_bien.py)."""
+    return goi_nguoi(vi_tri, huong, dong_tac, khung, bieu_cam, cao, ten="Duong", la_duong=True, trang_phuc=trang_phuc,
+                     kieu_toc=kieu_toc, mau_toc=mau_toc, ao_mau=ao_mau, tay_mau=tay_mau, quan_mau=quan_mau,
+                     giay_mau=giay_mau, giay_kieu=giay_kieu, phu_kien=phu_kien, kx=kx)
 
 
 # nhân vật phụ (cùng khung xương với Dương): mã, cao (m), vị trí, hướng (0 = nhìn +Y), động tác, biểu cảm
@@ -429,7 +494,11 @@ PHU = [
 
 
 def goi_phu(ma, cao, vi_tri, huong, dong_tac, bieu_cam):
-    """Gộp một nhân vật phụ, co về đúng chiều cao rồi đặt vào cảnh."""
+    """ĐÃ KHOÁ (chủ sở hữu chốt 2026-12-16): dàn nhân vật làm sẵn của Tập 1 (Đội Ghi Nhớ Đường: áo công nhân, cà vạt đỏ, khăn
+    quàng đỏ, dép xỏ ngón) KHÔNG được dùng cho tập khác. Dựng người mới bằng goi_nguoi (tuỳ biến trang phục, tóc, giày kín).
+    Chỉ dựng lại cảnh Tập 1 cũ khi đặt biến môi trường CHO_PHEP_DAN_TAP1=1."""
+    if os.environ.get("CHO_PHEP_DAN_TAP1") != "1":
+        raise RuntimeError("goi_phu bị khoá: dùng goc_pho_ro.goi_nguoi (xem chuan-duong.md mục 2)")
     with bpy.data.libraries.load(os.path.join(D, "tai-nguyen", "nhan_vat", ma + ".blend")) as (src, dst):
         dst.collections = [ma]
         dst.actions = [dong_tac]

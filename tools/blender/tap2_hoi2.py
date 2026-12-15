@@ -42,7 +42,7 @@ R_TRONG, DAY_TUONG, H = 4.6, 1.3, 30.0
 K_BAC, K_PL, D_TH, RISE, TH0 = 120, 8, math.radians(15), 0.22, math.radians(165)
 Y_CUA = -5.15                      # mặt phẳng giữa tường ở phía cửa (góc 270°)
 Z_CUA0, Z_CUA1 = 26.4, 29.0        # cửa thép ở đỉnh cầu thang
-AO_DUONG, QUAN_DUONG, GIAY_DUONG, KHAN_DUONG = "#4B6B38", "#2A2F3E", "#4A3326", "#D9A93A"
+# trang phục Dương: tap2_chung.TRANG_PHUC["duong"] (gile navy, áo trong kem, khăn vàng đất, bốt nâu)
 KHUY, KHUY_VIEN = "#8A6238", "#2A1A0E"          # khuy áo nâu giống khuy áo ông nội ở C04
 KINH, DONG = "#B8D8E8", "#B8963F"
 CUONG_DO = 0.45                     # nhân mọi đèn của preset (chỉnh nhanh)
@@ -303,12 +303,9 @@ def dat_den(zc, cam, muc_tieu, mat_w=None, gian=1.0):
 
 # ------------------------------------------------------------ nhân vật
 def duong_moi():
-    duong = pho.goi_duong((0.0, -7.0, 0.0), 0.0, "duong_dung", 7, 1, dang_duong.CAO_DUONG, "thun_do_soc",
-                          kieu_toc="rig", ao_mau=AO_DUONG, quan_mau=QUAN_DUONG, giay_mau=GIAY_DUONG,
-                          phu_kien=(("khan_co", KHAN_DUONG),))
-    dien(duong, "duong", "binh_thuong")
-    NV["duong"] = chung.Nv(duong, dang_duong.CAO_DUONG, "duong")
-    lookdev_ro.min_nhua([duong])
+    nv = chung.nguoi("duong", (0.0, -7.0, 0.0), 0.0, "duong_dung")
+    dien(nv.goc, "duong", "binh_thuong")
+    NV["duong"] = nv
 
 
 def hien(arm, bat):

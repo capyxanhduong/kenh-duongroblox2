@@ -1,8 +1,12 @@
-"""Tuỳ biến ngoại hình Dương theo bối cảnh từng video (chuan-duong.md mục 2).
+"""Tuỳ biến ngoại hình theo bối cảnh từng video (chuan-duong.md mục 2). Dùng chung cho Dương VÀ mọi nhân vật phụ.
 
-Lõi KHÔNG đổi: rig chunky, nhựa mịn Roughness 0,40 không bump, hệ 24 mặt + 20 cảm xúc, nam trẻ tóc đỏ.
-Được đổi: kiểu tóc đỏ, màu tóc đỏ, áo, quần, giày, phụ kiện. Gọi qua tham số của goc_pho_ro.goi_duong.
-Phụ kiện bám xương nên đi theo dáng (cùng cách khuy áo ông nội đã dùng).
+Lõi KHÔNG đổi (mọi nhân vật): rig chunky, nhựa mịn Roughness 0,40 không bump, hệ 24 mặt + 20 cảm xúc.
+Dương (la_duong=True): chỉ giữ nhận diện nam trẻ tóc đỏ (đổi màu tóc lệch tông đỏ sẽ bị cảnh báo).
+Nhân vật phụ (la_duong=False): dựng MỚI hoàn toàn trang phục, kiểu tóc, màu tóc, giày kín cho từng vai diễn; cấm đưa
+dàn nhân vật Tập 1 (Đội Ghi Nhớ Đường: áo công nhân, cà vạt đỏ, khăn quàng đỏ, dép xỏ ngón) sang tập khác.
+Gọi qua goc_pho_ro.goi_nguoi / goi_duong. Phụ kiện bám xương nên đi theo dáng (cùng cách khuy áo ông nội đã dùng).
+Kiểu tóc: "rig" (tóc sợi của rig), "khoi" (lookdev_ro.toc_moi), "ngan", "dai", "bui", "tet", "bac", "hoi" (hình khối, bám xương dau).
+Phụ kiện: kinh, mu, khan_co, balo, non_la, mu_vai, mu_long, khan_choang, tap_de, vay, ao_choang, cau_vai, khuy (tên hoặc (tên, hex[, tham số])).
 """
 import colorsys
 
@@ -42,18 +46,21 @@ def _nhua(hexc, he=1.0):
     return m
 
 
-def _doi_vat_lieu(arm, tien_to, hexc):
-    """Thay các vật liệu có tên bắt đầu bằng tiền tố trên thân/tay/chân bằng một màu nhựa trơn (mất hoa văn in)."""
+def _doi_vat_lieu(arm, tien_to, hexc, cac_luoi=None, bo_luoi=()):
+    """Thay các vật liệu có tên bắt đầu bằng tiền tố trên thân/tay/chân bằng một màu nhựa trơn (mất hoa văn in).
+    cac_luoi: chỉ đổi các mesh có tên này (ví dụ tay_mau chỉ đổi tay_R/tay_L); bo_luoi: bỏ qua các mesh này."""
     moi = _nhua(hexc)
     for o in lookdev_ro.luoi_cua(arm):
+        if (cac_luoi is not None and o.name.split(".")[0] not in cac_luoi) or o.name.split(".")[0] in bo_luoi:
+            continue
         for sl in o.material_slots:
             if sl.material and sl.material.name.startswith(tien_to):
                 sl.link = "OBJECT"
                 sl.material = moi
 
 
-def _doi_mau_toc(arm, hexc):
-    if not _la_do(hexc):
+def _doi_mau_toc(arm, hexc, la_duong=True):
+    if la_duong and not _la_do(hexc):
         print("[duong_tuy_bien] CẢNH BÁO: mau_toc %s không phải tông đỏ/đỏ cam: mất nhận diện Dương" % hexc)
     r, g, b0 = _lin(_hx(hexc))
     for o in lookdev_ro.luoi_cua(arm):
@@ -115,32 +122,149 @@ def _balo(arm, mau="#2E7D4F"):
         _k(arm, "than", (s * 1.10, 1.06, 7.40), (0.42, 0.16, 3.00), mau)
 
 
-PHU_KIEN = {"kinh": _kinh, "mu": _mu, "khan_co": _khan, "balo": _balo}
+def _non_la(arm, mau="#D9B56A"):
+    _k(arm, "dau", (0.0, 0.0, 12.55), (6.8, 6.8, 2.3), mau, kind="cone", rough=0.7)
+    _k(arm, "dau", (0.0, 0.0, 11.5), (2.9, 2.9, 0.20), "#7A5A33")                 # quai nón ôm đầu
 
 
-def _giay(arm, mau):
+def _mu_vai(arm, mau="#6D7F5A"):
+    _k(arm, "dau", (0.0, -0.05, 12.0), (3.2, 3.2, 0.9), mau, kind="cyl", rough=0.7)
+    _k(arm, "dau", (0.0, 0.0, 11.58), (4.7, 4.7, 0.18), mau, kind="cyl", rough=0.7)
+
+
+def _mu_long(arm, mau="#4F5A3F"):
+    _k(arm, "dau", (0.0, -0.05, 12.0), (3.15, 3.05, 0.75), mau, rough=0.7)
+    _k(arm, "dau", (0.0, 1.75, 11.66), (2.6, 1.25, 0.14), mau, rough=0.7)
+
+
+def _khan_choang(arm, mau="#8A5A3C"):
+    _k(arm, "than", (0.0, 0.0, 9.22), (3.5, 3.0, 0.85), mau, rough=0.7)
+    for s in (-1, 1):
+        _k(arm, "than", (s * 0.55, 1.45, 8.05), (0.95, 0.25, 2.5), mau, rough=0.7)
+
+
+def _tap_de(arm, mau="#D9C9A3"):
+    _k(arm, "than", (0.0, 1.14, 6.5), (3.4, 0.22, 4.4), mau, rough=0.7)
+    for s in (-1, 1):
+        _k(arm, "than", (s * 1.05, 1.08, 8.85), (0.38, 0.2, 1.4), mau, rough=0.7)
+
+
+def _vay(arm, mau="#3B4A6B"):
+    _k(arm, "goc", (0.0, 0.0, 3.9), (4.5, 3.2, 2.0), mau, rough=0.7)
+    _k(arm, "goc", (0.0, 0.0, 2.75), (5.1, 3.7, 0.5), mau, rough=0.7)
+
+
+def _ao_choang(arm, mau="#EFE6CF", vien="#D9A93A"):
+    """Áo choàng dài: tấm lưng chạm gần gót, hai vạt sườn, viền vàng ở cổ, ngực và gấu; bám xương than."""
+    _k(arm, "than", (0.0, -1.5, 4.6), (5.5, 0.5, 9.0), mau, rough=0.6)
+    for s in (-1, 1):
+        _k(arm, "than", (s * 2.55, -0.1, 3.5), (0.5, 2.8, 5.6), mau, rough=0.6)
+        _k(arm, "than", (s * 0.95, 1.13, 7.1), (0.22, 0.2, 4.2), vien, rough=0.4)
+        _k(arm, "than", (s * 2.55, 0.5, 0.75), (0.6, 3.0, 0.3), vien, rough=0.4)
+    _k(arm, "than", (0.0, -1.5, 0.45), (5.6, 0.62, 0.38), vien, rough=0.4)
+    _k(arm, "than", (0.0, 0.0, 9.3), (3.3, 2.8, 0.5), vien, rough=0.4)
+
+
+def _cau_vai(arm, mau="#D9A93A"):
+    for s in (-1, 1):
+        _k(arm, "than", (s * 3.0, 0.0, 9.45), (2.0, 2.3, 0.45), mau, rough=0.4)
+        _k(arm, "than", (s * 3.0, 0.0, 9.1), (2.1, 2.4, 0.16), "#8A6A1F", rough=0.4)
+
+
+def _khuy(arm, mau="#C9873A", chi_so=(0, 1, 2, 3)):
+    """Hàng khuy tròn trên ngực (4 vị trí); chi_so chọn khuy còn lại (bớt một khuy = khuy đã rơi)."""
+    for i, z in enumerate((6.8, 7.4, 8.0, 8.6)):
+        if i not in chi_so:
+            continue
+        _k(arm, "than", (0.0, 1.12, z), (0.46, 0.46, 0.10), "#3A2410", kind="cyl", rot=(1.5708, 0, 0), rough=0.5)
+        _k(arm, "than", (0.0, 1.16, z), (0.34, 0.34, 0.12), mau, kind="cyl", rot=(1.5708, 0, 0), rough=0.35)
+
+
+PHU_KIEN = {"kinh": _kinh, "mu": _mu, "khan_co": _khan, "balo": _balo, "non_la": _non_la, "mu_vai": _mu_vai,
+            "mu_long": _mu_long, "khan_choang": _khan_choang, "tap_de": _tap_de, "vay": _vay, "ao_choang": _ao_choang,
+            "cau_vai": _cau_vai, "khuy": _khuy}
+
+
+def _giay(arm, mau, kieu="giay"):
+    """Giày kín che hẳn bàn chân (không dép). kieu "bot": bốt cao tới giữa cẳng chân."""
     for s, xuong in ((-1, "cang.L"), (1, "cang.R")):
         _k(arm, xuong, (s * 1.0, 0.35, 0.32), (2.15, 2.75, 0.68), mau)
+        if kieu == "bot":
+            _k(arm, xuong, (s * 1.0, 0.0, 1.30), (2.15, 2.12, 1.45), mau)
+            _k(arm, xuong, (s * 1.0, 0.0, 2.05), (2.25, 2.2, 0.16), mau)
 
 
-def ap_dung(arm, kieu_toc="rig", mau_toc=None, ao_mau=None, quan_mau=None, giay_mau=None, phu_kien=()):
-    """kieu_toc: "rig" (tóc sợi hai mái vuốt của rig) | "khoi" (tóc khối dựng bằng hình học, lookdev_ro.toc_moi).
-    mau_toc/ao_mau/quan_mau/giay_mau: mã hex, None = giữ nguyên. phu_kien: tên ("kinh","mu","khan_co","balo")
-    hoặc (tên, mã hex)."""
+# ------------------------------------------------------------ kiểu tóc hình khối (nhân vật phụ): toạ độ rig, mu_toc làm mũ nền
+def _an_toc_rig(arm, giu_mu=True):
+    for o in lookdev_ro.luoi_cua(arm):
+        if o.name.startswith("toc_duong") or (not giu_mu and o.name.startswith("mu_toc")):
+            o.hide_render = o.hide_viewport = True
+
+
+def _toc_khoi_hinh(arm, kieu, mau):
+    kt = lambda loc, size, kind="cube": _k(arm, "dau", loc, size, mau, kind=kind, rough=0.6)
+    if kieu == "hoi":                                            # hói đỉnh, tóc hai bên và gáy
+        _an_toc_rig(arm, giu_mu=False)
+        for s in (-1, 1):
+            kt((s * 1.32, -0.25, 10.55), (0.5, 2.0, 1.3))
+        kt((0.0, -1.32, 10.55), (2.6, 0.6, 1.3))
+        return
+    _an_toc_rig(arm)
+    kt((0.0, 0.95, 11.78), (2.7, 0.95, 0.42))                      # mái ôm trán (đáy cao hơn lông mày ~11,5)
+    if kieu == "ngan":
+        for s in (-1, 1):
+            kt((s * 1.30, -0.2, 11.15), (0.34, 1.3, 0.85))
+    elif kieu == "dai":
+        kt((0.0, -1.38, 9.70), (2.9, 0.7, 4.0))
+        for s in (-1, 1):
+            kt((s * 1.42, -0.55, 10.05), (0.5, 1.0, 2.9))
+    elif kieu == "bui":
+        kt((0.0, -0.55, 12.40), (1.55, 1.55, 1.55), "cau")
+        kt((0.0, -1.2, 11.3), (2.7, 0.5, 1.0))
+    elif kieu == "tet":
+        for s in (-1, 1):
+            kt((s * 1.95, -0.35, 10.45), (1.25, 1.25, 1.6), "cau")
+            kt((s * 1.4, -0.3, 11.0), (0.5, 1.0, 1.1))
+    elif kieu == "bac":                                           # bạc, vuốt ra sau, dày hơn
+        kt((0.0, -0.15, 12.22), (2.75, 2.35, 0.70))
+        kt((0.0, -1.32, 10.9), (2.7, 0.6, 1.6))
+        for s in (-1, 1):
+            kt((s * 1.30, -0.2, 11.1), (0.34, 1.4, 0.95))
+    else:
+        raise ValueError("kieu_toc %r chưa có" % (kieu,))
+
+
+KIEU_TOC_KHOI = ("ngan", "dai", "bui", "tet", "bac", "hoi")
+
+
+def ap_dung(arm, kieu_toc="rig", mau_toc=None, ao_mau=None, quan_mau=None, giay_mau=None, phu_kien=(), *,
+            tay_mau=None, giay_kieu="giay", la_duong=True):
+    """Áp tuỳ biến lên một nhân vật dùng rig Dương (đã nhân bản riêng vật liệu tóc/mặt).
+    kieu_toc: "rig" | "khoi" | "ngan" | "dai" | "bui" | "tet" | "bac" | "hoi".
+    mau_toc, ao_mau, tay_mau, quan_mau, giay_mau: mã hex (None = giữ nguyên). tay_mau: màu riêng của hai tay áo (áo trong);
+    mặc định tay cùng màu thân. giay_kieu: "giay" | "bot". phu_kien: tên hoặc (tên, hex[, tham số]).
+    la_duong=False: nhân vật phụ, được dùng mọi màu tóc (Dương lệch tông đỏ bị cảnh báo)."""
     if kieu_toc == "khoi":
         lookdev_ro.toc_moi(arm)
+    elif kieu_toc in KIEU_TOC_KHOI:
+        _toc_khoi_hinh(arm, kieu_toc, mau_toc or "#3A2A22")
     elif kieu_toc != "rig":
-        raise ValueError("kieu_toc phải là 'rig' hoặc 'khoi', nhận %r" % (kieu_toc,))
+        raise ValueError("kieu_toc phải là rig, khoi hoặc %s; nhận %r" % (", ".join(KIEU_TOC_KHOI), kieu_toc))
     if mau_toc:
-        _doi_mau_toc(arm, mau_toc)
+        _doi_mau_toc(arm, mau_toc, la_duong)
     if ao_mau:
-        _doi_vat_lieu(arm, AO, ao_mau)
+        _doi_vat_lieu(arm, AO, ao_mau, bo_luoi=("tay_R", "tay_L") if tay_mau else ())
+    if tay_mau:
+        _doi_vat_lieu(arm, AO, tay_mau, cac_luoi=("tay_R", "tay_L"))
     if quan_mau:
         _doi_vat_lieu(arm, QUAN, quan_mau)
     if giay_mau:
-        _giay(arm, giay_mau)
+        _giay(arm, giay_mau, giay_kieu)
     for pk in phu_kien:
-        ten, mau = (pk, None) if isinstance(pk, str) else (pk[0], pk[1])
+        if isinstance(pk, str):
+            ten, args = pk, ()
+        else:
+            ten, args = pk[0], tuple(pk[1:])
         if ten not in PHU_KIEN:
             raise KeyError("phụ kiện %r chưa có; có: %s" % (ten, ", ".join(PHU_KIEN)))
-        PHU_KIEN[ten](arm, *([mau] if mau else []))
+        PHU_KIEN[ten](arm, *args)

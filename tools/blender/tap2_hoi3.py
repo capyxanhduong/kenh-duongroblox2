@@ -251,54 +251,20 @@ def gan_xuong(arm, bone, loc, size, mau, kind="cube", rough=0.5, emit=0.0):
     return o
 
 
-def khuy_ong(arm, bo_qua=(2,)):
-    """Hàng khuy tròn nâu trên ngực áo ông; bo_qua = vị trí khuy bị mất (ở Hồi 2 khuy rơi ở bậc 50)."""
-    for i, z in enumerate((6.8, 7.4, 8.0, 8.6)):
-        if i in bo_qua:
-            continue
-        gan_xuong(arm, "than", (0.0, 1.12, z), (0.46, 0.46, 0.10), KHUY_VIEN, "cyl")
-        gan_xuong(arm, "than", (0.0, 1.16, z), (0.34, 0.34, 0.12), KHUY, "cyl")
-    for o in lookdev_ro.luoi_cua(arm):                                      # áo nâu như C04–C06
-        for slot in o.material_slots:
-            if slot.material and slot.material.name.startswith(("in_than", "in_tay", "mau_3_138_31")):
-                slot.link = "OBJECT"
-                slot.material = nen.mat(hx(AO_ONG), rough=0.66)
-
-
-def ao_choang_thi_truong(arm):
-    """Áo choàng trắng viền vàng + cầu vai + huy chương: bám xương than."""
-    gan_xuong(arm, "than", (0.0, -1.5, 5.8), (7.0, 0.4, 7.4), "#E4E6EE", rough=0.6)
-    gan_xuong(arm, "than", (0.0, -1.7, 5.8), (7.2, 0.2, 7.6), "#D9A93A", rough=0.5)
-    for s in (-1, 1):
-        gan_xuong(arm, "than", (s * 3.3, 0.0, 8.85), (2.4, 2.6, 0.9), "#E4E6EE", rough=0.6)
-        gan_xuong(arm, "than", (s * 3.3, 0.0, 8.5), (2.5, 2.7, 0.25), "#D9A93A", rough=0.5)
-    for s_ in (-1, 1):                                                             # hai vạt áo choàng buông hai bên, viền vàng: nhìn chính diện vẫn thấy áo choàng
-        gan_xuong(arm, "than", (s_ * 4.5, 0.2, 5.6), (0.6, 3.2, 6.4), "#E4E6EE", rough=0.6)
-        gan_xuong(arm, "than", (s_ * 4.85, 0.2, 5.6), (0.2, 3.3, 6.5), "#D9A93A", rough=0.5)
-    gan_xuong(arm, "than", (0.0, 1.2, 8.3), (3.4, 0.3, 0.5), "#D9A93A", rough=0.5)
-    gan_xuong(arm, "than", (0.0, 1.25, 7.2), (0.9, 0.9, 0.16), "#D9A93A", "cyl", rough=0.3, emit=0.3)
-
-
 def nguoi_moi():
-    du = pho.goi_duong((0.0, -50.0, 0.0), 0.0, "duong_dung", 7, 1, dang_duong.CAO_DUONG, "thun_do_soc",
-                       kieu_toc="rig", ao_mau=h2.AO_DUONG, quan_mau=h2.QUAN_DUONG, giay_mau=h2.GIAY_DUONG,
-                       phu_kien=(("khan_co", h2.KHAN_DUONG),))
-    dien(du, "duong", "binh_thuong")
-    NV["duong"] = chung.Nv(du, dang_duong.CAO_DUONG, "duong")
-    ong = pho.goi_phu("ong_cu", 1.70, tuple(W(0, -40, 0)), 0.0, "duong_dung", 0)
-    dien(ong, "ong_cu", "binh_thuong")
-    khuy_ong(ong)
-    NV["ong"] = chung.Nv(ong, 1.70, "ong_cu")
-    tt = pho.goi_phu("thay", 2.08, tuple(W(0, -40, 0)), 0.0, "duong_dung", 0)
-    dien(tt, "thay", "gian")
-    ao_choang_thi_truong(tt)
-    NV["thitruong"] = chung.Nv(tt, 2.08, "thay")
+    """Dàn nhân vật Hồi 3 dựng mới hoàn toàn (tap2_chung.TRANG_PHUC): Dương, ông nội (3 khuy đồng), Thị trưởng áo choàng dài kem,
+    8 cụ già mỗi cụ một màu; cấm dùng đồ Tập 1."""
+    NV["duong"] = chung.nguoi("duong", tuple(W(0, -50, 0)), 0.0, "duong_dung")
+    dien(NV["duong"].goc, "duong", "binh_thuong")
+    NV["ong"] = chung.nguoi("ong_noi", tuple(W(0, -40, 0)), 0.0, "duong_dung")
+    dien(NV["ong"].goc, "ong_cu", "binh_thuong")
+    NV["thitruong"] = chung.nguoi("thi_truong", tuple(W(0, -40, 0)), 0.0, "duong_dung")
+    dien(NV["thitruong"].goc, NV["thitruong"].ma, "gian")
     for i, L in enumerate(LONG):                                                      # 8 cụ già quay tay quay trong 8 lồng
-        cao = 1.55 + 0.06 * (i % 3)
-        e = pho.goi_phu("ong_cu", cao, tuple(L["p"](-0.1, 0.0, 0.1)), nen.heading_tu(L["rh"].x, L["rh"].y), "duong_dung", 0)
-        mat_vui(e, "ong_cu")
-        NV["cu%d" % i] = chung.Nv(e, cao, "ong_cu")
-        L["elder"] = e
+        n = chung.nguoi("cu%d" % i, tuple(L["p"](-0.1, 0.0, 0.1)), nen.heading_tu(L["rh"].x, L["rh"].y))
+        mat_vui(n.goc, n.ma)
+        NV["cu%d" % i] = n
+        L["elder"] = n.goc
         tay_cu(i, False)
     lookdev_ro.min_nhua([n.goc for n in NV.values()])
 
@@ -453,7 +419,7 @@ def pose_c16(u):
     L = LONG[i]
     e = L["elder"]
     cu = NV["cu%d" % i]
-    mat_vui(e, "ong_cu")
+    mat_vui(e, cu.ma)
     tay_cu(i, True)
     cam = L["p"](1.0, -2.7, 1.5)                                                           # nhìn nghiêng từ phía màn hình: thấy mặt cụ và màn hình xanh
     tgt = L["p"](0.0, 0.0, 1.45)
@@ -496,8 +462,8 @@ def pose_c18(u):
     M = O + f * 2.0
     hg_m = nen.heading_tu(-f.x, -f.y)
     dat_vi_tri(tt, tuple(M + Vector((0, 0, 0.04))), hg_m)
-    dat_mat(tt, "thay", "gian")
-    cam = O - r * 0.85 - f * 0.25 + Vector((0, 0, 0.8))
+    dat_mat(tt, NV["thitruong"].ma, "gian")
+    cam = O - r * 1.35 - f * 0.9 + Vector((0, 0, 0.9))                       # lệch sang trái ông và lùi: thấy rõ Thị trưởng, vai ông không che
     muc = O + Vector((0, 0, 1.55))
     rot = {"than": (-6, 0, 0), "dau": (-8, 0, 0)}
     dat_dang(tt, rot)

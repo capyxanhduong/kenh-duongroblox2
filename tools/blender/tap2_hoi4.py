@@ -40,9 +40,7 @@ DEN = {}
 WORLD = {}
 SAO = []
 EXT = []
-DAN = [("me", 1.68), ("ba_tu", 1.62), ("thay", 1.82), ("tai_xe", 1.80), ("bao_ve", 1.82), ("ky_su", 1.80),
-       ("doi_nam", 1.76), ("doi_nu", 1.68), ("bac_si", 1.76)]
-N_DAN = 14
+N_DAN = 14                          # dân làng dùng trong Hồi 4 (tap2_chung.TRANG_PHUC dan0..dan13)
 CUONG_TRANG = 1.0                   # nhân mọi đèn BINH_MINH (chỉnh nhanh)
 
 
@@ -100,6 +98,51 @@ def dat_bang_so(chu, sang):
     h1.BANG_SO.data.materials[0] = nen.mat(hx(h1.SO_SANG), rough=0.5, emit=sang)
 
 
+# ------------------------------------------------------------ hai cánh cửa đá mở tung sang hai bên cổng
+CUA_RONG = []
+
+
+def tao_cua_mo():
+    """Hai cánh cửa đá mở tung áp sát mặt trước hai trụ cổng (đọc rõ từ chính diện), tấm đá sẫm, nẹp sắt, đinh tán đồng."""
+    y = h1.MAT_CONG - 1.06
+    for s_ in (-1, 1):
+        cx = s_ * 1.90
+        CUA_RONG.append(khoi((cx, y, 1.6), (1.24, 0.2, 3.2), "#3A4458", rough=0.75))
+        for z in (0.55, 1.6, 2.65):
+            CUA_RONG.append(khoi((cx, y - 0.11, z), (1.12, 0.07, 0.16), "#20242C", rough=0.5))
+        for z in (0.55, 2.65):
+            for dx in (-0.4, 0.0, 0.4):
+                CUA_RONG.append(khoi((cx + dx, y - 0.16, z), (0.10, 0.05, 0.10), "#B8963F", rough=0.4))
+        CUA_RONG.append(khoi((cx - s_ * 0.30, y - 0.14, 1.55), (0.16, 0.07, 0.30), "#B8963F", rough=0.4))
+
+
+def dat_cua(mo):
+    """mo = 0: cổng đóng (hai cánh gốc); mo > 0: hai cánh cửa mở tung sang hai bên."""
+    h1.dat_cua(0.0 if mo <= 0 else 1.0)
+    for o in h1.CUA:
+        o.hide_render = o.hide_viewport = mo > 0
+    for o in CUA_RONG:
+        o.hide_render = o.hide_viewport = mo <= 0
+
+
+def lam_diu_kinh():
+    """Kính lúp đồng nứt như C04: mặt kính xanh nhạt #B8D8E8, mờ nhẹ, không loá trắng (giảm phản chiếu, tăng nhám)."""
+    for o in h1.KL_VAT:
+        if o.type != "MESH" or not o.material_slots:
+            continue
+        m = o.material_slots[0].material
+        b = m.node_tree.nodes.get("Principled BSDF") if m and m.use_nodes else None
+        if b is None:
+            continue
+        if "kinh_lup_kinh" in o.name:
+            b.inputs["Roughness"].default_value = 0.40
+            b.inputs["Specular IOR Level"].default_value = 0.10
+            b.inputs["Alpha"].default_value = 0.55
+        elif "kinh_lup_vien" in o.name or "kinh_lup_can" in o.name:
+            b.inputs["Roughness"].default_value = 0.60
+            b.inputs["Specular IOR Level"].default_value = 0.20
+
+
 # ------------------------------------------------------------ sao trời
 def tao_sao(n=260):
     for i in range(n):
@@ -149,25 +192,18 @@ def dat_den(ma, cam, muc_tieu, dem_k=1.0, sang_k=1.0, bu=0.0):
 
 # ------------------------------------------------------------ nhân vật
 def tao_nguoi():
-    du = pho.goi_duong((0.0, -60.0, 0.0), 0.0, "duong_dung", 7, 1, dang_duong.CAO_DUONG, "thun_do_soc",
-                       kieu_toc="rig", ao_mau=h2.AO_DUONG, quan_mau=h2.QUAN_DUONG, giay_mau=h2.GIAY_DUONG,
-                       phu_kien=(("khan_co", h2.KHAN_DUONG),))
-    dien(du, "duong", "binh_thuong")
-    NV["duong"] = chung.Nv(du, dang_duong.CAO_DUONG, "duong")
-    ong = pho.goi_phu("ong_cu", 1.70, (0.0, -60.0, 0.0), 0.0, "duong_di_bo", 0)
-    dien(ong, "ong_cu", "binh_thuong", giu_dang=True)
-    h3.khuy_ong(ong)
-    NV["ong"] = chung.Nv(ong, 1.70, "ong_cu")
+    """Dàn nhân vật Hồi 4 dựng mới hoàn toàn (tap2_chung.TRANG_PHUC): Dương, ông nội, 3 cụ già mỗi cụ một màu, 14 dân làng."""
+    NV["duong"] = chung.nguoi("duong", (0.0, -60.0, 0.0), 0.0, "duong_dung")
+    dien(NV["duong"].goc, "duong", "binh_thuong")
+    NV["ong"] = chung.nguoi("ong_noi", (0.0, -60.0, 0.0), 0.0, "duong_di_bo")
+    dien(NV["ong"].goc, "ong_cu", "binh_thuong", giu_dang=True)
     for i in range(3):
-        e = pho.goi_phu("ong_cu", 1.54 + 0.05 * i, (0.0, -60.0, 0.0), 0.0, "duong_di_bo", 0)
-        dien(e, "ong_cu", "binh_thuong", giu_dang=True)
-        NV["cu%d" % i] = chung.Nv(e, 1.54 + 0.05 * i, "ong_cu")
+        NV["cu%d" % i] = chung.nguoi("cu%d" % i, (0.0, -60.0, 0.0), 0.0, "duong_di_bo")
+        dien(NV["cu%d" % i].goc, NV["cu%d" % i].ma, "binh_thuong", giu_dang=True)
     for k in range(N_DAN):
-        ma, cao = DAN[k % len(DAN)]
-        cao = cao * rnd.uniform(0.96, 1.04)
-        a = pho.goi_phu(ma, cao, (0.0, -60.0, 0.0), 0.0, "duong_dung", 0)
-        dien(a, ma, "binh_thuong")
-        NV["dan%d" % k] = chung.Nv(a, cao, ma)
+        n = chung.nguoi("dan%d" % k, (0.0, -60.0, 0.0), 0.0, "duong_dung", cao=chung.TRANG_PHUC["dan%d" % k]["cao"] * rnd.uniform(0.97, 1.03))
+        dien(n.goc, n.ma, "binh_thuong")
+        NV["dan%d" % k] = n
     lookdev_ro.min_nhua([n.goc for n in NV.values()])
 
 
@@ -195,8 +231,8 @@ def pose_c21(u):
         dat_vi_tri(n.goc, (x, y, 0.0), math.pi + rnd.uniform(-0.18, 0.18))
         dien(n.goc, n.ma, "hoang" if i % 2 else "ngac_nhien")
         dat_dang(n.goc, ch)
-    dat_bang_so("0", 0.35)
-    h1.dat_cua(0.0)
+    dat_bang_so("0", 0.15)
+    dat_cua(0.0)
     cam = Vector((0.0, -1.6, 1.4))
     cam_nhin(cam, (0.2, 10.0, 3.0), 22)
     return dict(cam=cam, tgt=Vector((0, 5, 1.5)), dem_k=0.45)
@@ -205,7 +241,7 @@ def pose_c21(u):
 def pose_c22(u):
     """Bầu trời sao và bình minh thật: ngước cao qua mái nhà, trời cam hồng ấm, sao ở phần trời cao."""
     dat_bang_so("0", 0.0)
-    h1.dat_cua(0.0)
+    dat_cua(0.0)
     cam = Vector((-2.5, 1.0, 1.2))
     cam_nhin(cam, (0.4, 9.0, 7.0), 16)
     return dict(cam=cam, tgt=Vector((0.4, 9, 12)))
@@ -213,7 +249,7 @@ def pose_c22(u):
 
 def pose_c23(u):
     """Dân làng vỡ òa: trung cận ba khuôn mặt ngỡ ngàng hạnh phúc dưới nắng sớm."""
-    ds = (("dan0", "vui", -0.78, 4.0, -6), ("dan1", "cuoi_tit", 0.0, 3.8, 0), ("dan6", "vui", 0.78, 4.1, 6))
+    ds = (("dan0", "vui", -0.62, 4.0, -6), ("dan1", "cuoi_tit", 0.0, 3.8, 0), ("dan6", "vui", 0.62, 4.1, 6))
     for ten, mat, x, y, ng in ds:
         n = NV[ten]
         dat_vi_tri(n.goc, (x, y, 0.0), math.pi + math.radians(ng) * 0.2)
@@ -221,9 +257,9 @@ def pose_c23(u):
         dat_mat(n.goc, n.ma, mat)
         dat_dang(n.goc, {"dau": (-2, ng, 0), "than": (2, 0, 0), "tay_tren.R": (14, 0, -22), "tay_tren.L": (14, 0, 22)})
     dat_bang_so("0", 0.0)
-    h1.dat_cua(0.0)
-    cam = Vector((0.0, 0.2, 1.55))
-    cam_nhin(cam, (0.0, 4.0, 1.5), 45)
+    dat_cua(0.0)
+    cam = Vector((0.0, -0.20, 1.55))                                   # lùi máy ~10% (3,8 m -> 4,2 m) để hai người rìa không bị cắt mặt
+    cam_nhin(cam, (0.0, 4.0, 1.5), 42)
     return dict(cam=cam, tgt=Vector((0, 4, 1.55)), bu=0.9)
 
 
@@ -241,27 +277,27 @@ def pose_c24(u):
     dien(NV["ong"].goc, "ong_cu", "cuoi_nua", giu_dang=True)
     for i, (x, y) in enumerate(((-1.15, 11.1), (1.15, 11.2), (0.1, 11.15))):
         dat_vi_tri(NV["cu%d" % i].goc, (x, y - 0.4 * u, 0.0), math.pi + (0.08 if i == 1 else -0.06))
-        dien(NV["cu%d" % i].goc, "ong_cu", "cuoi_nua", giu_dang=True)
+        dien(NV["cu%d" % i].goc, NV["cu%d" % i].ma, "cuoi_nua", giu_dang=True)
     dat_bang_so("0", 0.0)
-    h1.dat_cua(1.0)
+    dat_cua(1.0)
     cam = Vector((0.0, 1.8, 1.1))
     cam_nhin(cam, (0.0, 13.0, 2.6), 24)
     return dict(cam=cam, tgt=Vector((0, 10, 1.4)))
 
 
 def pose_c25(u):
-    """Trao lại kính lúp (đối xứng C04–C05): hai ông cháu ngang mắt dưới nắng sớm; Dương cười hạnh phúc đặt kính vào tay ông."""
+    """Trao lại kính lúp (đối xứng C04–C05): hai ông cháu quay 3/4 về phía máy dưới nắng sớm; Dương cười hạnh phúc đặt kính vào tay ông."""
     du, ong = NV["duong"].goc, NV["ong"].goc
-    dat_vi_tri(du, (-0.38, 5.5, 0.0), nen.heading_tu(1.0, 0.0))
-    dat_vi_tri(ong, (0.38, 5.5, 0.0), nen.heading_tu(-1.0, 0.0))
+    dat_vi_tri(du, (-0.40, 5.5, 0.0), nen.heading_tu(1.0, -0.9))
+    dat_vi_tri(ong, (0.40, 5.5, 0.0), nen.heading_tu(-1.0, -0.9))
     dat_mat(du, "duong", "cuoi_tit")
     dien(ong, "ong_cu", "cuoi_nua")
-    rot_d = {"than": (-8, 0, 0), "dau": (0, 0, 0)}
-    rot_o = {"than": (-6, 0, 0), "dau": (4, 0, 0)}
+    rot_d = {"than": (-8, 0, 0), "dau": (0, -42, 0)}                 # đầu quay vào nhau (3/4 về máy), tóc đỏ không che mặt
+    rot_o = {"than": (-6, 0, 0), "dau": (4, 42, 0)}
     dat_dang(du, rot_d)
     dat_dang(ong, rot_o)
     bpy.context.view_layer.update()
-    H = Vector((0.0, 5.2, 1.0))
+    H = Vector((0.0, 5.0, 1.0))
     sai_d = tay_dua(du, "R", rot_d, H)
     dat_dang(du, rot_d)
     bpy.context.view_layer.update()
@@ -280,8 +316,8 @@ def pose_c25(u):
     for o in h1.KL_VAT:
         o.hide_render = o.hide_viewport = False
     dat_bang_so("0", 0.0)
-    h1.dat_cua(1.0)
-    cam = Vector((0.0, 2.7, 1.5))
+    dat_cua(1.0)
+    cam = Vector((0.0, 1.3, 1.5))
     cam_nhin(cam, (0.0, 5.5, 1.42), 40)
     return dict(cam=cam, tgt=Vector((0, 5.5, 1.5)), bu=0.9)
 
@@ -315,7 +351,7 @@ def pose_c26(u):
         dat_dang(n.goc, {"tay_tren.R": (165, 0, -12), "tay_tren.L": (165, 0, 12), "tay_duoi.R": (6, 0, 0), "tay_duoi.L": (6, 0, 0),
                          "dau": (10, 0, 0), "than": (2, 0, 0)})
     dat_bang_so("0", 0.0)
-    h1.dat_cua(1.0)
+    dat_cua(1.0)
     cam = Vector((0.0, -14.0, 9.0))
     cam_nhin(cam, (0.0, 10.0, 8.0), 18)
     return dict(cam=cam, tgt=Vector((0, -1, 1.5)))
@@ -324,7 +360,7 @@ def pose_c26(u):
 LUOI_U = {"C21": 0.5, "C22": 0.5, "C23": 0.5, "C24": 0.5, "C25": 0.5, "C26": 0.5}
 DAN_C21 = tuple("dan%d" % i for i in range(12))
 CANH = {
-    "C21": dict(ten="C21_so_ve_0", pose=pose_c21, hien=DAN_C21, mat=False, sao=True, ghi="Số tụt về 0, dân làng ôm nhau ngước lên"),
+    "C21": dict(ten="C21_so_ve_0", pose=pose_c21, hien=DAN_C21, mat=False, sao=False, ghi="Số tụt về 0, dân làng ôm nhau ngước lên"),
     "C22": dict(ten="C22_binh_minh_sao", pose=pose_c22, hien=(), mat=False, sao=True, ghi="Bầu trời sao và bình minh thật"),
     "C23": dict(ten="C23_dan_lang_vo_oa", pose=pose_c23, hien=("dan0", "dan1", "dan6"), mat=True, sao=False, ghi="Ba khuôn mặt hạnh phúc dưới nắng"),
     "C24": dict(ten="C24_cong_mo_doan_tu", pose=pose_c24, hien=("ong", "cu0", "cu1", "cu2") + tuple("dan%d" % i for i in range(8)),
@@ -408,6 +444,8 @@ def main():
     anh_sang()
     tao_nguoi()
     h1.tao_kinh_lup()
+    lam_diu_kinh()
+    tao_cua_mo()
     chung.tao_may("may_t2h4")
     nen.SC.camera.data.clip_start = 0.05
     AS.cau_hinh_render(res, a.mau, scene=nen.SC)

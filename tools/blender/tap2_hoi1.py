@@ -352,11 +352,6 @@ class Nv:
         self.goc, self.vis, self.cao, self.ma = arm, True, cao, ma
 
 
-def phu(ma, cao, vt, huong, dong_tac="duong_dung"):
-    arm = pho.goi_phu(ma, cao, vt, huong, dong_tac, 0)
-    return arm
-
-
 def hien(arm, bat):
     for o in lookdev_ro.luoi_cua(arm):
         o.hide_render = o.hide_viewport = not bat
@@ -365,34 +360,30 @@ def hien(arm, bat):
 CHAP = {"than": (-12, 0, 0), "dau": (-14, 0, 0), "tay_tren.R": (46, 0, 16), "tay_duoi.R": (96, 0, 0),
         "tay_tren.L": (46, 0, -16), "tay_duoi.L": (96, 0, 0)}                       # chắp tay cúi đầu kính cẩn
 DAN_C07 = ("dan_T1", "dan_T3", "dan_T4", "dan_P1", "dan_P3", "dan_P5")      # sáu dân làng của C07
-DAN = [("me", 1.68), ("ba_tu", 1.62), ("thay", 1.82), ("tai_xe", 1.80), ("bao_ve", 1.82), ("ky_su", 1.80),
-       ("doi_nam", 1.76), ("doi_nu", 1.68), ("bac_si", 1.76)]
 
 
 def dan_nhan_vat():
-    """Dương gọi TRƯỚC mọi người khác (hàm thay áo sửa nhầm áo người nạp trước)."""
-    duong = pho.goi_duong((-1.6, 3.2, 0.0), 0.0, "duong_dung", 7, 1, dang_duong.CAO_DUONG, "thun_do_soc",
-                          kieu_toc="rig", ao_mau=AO_DUONG, quan_mau=QUAN_DUONG, giay_mau=GIAY_DUONG,
-                          phu_kien=(("khan_co", KHAN_DUONG),))          # áo khoác xanh rêu, quần tối, giày kín, khăn cổ vàng nghệ
-    dien(duong, "duong", "binh_thuong")
-    dat_dang(duong, {"dau": (16, 0, 0), "than": (4, 0, 0)})        # ngẩng nhìn tháp, quay lưng về máy
-    NV["duong"] = Nv(duong, 1.75)
+    """Dựng dàn nhân vật Hồi 1 MỚI hoàn toàn (tap2_chung.TRANG_PHUC): trang phục thị trấn cổ tích, mỗi người một bộ, giày kín."""
+    duong = chung.nguoi("duong", (-1.6, 3.2, 0.0), 0.0, "duong_dung")
+    dien(duong.goc, "duong", "binh_thuong")
+    dat_dang(duong.goc, {"dau": (16, 0, 0), "than": (4, 0, 0)})        # ngẩng nhìn tháp, quay lưng về máy
+    NV["duong"] = duong
     ys = [3.0, 4.5, 6.0, 7.5, 9.0, 10.5]
     k = 0
     for ben, x, h0 in (("T", -1.8, -math.pi / 2), ("P", 1.8, math.pi / 2)):
         for i, y in enumerate(ys):
-            ma, cao = DAN[(k * 2 + (0 if ben == "T" else 1)) % len(DAN)]
+            ten = "dan%d" % ((k * 2 + (0 if ben == "T" else 1)) % chung.N_DAN)
             al = 0.10 + 0.30 * (i / 5)                       # càng xa càng quay dần về phía cổng
             h = (h0 + al if ben == "T" else h0 - al) + rnd.uniform(-0.10, 0.10)
-            arm = phu(ma, cao * rnd.uniform(0.97, 1.03), (x + rnd.uniform(-0.12, 0.12), y + rnd.uniform(-0.18, 0.18), 0.0), h)
-            dien(arm, ma, "binh_thuong")
-            dat_dang(arm, CHAP)
-            NV["dan_%s%d" % (ben, i)] = Nv(arm, cao, ma)
+            n = chung.nguoi(ten, (x + rnd.uniform(-0.12, 0.12), y + rnd.uniform(-0.18, 0.18), 0.0), h,
+                            cao=chung.TRANG_PHUC[ten]["cao"] * rnd.uniform(0.97, 1.03))
+            dien(n.goc, n.ma, "binh_thuong")
+            dat_dang(n.goc, CHAP)
+            NV["dan_%s%d" % (ben, i)] = n
             k += 1
-    cu = phu("ong_cu", 1.70, (0.0, 9.0, 0.0), 0.0, "duong_di_bo")      # cụ già bước vào cổng (C01)
-    dien(cu, "ong_cu", "binh_thuong", giu_dang=True)
-    NV["cu"] = Nv(cu, 1.70)
-    gan_khuy(cu)
+    cu = chung.nguoi("ong_noi", (0.0, 9.0, 0.0), 0.0, "duong_di_bo", khuy=(0, 1, 2, 3))      # ông nội bước vào cổng (C01); còn đủ 4 khuy
+    dien(cu.goc, "ong_cu", "binh_thuong", giu_dang=True)
+    NV["cu"] = cu
     # nhóm của C02: hai đứa trẻ quay lưng về máy, hai người lớn chỉ tay lên quầng sáng
     # hai em tách ra hai bên để mở khe nhìn ra hai người lớn; mỗi em một dáng riêng, không đối xứng
     DANG_BE = {
@@ -401,25 +392,25 @@ def dan_nhan_vat():
         "be2": {"tay_tren.L": (120, 0, 22), "tay_duoi.L": (100, 0, 0), "tay_tren.R": (10, 0, -10),  # che nắng bằng một tay
                 "dau": (26, -8, 0), "than": (8, 0, 0), "dui.L": (14, 0, 6), "cang.L": (-20, 0, 0)},
     }
-    for ten, ma, cao, vt, hg in (("be1", "nho_1", 1.22, (-1.55, 0.9, 0.0), 0.14), ("be2", "nho_2", 1.16, (0.50, 0.8, 0.0), -0.10)):
-        arm = phu(ma, cao, vt, hg)
-        dien(arm, ma, "ngac_nhien")
-        dat_dang(arm, DANG_BE[ten])
-        NV[ten] = Nv(arm, cao)
-    for ten, ma, cao, vt, mat, tay, dau in (
-            ("lon1", "me", 1.68, (-0.55, 4.3, 0.0), "noi_o", "tay_tren.R", (12, 16, 0)),
-            ("lon2", "thay", 1.82, (0.65, 4.9, 0.0), "vui", "tay_tren.L", (30, -20, 0))):   # thay (áo trắng) ngước theo tay chỉ
+    for ten, vt, hg in (("be1", (-1.55, 0.9, 0.0), 0.14), ("be2", (0.50, 0.8, 0.0), -0.10)):
+        n = chung.nguoi(ten, vt, hg)
+        dien(n.goc, n.ma, "ngac_nhien")
+        dat_dang(n.goc, DANG_BE[ten])
+        NV[ten] = n
+    for ten, spec, vt, mat, tay, dau in (
+            ("lon1", "dan0", (-0.55, 4.3, 0.0), "noi_o", "tay_tren.R", (12, 16, 0)),
+            ("lon2", "dan_aotrang", (0.65, 4.9, 0.0), "vui", "tay_tren.L", (30, -20, 0))):   # người áo trắng ngước theo tay chỉ
         dx, dy = 0.0 - vt[0], 0.8 - vt[1]
-        arm = phu(ma, cao, vt, nen.heading_tu(dx, dy))
-        dien(arm, ma, "binh_thuong")
-        dat_dang(arm, {tay: (158, 0, -16 if tay.endswith("R") else 16), "dau": dau})
-        dat_mat(arm, ma, mat)
-        NV[ten] = Nv(arm, cao)
+        n = chung.nguoi(spec, vt, nen.heading_tu(dx, dy))
+        dien(n.goc, n.ma, "binh_thuong")
+        dat_dang(n.goc, {tay: (158, 0, -16 if tay.endswith("R") else 16), "dau": dau})
+        dat_mat(n.goc, n.ma, mat)
+        NV[ten] = n
     lookdev_ro.min_nhua([n.goc for n in NV.values()])
 
 
 # ------------------------------------------------------------ cảnh C04–C06: ông nội, kính lúp, số 1000
-AO_DUONG, QUAN_DUONG, GIAY_DUONG, KHAN_DUONG = "#4B6B38", "#2A2F3E", "#4A3326", "#D9A93A"   # Dương ở thị trấn cổ tích
+# trang phục Dương/ông/dân: tap2_chung.TRANG_PHUC
 KHUY = "#8A6238"          # khuy nâu sáng hơn áo
 KHUY_VIEN = "#2A1A0E"
 KINH = "#B8D8E8"
@@ -438,28 +429,7 @@ def dat_vi_tri(arm, vt, huong):
 
 
 def ao_nau(arm):
-    """Áo ông nội màu nâu (AO_ONG), cùng cách làm với thap_anh_sang.ao_tron."""
-    ao = nen.mat(hx(AO_ONG), rough=0.66)
-    for vat in lookdev_ro.luoi_cua(arm):
-        for slot in vat.material_slots:
-            if slot.material and slot.material.name.startswith(("in_than", "in_tay", "mau_3_138_31")):
-                slot.link = "OBJECT"
-                slot.material = ao
-
-
-def gan_khuy(arm):
-    """Hàng khuy tròn nâu trên ngực áo ông: viền tối + mặt nâu, bám xương `than` nên đi theo khi ông cúi."""
-    for i, z in enumerate((6.8, 7.4, 8.0, 8.6)):
-        for ten, d, day, y, mau in (("vien", 0.46, 0.10, 1.12, KHUY_VIEN), ("mat", 0.34, 0.12, 1.16, KHUY)):
-            o = nen.vat("khuy_%s%d" % (ten, i), "cyl", (0.0, y, z), (d, d, day), (math.pi / 2, 0, 0),
-                        rgb=hx(mau), rough=0.5, cha=arm)
-            bpy.context.view_layer.update()
-            W = o.matrix_world.copy()
-            o.parent_type, o.parent_bone = "BONE", "than"
-            o.matrix_parent_inverse = Matrix.Identity(4)
-            o.location, o.rotation_euler, o.scale = (0, 0, 0), (0, 0, 0), (1, 1, 1)
-            bpy.context.view_layer.update()
-            o.matrix_parent_inverse = o.matrix_world.inverted() @ W
+    """Áo nâu và khuy đồng đã nằm sẵn trong trang phục ông nội (tap2_chung.TRANG_PHUC["ong_noi"]); giữ hàm cho các cảnh gọi."""
 
 
 def tao_kinh_lup():

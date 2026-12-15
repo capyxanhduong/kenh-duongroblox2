@@ -17,6 +17,76 @@ class Nv:
         self.goc, self.vis, self.cao, self.ma = arm, True, cao, ma
 
 
+# ------------------------------------------------------------ DÀN NHÂN VẬT TẬP 2 (dựng mới hoàn toàn, chuan-duong.md mục 2)
+# Mọi người là bản sao rig Dương chunky + nhựa mịn + 24 mặt (goc_pho_ro.goi_nguoi). Không dùng đồ Tập 1 (áo công nhân, cà vạt đỏ,
+# khăn quàng đỏ, dép xỏ ngón, polo vàng, áo phản quang): mỗi vai một bộ thị trấn cổ tích, màu khác nhau, giày kín.
+# ma = bảng 24 mặt trong tai-nguyen/mat_ro (chỉ là nét mặt: lông mày, kính, râu...), màu tóc khớp màu lông mày.
+def _vai(ma, cao, kieu_toc, mau_toc, ao, tay=None, quan="#2F2B36", giay="#4A3326", kieu_giay="giay", pk=(), la_duong=False):
+    return dict(ma=ma, cao=cao, kieu_toc=kieu_toc, mau_toc=mau_toc, ao_mau=ao, tay_mau=tay, quan_mau=quan, giay_mau=giay,
+                giay_kieu=kieu_giay, phu_kien=tuple(pk), la_duong=la_duong)
+
+
+TRANG_PHUC = {
+    # Dương: tóc đỏ biến tấu nhẹ (đỏ cam hơn), gile navy đậm, áo trong kem, khăn vàng đất, quần tối, bốt nâu kín
+    "duong": _vai("duong", 1.75, "rig", "#D2361F", "#1B2A4A", "#CBBB94", "#262A36", "#5A3A24", "bot", (("khan_co", "#C49A3A"),), True),
+    # Ông nội: gile len nâu ấm, 3 khuy đồng (khuy thứ 3 rơi ở Hồi 2), quần tối, giày nâu kín
+    "ong_noi": _vai("ong_cu", 1.70, "bac", "#D6D6DC", "#86593A", "#734B2E", "#2B2A33", "#4A3326", "giay", (("khuy", "#C9873A", (0, 1, 3)),)),
+    # Thị trưởng: áo choàng dài trắng kem, cầu vai và viền vàng, bốt đen nâu
+    "thi_truong": _vai("tai_xe", 2.08, "ngan", "#2B2528", "#D6C9A6", "#D6C9A6", "#2D2B33", "#2B2220", "bot",
+                       (("ao_choang", "#D6C9A6", "#D9A93A"), ("cau_vai", "#D9A93A"))),
+    "dan_aotrang": _vai("thay", 1.82, "ngan", "#2E2A2E", "#3A3F52", "#D8CDAF", "#2A2A33", "#3E2C22", "giay"),
+    "be1": _vai("nho_1", 1.22, "ngan", "#4A2F1C", "#5B7F5C", "#C9B88F", "#3B3F57", "#4A3326", "bot", (("mu_vai", "#B65A3C"),)),
+    "be2": _vai("nho_2", 1.16, "tet", "#5A3B2A", "#C99A3A", "#C99A3A", "#3B3F57", "#4A3326", "bot", (("vay", "#5E4B7A"),)),
+}
+# 8 cụ già (mỗi cụ một màu): ba_tu/ong_cu có lông mày bạc
+for _i, _c in enumerate([
+        ("ong_cu", 1.60, "hoi", "#CFCFD6", "#5B6F8A", "#C4B38A", "#33303A", "#3E2C22", "giay", (("mu_long", "#4A4F5C"),)),
+        ("ba_tu", 1.52, "bui", "#D8D8E0", "#8E5B73", "#8E5B73", "#3A3340", "#33261E", "bot", (("vay", "#4A3A52"), ("khan_choang", "#C9B089"))),
+        ("ong_cu", 1.58, "bac", "#E9E9EE", "#6D7F5A", "#6D7F5A", "#2F3A33", "#3E2C22", "giay", (("kinh",),)),
+        ("ba_tu", 1.50, "ngan", "#C9C9D1", "#9A7B4F", "#C4B38A", "#3A3340", "#4A3326", "giay", (("tap_de", "#D9C9A3"),)),
+        ("ong_cu", 1.62, "hoi", "#BFBFC8", "#7A4F6E", "#7A4F6E", "#2B2A33", "#3E2C22", "giay", (("mu_vai", "#6D7F5A"),)),
+        ("ong_cu", 1.56, "bac", "#F0F0F4", "#4F6F6A", "#C9B88F", "#2B2A33", "#3E2C22", "giay", (("khan_co", "#C9962F"),)),
+        ("ba_tu", 1.54, "bui", "#E0E0E6", "#566A8E", "#566A8E", "#3C4660", "#33261E", "bot", (("vay", "#3C4660"),)),
+        ("ong_cu", 1.64, "ngan", "#D3D3DA", "#8B6A52", "#C4B38A", "#2F2B36", "#4A3326", "giay", (("mu_long", "#53483A"),))]):
+    TRANG_PHUC["cu%d" % _i] = _vai(_c[0], _c[1], _c[2], _c[3], _c[4], _c[5], _c[6], _c[7], _c[8], _c[9])
+# 16 dân làng (nam/nữ, trẻ/trung niên; một bà đội nón lá)
+for _i, _c in enumerate([
+        ("me", 1.66, "dai", "#241C1E", "#B65A3C", "#C9B88F", "#33303A", "#4A3326", "bot", (("vay", "#3B4A6B"),)),
+        ("doi_nam", 1.76, "ngan", "#5A3B24", "#4F7A5C", "#C9B88F", "#2F2B36", "#3E2C22", "giay", (("mu_long", "#4A3E30"),)),
+        ("doi_nu", 1.66, "tet", "#2A2024", "#C99A3A", "#C99A3A", "#33303A", "#3E2C22", "giay", (("vay", "#4B3A5C"), ("khan_choang", "#7A8A5C"))),
+        ("tai_xe", 1.80, "ngan", "#2B2528", "#3F5C80", "#3F5C80", "#2A2A33", "#4A3326", "bot", (("khan_co", "#9A6A3C"),)),
+        ("me", 1.64, "bui", "#3A2A22", "#6E8F7A", "#C9B88F", "#33303A", "#3E2C22", "giay", (("tap_de", "#EDE3CC"),)),
+        ("bac_si", 1.74, "ngan", "#2E2A2E", "#7A4F3C", "#C9B88F", "#2F2B36", "#4A3326", "bot", (("non_la", "#D9B56A"),)),
+        ("ky_su", 1.80, "ngan", "#4A2F1C", "#8E6A3F", "#8E6A3F", "#2F2B36", "#3E2C22", "giay", (("mu_vai", "#5F6F8A"),)),
+        ("doi_nu", 1.68, "dai", "#3C2A22", "#5B7FA6", "#C9B88F", "#3A3340", "#4A3326", "bot", (("vay", "#7A4F3C"),)),
+        ("thay", 1.82, "ngan", "#2E2A2E", "#6A4C7A", "#6A4C7A", "#2A2A33", "#3E2C22", "giay", ()),
+        ("bao_ve", 1.82, "hoi", "#2B2528", "#4A6B5C", "#C9B88F", "#2B2A33", "#3E2C22", "giay", (("mu_long", "#3A3F4A"),)),
+        ("ba_tu", 1.60, "bui", "#B8B8C0", "#8C5E4A", "#8C5E4A", "#3A3340", "#33261E", "bot", (("non_la", "#D9B56A"), ("vay", "#5A4636"))),
+        ("doi_nam", 1.76, "ngan", "#5A3B24", "#A8743C", "#C9B88F", "#2F2B36", "#4A3326", "bot", ()),
+        ("me", 1.66, "tet", "#2A2024", "#9C4F5E", "#C9B88F", "#33303A", "#3E2C22", "giay", (("vay", "#4A5C58"),)),
+        ("tai_xe", 1.80, "ngan", "#2B2528", "#3E7A74", "#3E7A74", "#2A2A33", "#3E2C22", "giay", (("mu_vai", "#7A5A3A"),)),
+        ("doi_nu", 1.64, "bui", "#2A2024", "#6E5C8A", "#6E5C8A", "#33303A", "#4A3326", "giay", (("khan_choang", "#C9B089"),)),
+        ("ky_su", 1.78, "ngan", "#4A2F1C", "#5E6E4C", "#C9B88F", "#2F2B36", "#3E2C22", "bot", (("kinh",),))]):
+    TRANG_PHUC["dan%d" % _i] = _vai(_c[0], _c[1], _c[2], _c[3], _c[4], _c[5], _c[6], _c[7], _c[8], _c[9])
+N_DAN = 16
+
+
+def nguoi(ten, vi_tri, huong, dong_tac="duong_dung", khung=7, cao=None, khuy=None, **ghi_de):
+    """Dựng một nhân vật Tập 2 theo TRANG_PHUC[ten] (goc_pho_ro.goi_nguoi) và trả về Nv(arm, cao, mã_mặt).
+    khuy: chỉ số khuy còn lại của ông nội (mặc định 3 khuy; ở Hồi 1 còn đủ 4 khuy). ghi_de ghi đè bất kỳ trường nào của bộ."""
+    import goc_pho_ro as pho
+    sp = dict(TRANG_PHUC[ten])
+    sp.update(ghi_de)
+    c = cao or sp["cao"]
+    pk = list(sp["phu_kien"])
+    if ten == "ong_noi" and khuy is not None:
+        pk = [("khuy", "#C9873A", tuple(khuy)) if (isinstance(x, tuple) and x[0] == "khuy") else x for x in pk]
+    arm = pho.goi_nguoi(vi_tri, huong, dong_tac, khung, 1, c, ten=ten, la_duong=sp["la_duong"], kieu_toc=sp["kieu_toc"],
+                        mau_toc=sp["mau_toc"], ao_mau=sp["ao_mau"], tay_mau=sp["tay_mau"], quan_mau=sp["quan_mau"],
+                        giay_mau=sp["giay_mau"], giay_kieu=sp["giay_kieu"], phu_kien=pk)
+    return Nv(arm, c, sp["ma"])
+
+
 # ------------------------------------------------------------ FK: tính vị trí xương mà không cần cập nhật depsgraph
 def mw_arm(arm):
     return Matrix.LocRotScale(Vector(arm.location), Euler(arm.rotation_euler, "XYZ"), Vector(arm.scale))

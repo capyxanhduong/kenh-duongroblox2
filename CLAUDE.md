@@ -13,7 +13,7 @@ Repo **độc lập**. Ngôn ngữ làm việc với chủ sở hữu: **tiếng
 
 ## Tra cứu khi cần (KHÔNG tự đọc đầu phiên)
 `style-chuan-ro.md` (thông số EEVEE, camera, xương) · `khoi-dong-video-moi.md` · `quy-trinh/quy-trinh-chuan.md` (4 cổng) · `prompt/vat-lieu-texture.md` · `prompt/the-gioi.md` · `prompt/nhan-vat.md` · `prompt/goc-may.md` · `chuan-nhip-camera.md` · `tu-dien-chu-so-huu.md` · `kinh-nghiem/*` (`tham-chieu-hinh.md`, `keyframe-net.md` + tờ ghép trong `kinh-nghiem/anh-mau-ro/keyframe-net/`, `ty-le-ro.md`) · `thu-vien/nhan-vat/README.md` (cảnh có người) · `kinh-nghiem/02_bang-110-shot-...` và `tu-duy-dao-dien.md` (`reference-only`, chỉ mở khi chủ sở hữu chỉ định).
-Module dùng ngay: `tools/blender/anh_sang_ro.py` (6 preset ánh sáng), `vat_lieu_ro.py` (vật liệu môi trường), `goc_pho_ro.py` (`goi_duong`, đồ cảnh), `check_intersect.py` + `check_safe_frame.py` (kiểm lỗi).
+Module dùng ngay: `tools/blender/anh_sang_ro.py` (6 preset ánh sáng + Compositor chung), `vat_lieu_ro.py` (vật liệu môi trường), `goc_pho_ro.py` (`goi_nguoi`, `goi_duong`, đồ cảnh), `duong_tuy_bien.py` (trang phục, tóc, phụ kiện), `check_intersect.py` + `check_safe_frame.py` (kiểm lỗi).
 
 ## Nhịp dựng (chốt 2026-12-16)
 Dựng **trọn một Hồi chung một bối cảnh**, rồi xuất **một tấm lưới ảnh tĩnh** (`540x960`, có mã cảnh) cho Gemini + chủ sở hữu duyệt **một lần**. Không sửa lẻ từng 1–2 cảnh, không render ảnh thử ngoài lưới. Chủ sở hữu chỉ lỗi bằng mã cảnh; sửa gom theo Hồi.
@@ -26,6 +26,7 @@ Dựng **trọn một Hồi chung một bối cảnh**, rồi xuất **một t�
 
 ## Luật riêng
 - **Engine:** chỉ EEVEE. **use_dof = False.** Cảnh có người: nhân vật phải sống, mọi người đều dùng rig Dương (nhân bản), không dựng người bằng khối tay.
+- **Nhân vật (chốt 2026-12-16):** **CẤM** đưa dàn nhân vật làm sẵn của Tập 1 (Đội Ghi Nhớ Đường: áo công nhân/phản quang, cà vạt đỏ, khăn quàng đỏ, polo vàng, dép xỏ ngón) sang tập khác; `goc_pho_ro.goi_phu` đã khoá. Mọi người (Dương và nhân vật phụ) dựng bằng **`goc_pho_ro.goi_nguoi`** (hoặc `goi_duong`) trên khung rig chunky + nhựa mịn + 24 mặt 2D, và **dựng mới hoàn toàn trang phục, kiểu tóc, giày kín, màu sắc cho từng vai** của từng tập (tham số `duong_tuy_bien.ap_dung`). Mỗi người một bộ, không nhân bản y hệt. Dương chỉ giữ nhận diện nam trẻ tóc đỏ. Dàn Tập 2 nằm ở `tap2_chung.TRANG_PHUC`.
 - **Giọng đọc:** chủ sở hữu gửi file; mốc từng từ bằng `faster-whisper large-v3` (`vad_filter=True`).
 - **Bản quyền:** học phong cách hình, nhịp, cấu trúc kể; trang phục và bối cảnh Việt riêng; không dùng tên/logo/tài sản thật của Roblox; asset ngoài chỉ CC0/CC BY (ghi `CREDITS.txt`); không chép nhân vật/bố cục/tên riêng của video mẫu.
 - **Tài nguyên PC:** dừng nếu ổ C `< 15 GB` (cần `>= 40 GB` trước khi quay); tối đa 2 tiến trình Blender; gửi bản `540p <= 25 MB` khi chủ sở hữu dùng điện thoại.
