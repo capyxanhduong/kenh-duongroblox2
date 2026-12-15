@@ -1,7 +1,7 @@
 # Bảng Giải Phẫu Xuyên Suốt 100% Toàn Bộ 110 Shot (24fps) — "Kẻ Vẽ Bản Đồ" (`0:00 → 2:36.5`)
 
 > **Phạm vi:** Phủ liền mạch **100% toàn bộ 110/110 shot** từ giây `0:00.0` đến `2:36.5` (không bỏ sót, không nhảy cóc bất kỳ đoạn nào), đo chuyển động máy ở 24fps và đối chiếu trực tiếp trên toàn bộ 110 khung hình gốc + lời thoại chuẩn.
-> **Cách dùng cho Claude Code:** Đọc kèm `01_giao-an-toan-tap-phim-ngan-ro.md` để hiểu cách 1 bộ phim ngắn điện ảnh vận hành liên tục từ khung hình đầu đến khung hình cuối — **tuyệt đối không sao chép cứng số lượng 110 shot hay thời lượng từng shot sang kịch bản mới**.
+> **Cách dùng cho Claude Code:** Đọc kèm `prompt/giao-an-phim-ngan-duong.md` để hiểu cách 1 bộ phim ngắn điện ảnh vận hành liên tục từ khung hình đầu đến khung hình cuối — **tuyệt đối không sao chép cứng số lượng 110 shot hay thời lượng từng shot sang kịch bản mới**.
 
 ## Phân Đoạn 1: Hook Luật Thành Phố Mê Cung & Hình Phạt (`0:00.0 – 0:29.7` | `S001–S022`)
 

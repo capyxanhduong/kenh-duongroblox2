@@ -1,7 +1,7 @@
 # Góc máy và camera: tra cứu kỹ thuật (không có định mức)
 
 > **Quy tắc góc máy, đường đi camera, nhịp cắt và ánh sáng nằm ở `prompt/giao-an-phim-ngan-duong.md` (nguồn chuẩn duy nhất).** Tệp này chỉ giữ thông số kỹ thuật dùng để dựng và soát lỗi.
-> **Tầng 2 là linh hoạt:** không ép số shot, độ dài shot, số cú lia, số góc lạ hay số lần đổi tông. Chọn theo tâm lý và thông tin cần cho người xem của từng cảnh, ghi trong Bảng Đạo Diễn 7 cột (`prompt/bang-canh-mau.md`).
+> **Tầng 2 là linh hoạt:** không ép số shot, độ dài shot, số cú lia, số góc lạ hay số lần đổi tông. Chọn theo tâm lý và thông tin cần cho người xem của từng cảnh, ghi trong Bảng Đạo Diễn 8 cột (`prompt/bang-canh-mau.md`).
 
 ## 1. Ống kính và cỡ cảnh (tham khảo)
 * **Toàn cảnh / thiết lập:** `24–35 mm`, người chiếm khoảng `20–45%` chiều cao khung. Dùng mở không gian, đi đường dài, kéo lùi kết.

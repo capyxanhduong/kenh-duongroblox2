@@ -6,8 +6,8 @@
 ## 1. Phân Vai Rõ Ràng & Ranh Giới 2 Tầng (Thông Số Cứng vs Linh Hoạt)
 
 ### A. Phân Vai Trong Đội Hình
-- **Gemini + Chủ kênh (Đạo diễn & Biên kịch):** Chốt kịch bản thoại, sắc thái tập phim, cấu trúc 5 hồi, trật tự hiện hình (`Reveal Order`) và lập **Bảng Đạo Diễn 7 cột** (`prompt/bang-canh-mau.md`) cho từng tập.
-- **Claude Code (Tổ Dựng 3D, Look-dev, Animation & VFX):** Thi công chính xác trong Blender theo **Tầng 1 khoá cứng** + **Bảng Đạo Diễn 7 cột** của đúng `2–3 shot` được giao. **KHÔNG tự ý sửa kịch bản, thêm bớt thoại hay tự đếm chỉ tiêu góc máy máy móc.**
+- **Gemini + Chủ kênh (Đạo diễn & Biên kịch):** Chốt kịch bản thoại, sắc thái tập phim, cấu trúc 5 hồi, trật tự hiện hình (`Reveal Order`) và lập **Bảng Đạo Diễn 8 cột** (`prompt/bang-canh-mau.md`) cho từng tập.
+- **Claude Code (Tổ Dựng 3D, Look-dev, Animation & VFX):** Thi công chính xác trong Blender theo **Tầng 1 khoá cứng** + **Bảng Đạo Diễn 8 cột** của đúng `2–3 shot` được giao. **KHÔNG tự ý sửa kịch bản, thêm bớt thoại hay tự đếm chỉ tiêu góc máy máy móc.**
 
 ### B. Bảng Phân Tầng Bắt Buộc
 
@@ -15,7 +15,7 @@
 |---|---|---|
 | **Chất liệu nhân vật Roblox** | **KHOÁ CỨNG (Tầng 1)** | 100% nhựa phẳng mịn (`Roughness 0.35–0.45`), cạnh bo `Bevel` sạch, **tuyệt đối không bump/noise trên da và quần áo**, `Ambient Occlusion` + bóng tiếp đất rõ. |
 | **Chất liệu môi trường** | **KHOÁ CỨNG (Tầng 1)** | Dùng texture có chọn lọc trên kiến trúc mang sức nặng vật lý (đá, gạch, gỗ, thép, đường nhựa); giữ độ dịu màu nền để nhân vật phẳng mịn bật nổi ngay. |
-| **Dương tóc đỏ & Hệ mặt 2D** | **KHOÁ CỨNG (Tầng 1)** | `duong_rig.blend` (tóc đỏ cam khối dày), hệ `24 mặt + 20 cảm xúc` chuẩn nét; không tự chế kiểu mặt khác. |
+| **Dương (ngoại hình, rig) & Hệ mặt 2D** | **KHOÁ CỨNG (Tầng 1)** | Mọi thông số ngoại hình và rig của Dương lấy theo **`chuan-duong.md`** (nguồn cứng duy nhất): `duong_rig.blend`, tóc đỏ đậm, sợi, hai mái vuốt, cao `1,75 m`, da và chất liệu theo file đó. Hệ `24 mặt + 20 cảm xúc` chuẩn nét; không tự chế kiểu mặt, tóc hay tỷ lệ khác. Nếu giáo án này lệch `chuan-duong.md` thì theo `chuan-duong.md`. |
 | **Không lạm dụng DOF mờ hậu cảnh** | **KHOÁ CỨNG (Tầng 1)** | Giữ hậu cảnh nét sạch để đọc biển hiệu/chữ 3D; tạo chiều sâu bằng ánh sáng, AO và tiền cảnh. |
 | **Vùng an toàn `9:16` & Phụ đề** | **KHOÁ CỨNG (Tầng 1)** | Phụ đề `#FFFFFF` viền đen dày + từ nhấn `#FF3B1F` nằm ở dải `65%–72%` chiều cao. Toàn bộ mặt nhân vật & chữ 3D đặt gọn ở vùng vàng `15%–58%`, né cụm nút UI mép phải dưới. |
 | **Xuất file & Kiểm lỗi tự động** | **KHOÁ CỨNG (Tầng 1)** | EEVEE (`540p <= 25 MB` duyệt, Final `1080×1920 24fps`, `loudnorm -15 LUFS`); bắt buộc qua `check_intersect.py` và `check_safe_frame.py`. |
@@ -40,15 +40,19 @@ Không bao giờ áp nhịp nhanh và tông tối của 1 tập hành động sa
 | Tâm lý bối cảnh (Tham chiếu) | `World` / Bầu trời | `Base Color` tường & nền | `Light Color` (Key / Fill) | Màu nhấn (`Accent / Emission`) |
 |---|---|---|---|---|
 | **Phố ban ngày sáng sạch** | Xanh trời dịu `#6EC1F5` | Đá/tường xám ấm dịu `#7A6A5E` | `Sun` trắng ấm nhẹ `#FFF4E0` (góc nghiêng đổ bóng chéo rõ) | Áo/tóc nhân vật + biển hiệu nổi |
-| **Hành lang tối / Cống ngầm** | Đen sâu `#0A0B0E` | Gạch tối `#383234` | `Point Light` vàng ấm `#FFD29D` đặt thấp dọc tường | Tóc cam `#E85A1A` bật sáng khỏi nền tối |
+| **Hành lang tối / Cống ngầm** | Đen sâu `#0A0B0E` | Gạch tối `#383234` | `Point Light` vàng ấm `#FFD29D` đặt thấp dọc tường | Tóc đỏ đậm của Dương (theo `chuan-duong.md`) bật sáng khỏi nền tối |
 | **Đêm nguy hiểm / Truy lùng** | Xanh đêm `#0B0E2E` | Tường đá xanh tối `#1C223D` | `Fill` xanh lạnh dịu `#8AA8E6` (năng lượng thấp) | Tia laser / Đèn cảnh báo đỏ `#FF1E1E` (`Emission + Bloom`) |
 | **Cao trào bị dồn / Báo động** | Đỏ tối `#1A0406` | Gạch tối `#4A3434` | `Point Light` đỏ `#FF3B24` gắn gần đạo cụ/cổ tay hắt vào mặt | Bụi vôi trắng / chi tiết manh mối nổi bật dưới đèn đỏ |
 | **Không gian máy móc / Lạnh** | Xanh thép `#10284A` | Thép/ống xanh xám `#3E638C` | `Area Light` trắng lạnh `#CFE6FF` đều khắp phòng | Lan can vàng `#F2C94C` / Van đỏ `#E03131` |
 | **Phòng ẩn náu / Kết ấm áp** | Nâu đen `#160E07` | Tường vữa ấm `#634E3C` | 1 `Point Light` vàng hổ phách `#FFD479` từ đèn bàn trung tâm | Rìa ngoài giữ tối lạnh để ôm lấy vùng sáng ấm ở giữa |
 
+**Ngữ nghĩa màu kể chuyện (đi cùng bảng đèn trên, để người xem nhìn một khung là biết đang ở hồi nào):**
+- **Đỏ = nguy hiểm / bị dồn** (hàng 3, 4); **ấm vàng = ký ức, an toàn, nhà** (hàng 2, 6); **xanh lạnh = máy móc, cách ly** (hàng 5).
+- Giữ nhất quán suốt tập: màu đã gắn nghĩa nào thì không dùng cho nghĩa khác. Màu đổi đúng lúc ý đổi (đỏ tắt trước khi hết nguy, xám rồi đỏ cho hồi tưởng đau).
+
 ## 4. Quy Đổi Tỷ Lệ Mét Thật & Blocking Khung Dọc `9:16` Trong Blender
 
-Lấy **chiều cao chuẩn 1 nhân vật Dương trong `duong_rig.blend` = `~1,8 m`** làm thước đo chung cho mọi bối cảnh:
+Lấy **chiều cao chuẩn của Dương trong `duong_rig.blend` = `1,75 m`** (theo `chuan-duong.md`) làm thước đo chung cho mọi bối cảnh:
 - **Tỷ lệ kiến trúc:** Tường công trình áp đảo (tường mê cung, tháp, sảnh lớn) cao **`7 – 9 m`** (`4–5×` nhân vật); hành lang hẹp / đường cống rộng **`2,2 – 2,8 m`** (`~2,5–3` bề vai nhân vật); mặt đường phố rộng **`4 – 6 m`**.
 - **Định vị trên khung dọc `9:16`:**
   - *Toàn cảnh / Bám chạy (`24–30 mm`):* Nhân vật chiếm `30%–45%` chiều cao khung, đặt nửa dưới giữa để nửa trên (`10%–55%`) kể quy mô không gian.
@@ -57,6 +61,8 @@ Lấy **chiều cao chuẩn 1 nhân vật Dương trong `duong_rig.blend` = `~1,
 - **Chữ 3D & Biển hiệu:** Đặt toàn bộ trong dải `15%–58%` chiều cao, lệch khỏi mép phải dưới (vùng nút Like/Comment Shorts), kích thước đủ đọc trong dưới 1 giây trên điện thoại.
 
 ## 5. Thiết Kế Bối Cảnh Mô-đun Mở & Luật Chống Lặp Khung Hình
+
+> **Phạm vi của mục này:** "ít nhất 4 hướng quay" và "tránh lặp góc" là **quy tắc dựng đủ mặt không gian bối cảnh để không bị hở nền** khi Bảng Đạo Diễn cần đổi hướng. Đây **KHÔNG phải định mức** ép số góc máy hay số shot mỗi tập; tập nào chỉ cần 1–2 hướng thì dựng 1–2 hướng.
 
 Tuyệt đối không dựng 1 mảng tường phẳng rồi quay lặp đi lặp lại:
 1. **Cấm đặt máy lặp góc trên cùng 1 mảng tường** ở các cảnh gần nhau — ngoại lệ **duy nhất** là khi Bảng Đạo Diễn chủ đích làm **khung hình đối xứng đầu–cuối (`Visual Callback`)** (ví dụ: tháp đồng hồ đầu phim vs cuối phim, quầy vé lúc đông vs lúc trống).
@@ -92,3 +98,20 @@ Tuyệt đối không dựng 1 mảng tường phẳng rồi quay lặp đi lặ
    - Ưu tiên **cắt cứng sạch (`Hard Cut`)** theo nhịp hành động và thoại, không lạm dụng hiệu ứng lật/xoay màu mè.
    - *"Đủ ý là cắt — Đắt ý thì giữ"*: Cắt gọn ở cảnh dẫn, nhưng **dám nới dài nhịp thở** ở cú lật danh tính, biểu cảm đắt hoặc cảnh kết `Pull-back`.
    - Phối hợp **tiếng đi trước hình (`J-Cut` `0,2–0,4s`)**, **ngắt sạch nhạc nền (`Hard Silence`)** ngay trước cú twist lớn, và dùng **đổi tông màu ánh sáng** để phân biệt không gian song song (`Cross-cutting`) hoặc hồi tưởng mà không cần chèn chữ giải thích.
+
+## 9. Gợi Ý Đặt Máy & Dựng Cho Tổ Dựng (tham khảo, KHÔNG phải định mức)
+
+Rút từ phân tích video mẫu (`kinh-nghiem/tu-duy-dao-dien.md`, chỉ để tra cứu). Bảng Đạo Diễn của tập luôn thắng bảng này.
+
+| Muốn người xem cảm | Hướng đặt máy gợi ý |
+|---|---|
+| Quy mô, luật của thế giới | Cao, xa, nhân vật nhỏ xíu |
+| Đe doạ, áp đảo | Thấp, gần, có vật cản che một phần |
+| Cảm xúc | Ngang mắt, cận mặt, nền đơn giản |
+| "Manh mối đây" | Góc nhìn thứ nhất, hai tay cầm vật, vật choán khung |
+| Phát hiện | Quay sau vai, nhân vật nhìn điều người xem cũng nhìn |
+| Sửng sốt | Lùi xa dần, hoặc ngước theo vật khổng lồ |
+
+- **Phụ đề 1–3 chữ mỗi nhịp**, giữ một vị trí cố định (mắt không phải tìm); ý đổi thì hình đổi.
+- **Rung máy / nhòe chuyển động chỉ dùng ở khoảnh khắc đổi trạng thái** (sập, bị bắt, lật); phần còn lại cắt thẳng, máy đứng hoặc đẩy lùi rất chậm.
+- **Cận tay hoặc đạo cụ kể thay lời:** một cú cận bàn tay / vật giữ đủ lâu để người xem tự ghép ý, không thêm câu giải thích.
