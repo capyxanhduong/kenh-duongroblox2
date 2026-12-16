@@ -4,7 +4,6 @@ Khuôn mỗi mục: `YYYY-MM-DD HH:MM | loại | nội dung 1–3 dòng (kèm l�
 **Lưu ý:** Chỉ ghi kinh nghiệm làm video; KHÔNG ghi lỗi cài đặt/kết nối công cụ hay API.
 
 ---
-2026-12-15 | duyệt | Chốt Dương bảng A: tóc cũ của rig, da vàng kem 255,217,148. Ảnh chuẩn thu-vien/anh-phong-cach/duong-chuan.jpg. | có: chuan-duong.md
 2026-12-15 | duyệt | Đổi ý: chốt Dương bảng B (da vàng ấm 250,188,82) thay bảng A; tóc cũ giữ nguyên. | có: chuan-duong.md
 2026-12-15 | góp ý | Nhân vật đứng không có hồn: Rô đứng chân giãn và chùng nhẹ, tay giãn ra. Đã đổi dáng nền NEN trong dien_xuat.py. | có: chuan-duong.md
 2026-12-15 | góp ý | Muốn Dương đứng đúng dáng khung Rô (tay phải gập đưa đồ ra trước, tay trái giãn, chân dạng). Đã lưu thành cảm xúc cam_do. | có: dien_xuat.py, thu-vien/nhan-vat/README.md
@@ -24,3 +23,4 @@ Khuôn mỗi mục: `YYYY-MM-DD HH:MM | loại | nội dung 1–3 dòng (kèm l�
 2026-12-16 | Trang phục vẽ 2D: ve_trang_phuc.py (5 mẫu, texture Pillow 180 px/đơn vị rig) cắm vào duong_tuy_bien (hoa=, bang_hoa=); giày/bốt vẽ trên chân, bỏ hộp giày; C18 lệch máy trái/lên để vai ông chỉ còn góc dưới phải | có: chuan-duong.md
 2026-12-16 | Chủ sở hữu + Gemini duyệt chốt trọn Tập 2 (4 Hồi + trang phục vẽ 2D + C18). Ghi bản giao để dựng video final ở kinh-nghiem/tap2-ban-giao.md (chưa có render chuyển động, chưa có giọng đọc, .blend và lưới Hồi 1–3 cũ cần dựng lại bằng code hiện tại) | có: kinh-nghiem/tap2-ban-giao.md
 2026-12-16 | chốt | Cổng duyệt Dàn nhân vật: xuất bang-dan-nhan-vat-<tap>.jpg cho chủ sở hữu + Gemini duyệt trước khi dựng Hồi 1; cấm thêm nhân vật ngoài danh sách. | có: CLAUDE.md, chuan-duong.md, quy-trinh/quy-trinh-chuan.md
+2026-12-16 | kinh nghiệm | Video 540p Tập 2: tap2_moc.py (mốc + phụ đề) -> tap2_dong.py (khung chuyển động) -> tap2_video.py (ghép, -15 LUFS). Bẫy: rig nhân bản có đuôi .001 nên so tên vật phải tách đuôi (C10 từng mất cánh tay). | có: kinh-nghiem/tap2-ban-giao.md

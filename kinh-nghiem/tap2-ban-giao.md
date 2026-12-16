@@ -33,3 +33,10 @@ Lệnh mẫu (mỗi file): `blender -b --factory-startup --python-exit-code 1 -P
 5. `--kiem`: Hồi 1, 2, 4 sạch. Hồi 3 còn đúng hai chỗ **tay chạm tay nắm có chủ ý** (C16 cụ già với tay quay, C17 ông nội với cần cầu dao); cụ già nền đã loại khỏi phép kiểm (tay họ luôn ở tay quay). Sau đợt trang phục chỉ mới kiểm lại C04, C18, C23, C25.
 6. Hồi 3 nặng: mỗi lần chạy nạp cảnh khoảng 1,5 phút; `--kiem` cả Hồi mất vài phút.
 7. Lưới/ảnh thử nằm ngoài repo: `C:\Projects\kenh-duongroblox2-out\tap2-hoi1..4\`.
+
+## Video bản duyệt 540p (đã dựng 2026-12-16)
+Mục "Điều chưa làm" 1–2 đã xong. Ra file `..\kenh-duongroblox2-out\thap-anh-sang\thap-anh-sang-540p.mp4` (24 fps, 16 samples).
+1. `python tools/blender/tap2_moc.py <tu.json> 169.456` -> `video/thap-anh-sang/canh.json` + `phu_de.ass` (tu.json: mốc từng từ từ faster-whisper).
+2. `blender -b --factory-startup --python-exit-code 1 -P tools/blender/tap2_dong.py -- --hoi N --ra <dir>` (N = 1..4; chạy tiếp được, `--de` để render đè). Đo thật: 2 tiến trình, khoảng 2 giờ.
+3. `python tools/blender/tap2_video.py <dir> <giong.mp3> <out.mp4>` (ghép C13, loudnorm, phụ đề, <= 25 MB).
+Bẫy: rig nhân bản đặt tên có đuôi `.001`, so tên vật phải tách đuôi.

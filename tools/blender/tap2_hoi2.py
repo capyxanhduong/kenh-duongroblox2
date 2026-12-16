@@ -43,7 +43,7 @@ K_BAC, K_PL, D_TH, RISE, TH0 = 120, 8, math.radians(15), 0.22, math.radians(165)
 Y_CUA = -5.15                      # mặt phẳng giữa tường ở phía cửa (góc 270°)
 Z_CUA0, Z_CUA1 = 26.4, 29.0        # cửa thép ở đỉnh cầu thang
 # trang phục Dương: tap2_chung.TRANG_PHUC["duong"] (gile navy, áo trong kem, khăn vàng đất, bốt nâu)
-KHUY, KHUY_VIEN = "#8A6238", "#2A1A0E"          # khuy áo nâu giống khuy áo ông nội ở C04
+KHUY, KHUY_VIEN = "#5E3A1C", "#2A1A0E"          # khuy nâu (đậm để dưới ánh sáng lạnh vẫn đọc là nâu)
 KINH, DONG = "#B8D8E8", "#B8963F"
 CUONG_DO = 0.45                     # nhân mọi đèn của preset (chỉnh nhanh)
 TROI_CUONG = 1.0
@@ -403,7 +403,7 @@ def pose_c10(u):
     n = chung.diem_xuong(du, "dau", chung.goc_hop(rot), dau=True)
     t = chung.diem_xuong(du, "dau", chung.goc_hop(rot), dau=False)
     for o in lookdev_ro.luoi_cua(du):                                  # POV từ mắt Dương: chỉ còn cánh tay vươn ra trong khung
-        if o.name != "tay_" + ben:
+        if o.name.split(".")[0] != "tay_" + ben:      # bản sao rig có đuôi .001
             o.hide_render = o.hide_viewport = True
     ben_tay = Vector((f.y, -f.x, 0.0)) if ben == "R" else Vector((-f.y, f.x, 0.0))     # phía cánh tay vươn ra
     cam = n + (t - n) * 0.6 + f * 0.22 + Vector((0.0, 0.0, 0.34))   # mắt Dương (đầu đã ẩn), lệch khỏi phía cánh tay để thấy khuy
