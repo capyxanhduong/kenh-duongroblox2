@@ -40,3 +40,10 @@ Mục "Điều chưa làm" 1–2 đã xong. Ra file `..\kenh-duongroblox2-out\th
 2. `blender -b --factory-startup --python-exit-code 1 -P tools/blender/tap2_dong.py -- --hoi N --ra <dir>` (N = 1..4; chạy tiếp được, `--de` để render đè). Đo thật: 2 tiến trình, khoảng 2 giờ.
 3. `python tools/blender/tap2_video.py <dir> <giong.mp3> <out.mp4>` (ghép C13, loudnorm, phụ đề, <= 25 MB).
 Bẫy: rig nhân bản đặt tên có đuôi `.001`, so tên vật phải tách đuôi.
+
+## Bản v2 (2026-12-16)
+- `tools/blender/tap2_v2.py`: diễn xuất/ánh sáng bổ sung cho C01, C04, C06, C07, C10, C16, C18, C19, C20, C25. `tap2_am.py`: nhạc nền + tiếng động tự tổng hợp (im 129,0-132,2 s).
+- Phụ đề đặt ở y = 70% (`pos(270,672)`). Luật góp ý: phụ đề 68-72% không đè bảng số; cảnh không đứng im; hiệu ứng đúng câu lời đọc.
+- Kiểm trên chuyển động: `tap2_dong.py -- --hoi N --canh ... --ra <dir> --kiem`. Ngoại lệ chấp nhận: C16 tay nắm tay quay.
+- Render lại cảnh sửa: thêm `--canh` và `--de`; giữ 2 luồng Blender, chia khung đều.
+- Final một lệnh (chưa chạy thử ở 1080): `python tools/blender/tap2_video.py ../kenh-duongroblox2-out/thap-anh-sang/render-final ../kenh-duongroblox2-out/thap-anh-sang/giong.mp3 ../kenh-duongroblox2-out/thap-anh-sang/final.mp4 --final 1080x1920 --mau 32`

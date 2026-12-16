@@ -101,7 +101,7 @@ def main():
             sau = tu[cum[n + 1][0]][1]
             b = sau if sau - b < 0.25 else b
         chu = " ".join(("{\\c&H1F3BFF&}%s{\\c&HFFFFFF&}" % tu[i][0]) if i in do else tu[i][0] for i in ds)
-        dong.append("Dialogue: 0,%s,%s,Pd,,0,0,0,,{\\pos(270,658)}%s" % (tg_ass(a), tg_ass(b), chu))
+        dong.append("Dialogue: 0,%s,%s,Pd,,0,0,0,,{\\pos(270,672)}%s" % (tg_ass(a), tg_ass(b), chu))
     with io.open(os.path.join(RA, "phu_de.ass"), "w", encoding="utf-8-sig", newline="\n") as f:
         f.write("\n".join(dong) + "\n")
     print("%d cảnh, %d cụm phụ đề, tổng %.3f s" % (len(canh), len(cum), tong))

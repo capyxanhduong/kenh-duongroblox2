@@ -1,0 +1,6 @@
+Tập 2 "Tháp Ánh Sáng Của Người Bất Tử" - nguồn tài sản âm thanh
+
+Nhạc nền (3 đoạn: bí ẩn trầm, căng thẳng, bình minh) và toàn bộ tiếng động (cửa đá đóng, bùng sáng, đèn chập chờn,
+máy phát rè, sập cầu dao, cửa đá mở): tự tổng hợp bằng numpy trong tools/blender/tap2_am.py. Không dùng mẫu âm thanh,
+bản ghi hay thư viện của bên thứ ba nên không cần ghi công.
+Giọng đọc: file do chủ sở hữu kênh cung cấp.

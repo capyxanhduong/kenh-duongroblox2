@@ -3,6 +3,7 @@
 blender -b --factory-startup --python-exit-code 1 -P tap2_dong.py -- --hoi 1 --ra <thư mục> [--canh C01,C02] [--mau 16]
         [--res 540x960] [--buoc N] [--de]
 
+--kiem: chỉ chạy check_intersect + check_safe_frame trên dáng chuyển động (mỗi 6 khung), không render.
 Mỗi khung ghi <ra>/k/f%05d.png (chỉ số khung toàn phim, 24 fps); khung đã có thì bỏ qua (chạy lại được), --de để ghi đè.
 C13 ghi hai lớp <ra>/c13/a_*.png, b_*.png + m_*.json; ghép ở tools/blender/tap2_video.py. --buoc N chỉ render mỗi N khung (soi nhanh).
 Giữ nguyên bối cảnh, dàn nhân vật, đèn, vật liệu và hàm pose đã duyệt của tap2_hoi1..4; lớp này chỉ thêm máy quay,
@@ -22,9 +23,12 @@ from mathutils import Vector
 D = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, D)
 import anh_sang_ro as AS
+import check_intersect
+import check_safe_frame
 import dien_xuat
 import nen
 import tap2_chung as chung
+import tap2_v2 as v2
 from ve_mat_ro import TEN, COT, HANG
 
 FPS = 24
@@ -123,8 +127,8 @@ def buoc_di(arm, t, pha, bien=24.0, nhip=1.7):
 
 
 # ------------------------------------------------------------ máy quay: biên độ đẩy (m) dọc hướng nhìn, giữa cảnh = khung đã duyệt
-DAY = {"C04": 0.16, "C05": 0.30, "C06": 0.35, "C07": 0.60, "C08": 0.06, "C09": 0.12, "C10": 0.05, "C12": 0.14, "C13": 0.02,
-       "C14": 0.14, "C16": 0.35, "C17": 0.45, "C18": 0.20, "C19": 0.22, "C20": 1.60, "C21": 0.80, "C22": 0.10, "C23": 0.30,
+DAY = {"C04": 0.16, "C05": 0.30, "C06": 0.35, "C07": 0.60, "C08": 0.06, "C09": 0.12, "C12": 0.14, "C13": 0.02,
+       "C14": 0.14, "C16": 0.35, "C17": 0.45, "C18": 0.20, "C21": 0.80, "C22": 0.10, "C23": 0.30,
        "C24": 0.90, "C25": 0.40}
 
 
@@ -189,17 +193,6 @@ def dung(hoi, res, mau):
 
 
 # ------------------------------------------------------------ một khung
-def quay_tay_quay(m, t):
-    """C16: cụ già quay tay quay thật (16 dáng tay mỗi vòng)."""
-    L = m.LONG[5]
-    goc = L["psi"]
-    psi = goc + 2 * math.pi * (int(t * 0.55 * 16) % 16) / 16
-    L["psi"] = psi
-    L["grip"].location = L["p"](0.52 + 0.28 * math.cos(psi), 0.34, 1.0 + 0.28 * math.sin(psi))
-    m.tay_cu(5, True)
-    L["psi"] = goc
-
-
 def bang_so(h1, chu):
     if h1.BANG_SO.data.body != chu:
         h1.BANG_SO.data.body = chu
@@ -211,6 +204,7 @@ def khung(m, hoi, c, u, t):
     sk = c.get("su_kien", {})
     sc = nen.SC
     tra_lai()
+    v2.tra_canh(ma, m, hoi)
     sc.frame_set(7 + int(t * FPS) % 24)                                     # người đang gắn action đi bộ thì bước theo
     if hoi == 4:
         m.rnd = random.Random(int(ma[1:]))                                  # pose dùng ngẫu nhiên: giữ cố định trong cảnh
@@ -225,9 +219,11 @@ def khung(m, hoi, c, u, t):
         mo = 1.0 - doan(t, t_dong - 0.9, t_dong)
         m.dat_cua(mo)
         n = m.NV["cu"].goc
-        k = doan(t, c["bat_dau"], t_dong - 0.3)
-        n.location = (0.0, 8.6 + 4.2 * k, 0.0)
-        m.hien(n, t < t_dong - 0.25)
+        k = doan(t, c["bat_dau"], t_dong - 1.0)          # vào hẳn trong cổng trước khi cánh cửa khép
+        y = 8.6 + 5.6 * k
+        z = 0.185 * ease(doan(y, 11.15, 11.45)) + 0.22 * ease(doan(y, 11.85, 12.2))        # bước lên hai bậc thềm cổng
+        n.location = (0.0, y, z)
+        m.hien(n, y < 13.05 and t < t_dong - 0.25)
         lat = t >= t_dong
         bang_so(m, "1000" if lat else "999")
         m.BANG_SO.data.materials[0] = nen.mat(m.hx(m.SO_SANG), rough=0.5, emit=7.0 if t_dong <= t < t_dong + 0.6 else 3.4)
@@ -245,25 +241,8 @@ def khung(m, hoi, c, u, t):
         buoc_di(du, t, 0.0, 22.0, 1.3)
     if ma == "C15":
         day_may((ease(u) - 0.55) * 2.4)
-    if ma == "C16":
-        quay_tay_quay(m, t)
-    if ma == "C19":
-        t_keo = sk.get("cau_dao", c["ket_thuc"] - 0.4)
-        if t < t_keo:                                                       # còn giữ cần ở trên, rồi kéo sập
-            ong = m.NV["ong"].goc
-            m.dat_cau_dao("len")
-            rot = {pb.name: tuple(math.degrees(v) for v in pb.rotation_euler) for pb in ong.pose.bones}
-            for ben, dx in (("R", 1.0), ("L", -1.0)):
-                sol, _ = chung.giai_tay(ong, ben, rot, m.tram_the_gioi(dx * 0.2, m.TRAM["cb"][1], m.TRAM["cb"][2]))
-                for ten_x, v in sol.items():
-                    cong(ong, ten_x, *[v[i] - rot[ten_x][i] for i in range(3)])
-    if ma == "C20":
-        t_tat = sk.get("tat_den", c["bat_dau"])
-        t0_so = sk.get("so_0", c["ket_thuc"] - 0.3)
-        if t < t_tat:                                                       # đỉnh tháp còn sáng tới chữ "phụt"
-            m.tat_phat_sang_ngoai(False)
-        bang_so(m.h1, str(int(round(1000 * (1 - ease(doan(t, t0_so - 1.0, t0_so)))))))
-        m.h1.BANG_SO.data.materials[0] = nen.mat(m.hx(m.h1.SO_SANG), rough=0.5, emit=1.2)
+    if ma == "C20" and t < sk.get("tat_den", c["bat_dau"]):                 # đỉnh tháp còn sáng tới chữ "phụt"
+        m.tat_phat_sang_ngoai(False)
     if ma == "C21":
         nhay = 0.15 if t > c["bat_dau"] + 0.8 or int(t * 8) % 2 else 1.2
         m.h1.BANG_SO.data.materials[0] = nen.mat(m.hx(m.h1.SO_SANG), rough=0.5, emit=nhay)
@@ -287,9 +266,11 @@ def khung(m, hoi, c, u, t):
             cong(m.NV["dan%d" % i].goc, "tay_tren.R", 0, 0, 10 * s)
             cong(m.NV["dan%d" % i].goc, "tay_tren.L", 0, 0, 10 * s)
 
+    v2.sua(ma, m, c, u, t, cong, buoc_di)
+
     # ---- nhân vật sống
     noi = {who for s, e, who in c.get("noi", []) if s <= t <= e}
-    giu = {"C04": ("cu", "duong"), "C05": ("cu", "duong"), "C07": ("duong",), "C16": ("cu5",), "C17": ("ong",),
+    giu = {"C04": ("cu", "duong"), "C05": ("cu", "duong"), "C07": ("duong",), "C16": ("cu5",), "C17": ("ong",), "C18": ("ong",),
            "C19": ("ong",), "C25": ("duong", "ong"), "C26": ("duong", "ong")}.get(ma, ())
     if ma not in ("C10", "C12", "C13"):
         for i, (ten, n) in enumerate(m.NV.items()):
@@ -307,6 +288,34 @@ def ve(duong_dan):
     bpy.ops.render.render(write_still=True)
 
 
+def kiem(m, hoi, c, bo):
+    """check_intersect + check_safe_frame trên chính dáng chuyển động, lấy mẫu mỗi 6 khung."""
+    ma = c["ma"]
+    f0, f1 = round(c["bat_dau"] * FPS), round(c["ket_thuc"] * FPS)
+    giao, khung_loi, so = {}, {}, 0
+    chinh = {"C01": "dan_P1", "C04": "duong", "C06": "duong", "C07": "duong", "C16": "cu5", "C18": "thitruong", "C19": "ong",
+             "C25": "duong"}.get(ma)
+    for f in list(range(f0, f1, 6)) + [f1 - 1]:
+        khung(m, hoi, c, (f - f0) / max(f1 - f0 - 1, 1), f / FPS)
+        so += 1
+        nguoi = {k: n for k, n in m.NV.items()
+                 if any(not o.hide_render for o in n.goc.children_recursive if o.type == "MESH")
+                 and (not (hoi == 3 and k.startswith("cu")) or (ma == "C16" and k == "cu5"))}
+        for x in bo.kiem_khung(nguoi, cam=nen.SC.camera):
+            giao.setdefault((x[0], x[1]), []).append((round(f / FPS, 2), x[2]))
+        if chinh in nguoi:
+            n = nguoi[chinh]
+            r = check_safe_frame.kiem_khung_an_toan(nen.SC, nen.SC.camera, nguoi, chinh, ma_canh=chinh, ngoai_le=set(),
+                                                    cao_dau=n.cao, cao_mat=n.cao * check_safe_frame.dang_duong.TI_LE_MAT)
+            if r["muc"] != "OK":
+                khung_loi.setdefault(r["ly_do"] if isinstance(r["ly_do"], str) else str(r["ly_do"]), []).append(round(f / FPS, 2))
+    print("KIEM", ma, "mau=%d giao_cat=%d khung=%d" % (so, len(giao), len(khung_loi)), flush=True)
+    for k, v in giao.items():
+        print("    giao", k, "so mau %d, tu %.2f den %.2f" % (len(v), v[0][0], v[-1][0]), v[0][1], flush=True)
+    for k, v in khung_loi.items():
+        print("    khung", k, "so mau %d, tu %.2f den %.2f" % (len(v), v[0], v[-1]), flush=True)
+
+
 def main():
     a = sys.argv[sys.argv.index("--") + 1:]
     p = argparse.ArgumentParser()
@@ -317,6 +326,7 @@ def main():
     p.add_argument("--mau", type=int, default=16)
     p.add_argument("--buoc", type=int, default=1)
     p.add_argument("--de", action="store_true")
+    p.add_argument("--kiem", action="store_true")
     a = p.parse_args(a)
     res = tuple(int(v) for v in a.res.split("x"))
     with open(CANH_JSON, encoding="utf-8") as f:
@@ -326,6 +336,11 @@ def main():
     m = dung(a.hoi, res, a.mau)
     for d in ("k", "c13"):
         os.makedirs(os.path.join(a.ra, d), exist_ok=True)
+    if a.kiem:
+        bo = check_intersect.BoKiemGiaoCat(nen.SC)
+        for c in ds:
+            kiem(m, a.hoi, c, bo)
+        return
     for c in ds:
         f0, f1 = round(c["bat_dau"] * FPS), round(c["ket_thuc"] * FPS)
         for f in range(f0, f1, a.buoc):
