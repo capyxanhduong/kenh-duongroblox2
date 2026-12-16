@@ -9,6 +9,7 @@
 2. Chủ sở hữu gửi file giọng; lấy mốc từng từ bằng `faster-whisper large-v3` (`vad_filter=True`, `min_silence_duration_ms=200`).
 3. Gemini + chủ sở hữu lập Bảng Đạo Diễn 8 cột (`prompt/bang-canh-mau.md`). Không có định mức góc máy, nhịp cắt hay độ dài shot; xem `prompt/giao-an-phim-ngan-duong.md`.
 4. **Chốt hướng mở đầu & bối cảnh với chủ sở hữu bằng chữ hoặc sơ đồ trước khi dựng.**
+5. **Cổng duyệt Dàn nhân vật trước khi dựng Hồi 1 (chốt 2026-12-16):** sau khi chốt kịch bản và Bảng Đạo Diễn 8 cột, BẮT BUỘC dựng đủ dàn nhân vật theo kịch bản và xuất 1 ảnh Dàn nhân vật `bang-dan-nhan-vat-<tap>.jpg` cho chủ sở hữu + Gemini duyệt; duyệt xong mới được dựng Hồi 1. CẤM tự đẻ thêm nhân vật ngoài danh sách.
 
 ## Cổng 2: Blockout (Khối thô) & Test Chuyển động 15–20s
 1. Dựng nhân vật, trang phục riêng và bối cảnh mới (làng quê thoáng, đặt `chua(x, y)` quanh chỗ quay).

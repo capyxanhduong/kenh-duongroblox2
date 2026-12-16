@@ -1,4 +1,4 @@
-﻿"""Ghép khung PNG + giọng thành mp4 xem thử, có mã cảnh và giờ ở góc trên.
+"""Ghép khung PNG + giọng thành mp4 xem thử, có mã cảnh và giờ ở góc trên.
 python ghep_blockout.py <thư mục khung> <giong.wav> <ra.mp4> <fps> [giới_hạn_giây]
 Mã cảnh/giây lấy từ video/con-duong-lang/bang-canh.csv. Dừng nếu thiếu khung."""
 import csv, io, os, subprocess, sys

@@ -1,4 +1,4 @@
-﻿"""Chia khung ra N tiến trình Blender (tối đa 2 theo luật máy 16 GB) rồi chờ xong.
+"""Chia khung ra N tiến trình Blender (tối đa 2 theo luật máy 16 GB) rồi chờ xong.
 python quay.py --ra <thư mục khung> [--fps 15 --res 360x640 --mau 8 --tong 54.93 --procs 2 --buoc 1]
 Tiến trình i quay các khung 1+i, 1+i+N*buoc, ... (xen kẽ nên tải đều). --buoc 4 = quay thưa đường máy (THU=4).
 """

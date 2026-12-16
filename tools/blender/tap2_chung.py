@@ -1,4 +1,4 @@
-"""Hàm dùng chung cho tap2_hoi1.py và tap2_hoi2.py: giải tay bằng FK, máy quay, cấu hình render ảnh tĩnh.
+"""Hàm dùng chung cho tap2_hoi1.py và tap2_hoi2.py: giải tay bằng FK, máy quay.
 
 Không tự chạy gì khi nạp. Cần chạy trong Blender (bpy)."""
 import math
@@ -183,7 +183,7 @@ def kiem_fk(arm, ben, rot):
     return (diem_duoi(arm, ben, rot) - that).length
 
 
-# ------------------------------------------------------------ máy quay và render ảnh tĩnh
+# ------------------------------------------------------------ máy quay
 def cam_nhin(cam, vt, dich, lens):
     cam.location = vt
     cam.rotation_mode = "QUATERNION"
@@ -202,51 +202,3 @@ def tao_may(ten="may"):
     sc.collection.objects.link(cam)
     sc.camera = cam
     return cam
-
-
-def cau_hinh_render(res, mau, exposure=-0.10):
-    """Giống cau_hinh_render của tap2_hoi1.py (EEVEE, Standard, AO, chỉnh màu nhẹ, bloom)."""
-    sc = nen.SC
-    r = sc.render
-    r.engine = "BLENDER_EEVEE"
-    r.resolution_x, r.resolution_y, r.resolution_percentage = res[0], res[1], 100
-    r.image_settings.file_format = "PNG"
-    sc.eevee.taa_render_samples = mau
-    for k, v in (("shadow_ray_count", 4), ("shadow_step_count", 16), ("use_raytracing", True), ("shadow_resolution_scale", 1.0)):
-        try:
-            setattr(sc.eevee, k, v)
-        except Exception as ex:
-            print("không đặt được", k, ex)
-    sc.view_settings.view_transform = "Standard"
-    sc.view_settings.exposure = exposure
-    g = bpy.data.node_groups.new("chinh_mau", "CompositorNodeTree")
-    g.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
-    vl = sc.view_layers[0]
-    vl.use_pass_ambient_occlusion = True
-    vl.use_pass_z = True
-    rl = g.nodes.new("CompositorNodeRLayers")
-    hs = g.nodes.new("CompositorNodeHueSat")
-    hs.inputs["Saturation"].default_value = 1.03
-    bc = g.nodes.new("CompositorNodeBrightContrast")
-    bc.inputs["Contrast"].default_value = 0.10
-    out = g.nodes.new("NodeGroupOutput")
-    ket = lookdev_ro.ao(sc, g, rl.outputs["Image"])
-    g.links.new(ket, hs.inputs["Image"])
-    g.links.new(hs.outputs["Image"], bc.inputs["Image"])
-    cuoi = bc.outputs["Image"]
-    try:
-        gl = g.nodes.new("CompositorNodeGlare")
-        for ten_, v in (("Type", "Bloom"), ("Quality", "High"), ("Threshold", 1.2), ("Strength", 0.55), ("Size", 0.55), ("Smoothness", 0.5)):
-            if ten_ in gl.inputs:
-                try:
-                    gl.inputs[ten_].default_value = v
-                except Exception as ex:
-                    print("glare", ten_, ex)
-        if hasattr(gl, "glare_type"):
-            gl.glare_type = "BLOOM"
-        g.links.new(cuoi, gl.inputs["Image"])
-        cuoi = gl.outputs["Image"]
-    except Exception as ex:
-        print("không dựng được Glare:", ex)
-    g.links.new(cuoi, out.inputs["Image"])
-    sc.compositing_node_group = g

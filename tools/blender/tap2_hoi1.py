@@ -346,12 +346,6 @@ def dat_anh_sang(chap_chon=False):
 
 
 # ------------------------------------------------------------ nhân vật
-class Nv:
-    """Bọc armature cho check_intersect / check_safe_frame (cần .goc và .vis)."""
-    def __init__(self, arm, cao, ma=None):
-        self.goc, self.vis, self.cao, self.ma = arm, True, cao, ma
-
-
 def hien(arm, bat):
     for o in lookdev_ro.luoi_cua(arm):
         o.hide_render = o.hide_viewport = not bat
@@ -411,8 +405,6 @@ def dan_nhan_vat():
 
 # ------------------------------------------------------------ cảnh C04–C06: ông nội, kính lúp, số 1000
 # trang phục Dương/ông/dân: tap2_chung.TRANG_PHUC
-KHUY = "#8A6238"          # khuy nâu sáng hơn áo
-KHUY_VIEN = "#2A1A0E"
 KINH = "#B8D8E8"
 DONG = "#B8963F"
 KL_GOC = None          # empty gốc của kính lúp (chỉ hiện ở C04)
@@ -573,11 +565,11 @@ CANH = {
                 ten="C04_tay_kinh_lup", pose=pose_c04, ghi="Insert: tay ông đặt kính lúp vào tay Dương"),
     "C05": dict(tg=7.0, lens=(35, 35), pos=None, nhin=None, cua=0.0, hien=("cu", "duong"), sub=None, cat={},
                 ten="C05_ong_chau", pose=pose_c05, ghi="Cận ngang mắt: ông thì thầm, Dương sững lại"),
+    "C06": dict(tg=8.0, lens=(28, 28), pos=None, nhin=None, cua=cua_c06, hien=("cu", "duong"), sub=None, cat={},
+                ten="C06_so_1000", pose=pose_c06, so="1000", sang=7.0, ghi="Ông vào cổng, cửa đóng, 999 thành 1000"),
     "C07": dict(tg=8.0, lens=(28, 28), pos=None, nhin=None, cua=0.0, hien=("duong",) + DAN_C07, sub=None, cat={},
                 ten="C07_pho_cho_toi", pose=pose_c07, so="1000", sang=3.4, toi=True,
                 ghi="Phố chợ tối, đèn chập chờn, dân túm tụm; Dương siết kính lúp, quyết tâm"),
-    "C06": dict(tg=8.0, lens=(28, 28), pos=None, nhin=None, cua=cua_c06, hien=("cu", "duong"), sub=None, cat={},
-                ten="C06_so_1000", pose=pose_c06, so="1000", sang=7.0, ghi="Ông vào cổng, cửa đóng, 999 thành 1000"),
 }
 
 

@@ -15,7 +15,7 @@ Lệnh mẫu (mỗi file): `blender -b --factory-startup --python-exit-code 1 -P
 - `--luoi` = một ảnh đại diện mỗi cảnh (`LUOI_U`); không có `--luoi` thì render ảnh theo các giá trị `--u` (0 = đầu cảnh, 1 = cuối; máy nội suy êm đầu êm cuối).
 - Với tham số âm trong `--cam` phải viết `--cam=...` (có dấu =). Ở Hồi 3 tọa độ x phải cộng 400 (phòng máy lệch `ROOM`).
 - Blender: `out\blender-5.0.1-windows-x64\blender.exe`. Tối đa 2 tiến trình Blender cùng lúc; ảnh final `--mau 32`.
-- Python hệ thống có Pillow (Blender không có): `C:\Users\Khánh Trung\AppData\Local\Programs\Python\Python312\python.exe`; `ve_trang_phuc` tự gọi nó, cần thì đặt `PYTHON_PILLOW`. Lần dựng đầu sinh texture khoảng 80 giây (cache ở `tai-nguyen/trang_phuc_ve/`, đã .gitignore).
+- Python hệ thống có Pillow (Blender không có): `%LOCALAPPDATA%\Programs\Python\Python312\python.exe`; `ve_trang_phuc` tự gọi nó, cần thì đặt `PYTHON_PILLOW`. Lần dựng đầu sinh texture khoảng 80 giây (cache ở `tai-nguyen/trang_phuc_ve/`, đã .gitignore).
 
 ## Luật và quyết định đã chốt (đừng làm ngược)
 - **Nhân vật:** CẤM dàn Tập 1 (Đội Ghi Nhớ Đường); `goi_phu` khoá. Mọi người dựng bằng `goi_nguoi` (hoặc `tap2_chung.nguoi("<tên>", vị_trí, hướng, động_tác)`) trên rig chunky + nhựa mịn + 24 mặt. Dương: tóc đỏ cam, gile navy, áo trong kem, khăn vàng đất, bốt nâu. Ông nội: len nâu, khuy đồng (Hồi 1 đủ 4 khuy, Hồi 3–4 còn 3 vì khuy rơi ở bậc 50, C10). Thị trưởng: áo choàng kem viền vàng. Dân/cụ/trẻ: `TRANG_PHUC["dan0..15"]`, `["cu0..7"]`, `["be1","be2"]`.
