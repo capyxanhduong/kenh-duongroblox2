@@ -62,6 +62,8 @@ Phụ kiện/kiểu tóc mới: thêm hàm vào `PHU_KIEN` / `_toc_khoi_hinh` tr
 - Tỷ lệ người với nhà và đồ vật: `kinh-nghiem/ty-le-ro.md`. Đồ tái sử dụng: hàm trong `goc_pho_ro.py`.
 - Trước khi dựng ghi trong tiền kỳ: nơi nào, giờ nào, nguồn sáng, tông màu, số ô mẫu (`kinh-nghiem/keyframe-net.md`).
 
+- **Từ Tập 3 (góp ý benchmark 15 s):** tường hậu cảnh lấp kín bằng kệ, tranh hoặc cửa sổ, không để mảng trống (lỗi S09); gọng kính 3D của nhân vật phụ làm mảnh hơn; chỉnh hoặc giấu dải đen của mũ tóc nền sát trán Dương để không lộ khi quay siêu cận.
+
 ## 4. Ảnh đối chiếu
 Bài hiệu chuẩn 1:1 (nội bộ, ngoài repo): `C:\Projects\kenh-duongroblox2-out\hieu-chuan-1-1\doi-chieu-1-1.jpg` và `bao-cao.md`.
 
