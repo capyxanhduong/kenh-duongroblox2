@@ -210,6 +210,23 @@ def _an_toc_rig(arm, giu_mu=True):
             o.hide_render = o.hide_viewport = True
 
 
+def _toc_mu_tron(arm, kieu, mau):
+    """Kiểu ngan / dai / bui: mũ tóc bo tròn ôm gọn đỉnh đầu (rộng hơn đầu chỉ ~0,08 mỗi bên, không chĩa cánh ngang, cao hơn đỉnh đầu ~0,5) kèm ba lọn
+    mái vát rủ nhẹ xuống trán (đáy lọn cao hơn lông mày ~11,5). Đầu rig: x, y trong ±1,26; z 9,29..11,65; mặt hướng +Y."""
+    kt = lambda loc, size, kind="cau", rot=(0, 0, 0): _k(arm, "dau", loc, size, mau, rot=rot, kind=kind, rough=0.6)
+    kt((0.0, -0.10, 11.45), (2.66, 2.66, 1.50))                    # vòm ôm đỉnh đầu (mặt trước nằm sau mặt phẳng mặt, không che mắt)
+    kt((0.0, -0.55, 10.65), (2.60, 2.00, 1.70))                    # ôm gáy
+    kt((0.0, 0.92, 11.88), (2.72, 0.80, 1.00))                     # khối mái bo tròn phủ trán (đáy cong, lên tới lông mày ~11,5)
+    for x, z, ry, w in ((-0.78, 11.66, 0.30, 0.66), (0.02, 11.60, -0.12, 0.72), (0.80, 11.64, -0.30, 0.64)):
+        kt((x, 1.27, z), (w, 0.26, 0.50), "cau", (0, ry, 0))       # ba lọn mái vát rủ xuống trán, mỗi lọn nghiêng một kiểu
+    if kieu == "dai":                                              # tóc dài: khối sau lưng tròn thay cho tấm ván, hai lọn ôm má
+        kt((0.0, -0.95, 9.60), (2.40, 1.30, 3.60))
+        for s in (-1, 1):
+            kt((s * 1.38, -0.40, 10.00), (0.36, 1.20, 2.40))
+    elif kieu == "bui":                                            # búi tròn trên đỉnh
+        kt((0.0, -0.55, 12.75), (1.50, 1.50, 1.50))
+
+
 def _toc_khoi_hinh(arm, kieu, mau):
     kt = lambda loc, size, kind="cube": _k(arm, "dau", loc, size, mau, kind=kind, rough=0.6)
     if kieu == "hoi":                                            # hói đỉnh, tóc hai bên và gáy
@@ -218,19 +235,13 @@ def _toc_khoi_hinh(arm, kieu, mau):
             kt((s * 1.32, -0.25, 10.55), (0.5, 2.0, 1.3))
         kt((0.0, -1.32, 10.55), (2.6, 0.6, 1.3))
         return
+    if kieu in ("ngan", "dai", "bui"):
+        _an_toc_rig(arm, giu_mu=False)                              # ẩn cả mũ tóc nền của rig (tấm đen lộ trên đầu)
+        _toc_mu_tron(arm, kieu, mau)
+        return
     _an_toc_rig(arm)
     kt((0.0, 0.95, 11.78), (2.7, 0.95, 0.42))                      # mái ôm trán (đáy cao hơn lông mày ~11,5)
-    if kieu == "ngan":
-        for s in (-1, 1):
-            kt((s * 1.30, -0.2, 11.15), (0.34, 1.3, 0.85))
-    elif kieu == "dai":
-        kt((0.0, -1.38, 9.70), (2.9, 0.7, 4.0))
-        for s in (-1, 1):
-            kt((s * 1.42, -0.55, 10.05), (0.5, 1.0, 2.9))
-    elif kieu == "bui":
-        kt((0.0, -0.55, 12.40), (1.55, 1.55, 1.55), "cau")
-        kt((0.0, -1.2, 11.3), (2.7, 0.5, 1.0))
-    elif kieu == "tet":
+    if kieu == "tet":
         for s in (-1, 1):
             kt((s * 1.95, -0.35, 10.45), (1.25, 1.25, 1.6), "cau")
             kt((s * 1.4, -0.3, 11.0), (0.5, 1.0, 1.1))

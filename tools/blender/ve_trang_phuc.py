@@ -5,6 +5,7 @@ Mật độ 180 điểm ảnh / đơn vị rig ở mọi mặt (cùng mật đ�
 
 Mẫu (hoa): gile_co_dien (gile ve chữ V lộ cổ áo trong, thắt lưng khóa đồng, túi nắp), ao_len_khuy (áo len cổ bẻ, nẹp khuy đồng, túi, bo gấu),
 ao_choang_quy_toc (áo choàng kem viền chỉ vàng, đai khóa lớn, huy hiệu), ao_dan_lang (áo dài tay cổ, cúc, túi, dây thắt), ao_khoac_mo (áo khoác ngắn mở lộ áo trong).
+Mẫu hiện đại (Tập 3, bản 4): varsity_hien_dai, hoodie_hien_dai, thun_tap_de, ao_thun_the_thao (xem hàm cùng tên).
 
 Blender không có Pillow: duong_tuy_bien gọi dam_bao() để chạy file này bằng Python hệ thống (có Pillow) và lưu PNG vào
 tai-nguyen/trang_phuc_ve/<mẫu>_<mã băm bảng màu>/ (đã .gitignore, sinh lại khi thiếu).
@@ -20,7 +21,7 @@ import sys
 
 D = os.path.dirname(os.path.abspath(__file__))
 GOC = os.path.join(D, "tai-nguyen", "trang_phuc_ve")
-PHIEN_BAN = 3
+PHIEN_BAN = 4
 SS = 3                                   # vẽ gấp 3 lần rồi thu nhỏ: nét mịn, sắc
 KICH_THUOC = {
     "than_truoc": (720, 792), "than_sau": (720, 792), "than_ben": (360, 792),
@@ -168,6 +169,7 @@ class Tr:
         t2 = Image.new("RGBA", (self.W, self.H), (0, 0, 0, 0))
         t2.putalpha(nep)
         self.im = Image.alpha_composite(self.im, t2)
+        self.d = ImageDraw.Draw(self.im, "RGBA")                   # ảnh đã đổi: vẽ tiếp sau bong() phải trỏ vào ảnh mới
         return self
 
     def xong(self):
@@ -601,8 +603,220 @@ def ao_khoac_mo(P):
     return kq
 
 
+# ------------------------------------------------------------ 4 MẪU HIỆN ĐẠI (Tập 3): mảng màu phẳng sạch, nét viền mảnh, ít chi tiết thừa
+def rib_dung(t, A, v0, v1, u0=0.0, u1=1.0, n=40, mau=None):
+    """Bo gấu / bo tay dạng gân dọc."""
+    B = mau or toi(A, 0.86)
+    t.hcn(u0, v0, u1, v1, B, vien(A), 3)
+    for i in range(1, n):
+        u = u0 + (u1 - u0) * i / n
+        t.duong([(u, v0 + 0.008), (u, v1 - 0.008)], toi(B, 0.84), 1.5)
+
+
+def soc_ngang(t, v, day, mau, u0=0.0, u1=1.0):
+    t.hcn(u0, v, u1, v + day, mau, None, 1)
+
+
+def tay_gon(P, ten, bo=None, soc=None, gan=False):
+    """Tay áo hiện đại: bo cổ tay phẳng (hoặc gân), không khuy đồng; soc = màu 2 sọc trên bo."""
+    t = tay(P, ten, kieu="len" if gan else "bo")
+    c0, c1 = 0.715, 0.850
+    if bo is not None:
+        B = hex_rgb(bo)
+        t.hcn(0, c0, 1, c1, B, vien(B), 3)                         # che khuy đồng của mẫu tay chung
+        if gan:
+            for i in range(1, 9):
+                t.duong([(i / 9, c0 + 0.016), (i / 9, c1 - 0.016)], toi(B, 0.80), 2)
+        if soc is not None:
+            for v in (c0 + 0.028, c0 + 0.072):
+                t.hcn(0, v, 1, v + 0.018, hex_rgb(soc), None, 1)
+    return t
+
+
+def bam_trang(t, u, v, r=9):
+    """Cúc bấm trắng: vành mờ, mặt trắng, điểm sáng."""
+    W = (246, 248, 250)
+    t.tron(u, v, r, W, toi(W, 0.62), 2)
+    t.tron(u, v, r * 0.55, toi(W, 0.93), toi(W, 0.8), 1)
+
+
+# ---- MẪU 6: áo khoác bóng chày / streetwear (thân một màu, tay màu khác, hàng cúc bấm trắng, bo viền 2 sọc)
+def varsity_hien_dai(P):
+    kq = {}
+    A = hex_rgb(P["ao"])
+    S = hex_rgb(P["tay"])
+    V = vien(A)
+    VS = vien(S)
+    t = Tr("than_truoc", A)
+    t.elip(0.50, 0.0, 0.085, 0.062, DA, toi(DA, 0.6), 2)                     # cổ (da)
+    t.hcn(0.285, 0.0, 0.715, 0.078, S, VS, 3)                                # cổ đứng bo
+    soc_ngang(t, 0.022, 0.011, A, 0.285, 0.715)
+    soc_ngang(t, 0.048, 0.011, A, 0.285, 0.715)
+    t.elip(0.50, 0.0, 0.07, 0.05, DA, toi(DA, 0.6), 2)                       # mở cổ phía trong
+    t.duong([(0.50, 0.078), (0.50, V_GAU)], V, 2.5)                          # nẹp cúc
+    t.dut((0.485, 0.09), (0.485, V_GAU - 0.01), sang(A, 0.28), 1.5)
+    for v in (0.17, 0.30, 0.43, 0.56, 0.69, 0.82):
+        bam_trang(t, 0.50, v)
+    for s in (-1, 1):                                                        # hai túi cơi xéo
+        u0, u1 = (0.60, 0.88) if s > 0 else (0.12, 0.40)
+        t.dg([(u0, 0.745), (u1, 0.745), (u1, 0.84), (u0, 0.84)] if False else
+             ([(u0, 0.735), (u1, 0.775), (u1, 0.835), (u0, 0.795)] if s > 0 else [(u0, 0.775), (u1, 0.735), (u1, 0.795), (u0, 0.835)]),
+             toi(A, 0.93), V, 3)
+    t.hcn(0, 0.925, 1, 1.0, S, VS, 3)                                        # bo gấu + 2 sọc
+    soc_ngang(t, 0.943, 0.011, A)
+    soc_ngang(t, 0.968, 0.011, A)
+    kq["than_truoc"] = t.bong().xong()
+    t = Tr("than_sau", A)
+    t.hcn(0.285, 0.0, 0.715, 0.070, S, VS, 3)
+    soc_ngang(t, 0.020, 0.011, A, 0.285, 0.715)
+    soc_ngang(t, 0.043, 0.011, A, 0.285, 0.715)
+    t.duong([(0.5, 0.070), (0.5, V_GAU)], V, 2.5)
+    t.duong([(0.0, 0.21), (1.0, 0.21)], V, 2)                                # đường nối vai sau
+    t.dut((0.0, 0.225), (1.0, 0.225), sang(A, 0.28), 1.5)
+    t.hcn(0, 0.925, 1, 1.0, S, VS, 3)
+    soc_ngang(t, 0.943, 0.011, A)
+    soc_ngang(t, 0.968, 0.011, A)
+    kq["than_sau"] = t.bong().xong()
+    t = Tr("than_ben", A)
+    t.duong([(0.5, 0.0), (0.5, V_GAU)], V, 2.5)
+    t.dut((0.46, 0.0), (0.46, V_GAU - 0.02), sang(A, 0.28), 1.5)
+    t.hcn(0, 0.925, 1, 1.0, S, VS, 3)
+    soc_ngang(t, 0.943, 0.011, A)
+    soc_ngang(t, 0.968, 0.011, A)
+    kq["than_ben"] = t.bong().xong()
+    for ten in ("tay_truoc", "tay_sau", "tay_ben"):
+        kq[ten] = tay_gon(P, ten, bo=P["tay"], soc=P["ao"]).xong()
+    ve_phan_chan(P, kq)
+    return kq
+
+
+# ---- MẪU 7: hoodie (túi kangaroo, mũ + 2 dây rút trắng, bo gấu và cổ tay)
+def hoodie_hien_dai(P):
+    kq = {}
+    A = hex_rgb(P["ao"])
+    V = vien(A)
+    D = hex_rgb(P["trong"])                                                  # màu dây rút
+    mu = toi(A, 0.84)
+    t = Tr("than_truoc", A)
+    t.dg([(0.20, 0.0), (0.80, 0.0), (0.72, 0.105), (0.60, 0.165), (0.50, 0.178), (0.40, 0.165), (0.28, 0.105)], mu, V, 3)    # viền mũ
+    t.dg([(0.34, 0.0), (0.66, 0.0), (0.61, 0.075), (0.50, 0.108), (0.39, 0.075)], DA, toi(DA, 0.6), 2)                          # cổ lộ ra
+    t.dg([(0.30, 0.0), (0.70, 0.0), (0.64, 0.10), (0.50, 0.135), (0.36, 0.10)], mu, V, 2.5)
+    t.dg([(0.34, 0.0), (0.66, 0.0), (0.61, 0.075), (0.50, 0.108), (0.39, 0.075)], toi(A, 0.45), toi(A, 0.35), 2)
+    for s in (-1, 1):                                                        # dây rút: sợi trắng + đầu bịt
+        u = 0.5 + s * 0.085
+        t.duong([(u, 0.14), (u + s * 0.01, 0.335)], D, 7)
+        t.duong([(u, 0.14), (u + s * 0.01, 0.335)], toi(D, 0.8), 1.5)
+        t.bo(u + s * 0.01 - 0.014, 0.325, u + s * 0.01 + 0.014, 0.375, toi(D, 0.7), toi(D, 0.5), 2, 4)
+        t.tron(u, 0.135, 7, toi(A, 0.5), toi(A, 0.4), 2)                     # lỗ xỏ dây
+    t.dg([(0.10, 0.665), (0.90, 0.665), (0.82, 0.905), (0.18, 0.905)], toi(A, 0.93), V, 3)             # túi kangaroo
+    t.duong([(0.10, 0.665), (0.205, 0.78)], V, 2.5)
+    t.duong([(0.90, 0.665), (0.795, 0.78)], V, 2.5)
+    t.dut((0.12, 0.682), (0.88, 0.682), sang(A, 0.28), 1.5)
+    rib_dung(t, A, 0.925, 1.0)
+    kq["than_truoc"] = t.bong().xong()
+    t = Tr("than_sau", A)
+    t.dg([(0.14, 0.0), (0.86, 0.0), (0.90, 0.17), (0.74, 0.35), (0.26, 0.35), (0.10, 0.17)], mu, V, 3)  # mũ buông sau lưng
+    t.dut((0.18, 0.02), (0.82, 0.02), sang(mu, 0.28), 1.5)
+    t.duong([(0.50, 0.35), (0.50, V_GAU)], V, 2.5)
+    t.duong([(0.34, 0.35), (0.66, 0.35)], V, 2)
+    rib_dung(t, A, 0.925, 1.0)
+    kq["than_sau"] = t.bong().xong()
+    t = Tr("than_ben", A)
+    t.duong([(0.5, 0.0), (0.5, V_GAU)], V, 2.5)
+    t.dut((0.46, 0.0), (0.46, V_GAU - 0.02), sang(A, 0.28), 1.5)
+    rib_dung(t, A, 0.925, 1.0, n=20)
+    kq["than_ben"] = t.bong().xong()
+    for ten in ("tay_truoc", "tay_sau", "tay_ben"):
+        kq[ten] = tay_gon(P, ten, bo=toi(A, 0.86) if False else "#%02X%02X%02X" % toi(A, 0.86), gan=True).xong()
+    ve_phan_chan(P, kq)
+    return kq
+
+
+# ---- MẪU 8: áo trong sáng + tạp dề dài (dây đeo cổ, dây eo, túi trước to)
+def thun_tap_de(P):
+    kq = {}
+    A = hex_rgb(P["ao"])                                                     # màu tạp dề
+    T = hex_rgb(P["trong"])                                                  # áo trong
+    V = vien(A)
+    VT = vien(T)
+    t = Tr("than_truoc", T)
+    t.elip(0.50, 0.0, 0.105, 0.072, sang(T, 0.0), VT, 2)                    # cổ tròn áo trong
+    t.elip(0.50, 0.0, 0.075, 0.050, DA, toi(DA, 0.6), 2)
+    t.dg([(0.24, 0.15), (0.76, 0.15), (0.80, 0.62), (0.80, 1.0), (0.20, 1.0), (0.20, 0.62)], A, V, 4)   # yếm tạp dề
+    for s in (-1, 1):                                                        # dây đeo cổ
+        x0, x1 = (0.24, 0.33) if s < 0 else (0.67, 0.76)
+        t.dg([(x0, 0.15), (x1, 0.15), (0.5 + s * 0.07, 0.0), (0.5 + s * 0.13, 0.0)], toi(A, 0.88), V, 2.5)
+    t.hcn(0.20, 0.60, 0.80, 0.665, toi(A, 0.80), V, 3)                       # dây eo
+    t.dut((0.21, 0.632), (0.79, 0.632), sang(A, 0.30), 1.5)
+    t.bo(0.285, 0.70, 0.715, 0.90, toi(A, 0.90), V, 3.5, 10)                 # túi trước to
+    t.dut((0.30, 0.722), (0.70, 0.722), sang(A, 0.30), 1.5)
+    t.duong([(0.50, 0.722), (0.50, 0.90)], V, 2)
+    t.dut((0.21, 0.955), (0.79, 0.955), sang(A, 0.30), 1.5)
+    kq["than_truoc"] = t.bong().xong()
+    t = Tr("than_sau", T)
+    t.hcn(0.30, 0.0, 0.70, 0.06, sang(T, 0.0), VT, 3)
+    t.duong([(0.36, 0.0), (0.64, 0.60)], A, 22)                              # dây đeo chéo sau lưng
+    t.duong([(0.64, 0.0), (0.36, 0.60)], A, 22)
+    t.hcn(0.0, 0.60, 1.0, 0.665, toi(A, 0.80), V, 3)
+    t.dg([(0.50, 0.632), (0.36, 0.585), (0.33, 0.70)], A, V, 3)               # nơ dây eo
+    t.dg([(0.50, 0.632), (0.64, 0.585), (0.67, 0.70)], A, V, 3)
+    t.dg([(0.47, 0.64), (0.53, 0.64), (0.55, 0.80), (0.50, 0.77), (0.45, 0.80)], toi(A, 0.88), V, 3)
+    kq["than_sau"] = t.bong().xong()
+    t = Tr("than_ben", T)
+    for u0, u1 in ((0.0, 0.10), (0.90, 1.0)):
+        t.hcn(u0, 0.15, u1, 1.0, A, V, 3)
+    t.hcn(0, 0.60, 1, 0.665, toi(A, 0.80), V, 3)
+    kq["than_ben"] = t.bong().xong()
+    for ten in ("tay_truoc", "tay_sau", "tay_ben"):
+        kq[ten] = tay_gon(P, ten, bo=P["tay"]).xong()
+    ve_phan_chan(P, kq)
+    return kq
+
+
+# ---- MẪU 9: áo thun thể thao (cổ tròn, vai raglan tương phản, 2 sọc ngang ngực)
+def ao_thun_the_thao(P):
+    kq = {}
+    A = hex_rgb(P["ao"])
+    S = hex_rgb(P["tay"])                                                    # màu phối vai / sọc
+    V = vien(A)
+    VS = vien(S)
+    yoke = [(0, 0), (1, 0), (1, 0.215), (0.80, 0.245), (0.68, 0.155), (0.32, 0.155), (0.20, 0.245), (0, 0.215)]
+    t = Tr("than_truoc", A)
+    t.dg(yoke, S, VS, 3)
+    t.elip(0.50, 0.0, 0.115, 0.080, S, VS, 3)                                # cổ tròn bo
+    t.elip(0.50, 0.0, 0.078, 0.052, DA, toi(DA, 0.6), 2)
+    for v in (0.395, 0.470):                                                 # 2 sọc thể thao
+        t.hcn(0, v, 1, v + 0.040, S, None, 1)
+    t.duong([(0, 0.395), (1, 0.395)], VS, 1.5)
+    t.duong([(0, 0.510), (1, 0.510)], VS, 1.5)
+    t.dut((0.0, V_GAU - 0.012), (1.0, V_GAU - 0.012), sang(A, 0.0) if False else toi(A, 0.82), 1.5)
+    gau(t, A)
+    kq["than_truoc"] = t.bong().xong()
+    t = Tr("than_sau", A)
+    t.dg([(0, 0), (1, 0), (1, 0.20), (0.8, 0.23), (0.2, 0.23), (0, 0.20)], S, VS, 3)
+    t.hcn(0.30, 0.0, 0.70, 0.055, toi(S, 0.86), VS, 3)
+    for v in (0.395, 0.470):
+        t.hcn(0, v, 1, v + 0.040, S, None, 1)
+    t.duong([(0.5, 0.23), (0.5, V_GAU)], V, 2.5)
+    gau(t, A)
+    kq["than_sau"] = t.bong().xong()
+    t = Tr("than_ben", A)
+    t.hcn(0, 0.0, 1, 0.20, S, VS, 3)
+    for v in (0.395, 0.470):
+        t.hcn(0, v, 1, v + 0.040, S, None, 1)
+    t.duong([(0.5, 0.20), (0.5, V_GAU)], V, 2.5)
+    gau(t, A)
+    kq["than_ben"] = t.bong().xong()
+    for ten in ("tay_truoc", "tay_sau", "tay_ben"):
+        kq[ten] = tay_gon(P, ten, bo=P["tay"], soc=P["ao"]).xong()
+    ve_phan_chan(P, kq)
+    return kq
+
+
 MAU = {"gile_co_dien": gile_co_dien, "ao_len_khuy": ao_len_khuy, "ao_choang_quy_toc": ao_choang_quy_toc,
-       "ao_dan_lang": ao_dan_lang, "ao_khoac_mo": ao_khoac_mo}
+       "ao_dan_lang": ao_dan_lang, "ao_khoac_mo": ao_khoac_mo,
+       "varsity_hien_dai": varsity_hien_dai, "hoodie_hien_dai": hoodie_hien_dai, "thun_tap_de": thun_tap_de,
+       "ao_thun_the_thao": ao_thun_the_thao}
 
 
 def bang_day_du(bang):
@@ -670,7 +884,11 @@ def to_mau_thu(ra):
            ("ao_len_khuy", dict(ao="#86593A", tay="#734B2E", quan="#2B2A33", giay="#4A3326", khuy=(0, 1, 3))),
            ("ao_choang_quy_toc", dict(ao="#D6C9A6", tay="#D6C9A6", quan="#2D2B33", giay="#2B2220", kieu_giay="bot")),
            ("ao_dan_lang", dict(ao="#B65A3C", tay="#C9B88F", quan="#33303A", giay="#4A3326", dai="#5A3A24", bien=1)),
-           ("ao_khoac_mo", dict(ao="#4F7A5C", tay="#4F7A5C", trong="#D8CDAF", quan="#2F2B36", giay="#3E2C22", dai="#6B4426", bien=2))]
+           ("ao_khoac_mo", dict(ao="#4F7A5C", tay="#4F7A5C", trong="#D8CDAF", quan="#2F2B36", giay="#3E2C22", dai="#6B4426", bien=2)),
+           ("varsity_hien_dai", dict(ao="#1B365D", tay="#F8FAFC", trong="#FFFFFF", quan="#1E293B", giay="#FFFFFF")),
+           ("hoodie_hien_dai", dict(ao="#F05465", tay="#F05465", trong="#FFFFFF", quan="#2B6CB0", giay="#FFFFFF")),
+           ("thun_tap_de", dict(ao="#6F4E37", tay="#F8FAFC", trong="#F8FAFC", quan="#334155", giay="#3E2723")),
+           ("ao_thun_the_thao", dict(ao="#F8FAFC", tay="#EA580C", quan="#253047", giay="#FFFFFF"))]
     hang = []
     for hoa, bang in mau:
         kq = MAU[hoa](bang_day_du(bang))

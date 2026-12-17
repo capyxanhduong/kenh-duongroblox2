@@ -1,4 +1,4 @@
-"""Chỉnh tỷ lệ kiểu Rô trên rig Dương ĐANG NẠP (không sửa duong_rig.blend): đầu to hơn, chân ngắn hơn, chân chạm đất.
+"""Chỉnh tỷ lệ kiểu Rô trên rig Dương ĐANG NẠP (không sửa duong_rig.blend): thu nhỏ đầu (HE_DAU = 0,92), chân còn 0,92, chân chạm đất.
 
     from chinh_rig_ro import ap_dung_ty_le_ro, cham_dat
     ap_dung_ty_le_ro(arm)        # sau goi_nguoi / goi_duong
@@ -6,7 +6,7 @@
 """
 import bpy
 
-HE_DAU = 1.10
+HE_DAU = 0.92
 HE_CHAN = 0.92
 
 
@@ -39,7 +39,7 @@ def cham_dat(arm, nen_z=0.0):
 
 
 def ap_dung_ty_le_ro(arm):
-    """Đầu x1,10; chân còn 0,92 chiều dài. Dùng scale xương pose (dữ liệu rig gốc giữ nguyên).
+    """Đầu x0,92; chân còn 0,92 chiều dài. Dùng scale xương pose (dữ liệu rig gốc giữ nguyên).
 
     Chỉ scale Y của dui: cang là con nên thừa hưởng, cả đùi lẫn cẳng đều còn 0,92 (scale thêm cang sẽ thành 0,85)."""
     arm.animation_data_clear()                 # action gốc của rig không được ghi đè scale vừa đặt

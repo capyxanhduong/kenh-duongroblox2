@@ -1,5 +1,5 @@
 """Công thức look-dev nhân vật kiểu Rô (chốt 2026-12-11), áp sau khi đã nạp rig, không sửa file .blend:
-  min_nhua(arms)   bỏ 100% bump/nhiễu, nhựa mịn Roughness 0,40, da đổi sang vàng ấm
+  min_nhua(arms)   bỏ 100% bump/nhiễu, nhựa mịn Roughness 0,40, da đổi sang vàng kem sáng
   toc_moi(arm)     KHÔNG DÙNG: chủ sở hữu chốt giữ tóc cũ của Dương (2026-12-15)
   ao(sc, g, ...)   nhân Ambient Occlusion vào ảnh trong bộ ghép
 """
@@ -13,7 +13,7 @@ from mathutils import Vector
 ROUGH = 0.40
 SPEC = 0.35
 DA_CU = ((251, 198, 148), (255, 188, 128))      # da trong bảng mặt và trên bàn tay của rig
-DA_MOI = (250, 188, 82)                         # vàng ấm (bảng B, chủ sở hữu chốt 2026-12-15)
+DA_MOI = (255, 222, 125)                        # #FFDE7D vàng kem tươi sáng (Tập 3, 2026-12-17); trước đó (250, 188, 82) vàng ấm bảng B
 
 
 def _tuyen(c):

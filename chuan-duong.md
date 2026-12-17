@@ -22,11 +22,11 @@ dien(duong, "duong", "ngac_nhien")
 |---|---|---|
 | Nhận diện | **nam trẻ tóc đỏ** (đỏ, đỏ cam, đỏ đậm; `mau_toc` lệch tông sẽ bị cảnh báo) | `duong_tuy_bien.py` |
 | Khung rig chunky | `duong_rig.blend`, cao 1,75 m, bề ngang X và Y nhân `KX = 1,17` (đo từ khung mẫu 495, `hieu-chuan-1-1`) | `dang_duong.py`, `goi_duong` |
-| Chất liệu | nhựa mịn Roughness 0,40, **không bump, không nhiễu**; da vàng ấm (250,188,82) | `lookdev_ro.min_nhua` |
+| Chất liệu | nhựa mịn Roughness 0,40, **không bump, không nhiễu**; da vàng kem sáng (255,222,125) `DA_MOI` | `lookdev_ro.min_nhua` |
 | Mặt | bảng 24 mặt `duong` + 20 cảm xúc; nhân vật phải sống (chớp mắt, nói, thở) | `thu-vien/nhan-vat/README.md`, `dien_xuat.py` |
 | Dáng nền | tay giãn ~18°, khuỷu cong, chân giãn (đã gắn vào `NEN` của `dien_xuat.py`) | `dien_xuat.py` |
 
-**Tỷ lệ R6 (chốt 2026-12-17):** gọi `chinh_rig_ro.ap_dung_ty_le_ro(arm)` **ngay sau** `goi_duong` / `goi_nguoi` cho mọi nhân vật: xương `dau` scale `1,10`, `dui/cang` rút `0,92`, bàn chân chạm sàn `z = 0,0` (không scale cả armature; đổi dáng thì gọi lại `chinh_rig_ro.cham_dat(arm)`).
+**Tỷ lệ R6 (chốt 2026-12-17):** gọi `chinh_rig_ro.ap_dung_ty_le_ro(arm)` **ngay sau** `goi_duong` / `goi_nguoi` cho mọi nhân vật: xương `dau` scale `0,92` (`HE_DAU`), `dui/cang` rút `0,92` (`HE_CHAN`), bàn chân chạm sàn `z = 0,0` (không scale cả armature; đổi dáng thì gọi lại `chinh_rig_ro.cham_dat(arm)`).
 
 **Cấm:** dựng Dương bằng khối tay, nạp thẳng `duong_rig.blend` ở script khác, bump hay nhiễu lên da/áo/tóc.
 
