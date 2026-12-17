@@ -33,3 +33,6 @@ __pycache__/
 
 # Texture trang phục vẽ 2D sinh tự động bởi ve_trang_phuc.py (dựng lại khi thiếu)
 tools/blender/tai-nguyen/trang_phuc_ve/
+
+# Biển hiệu / LED / mặt đồng hồ sinh bởi bien_hieu.py
+tools/blender/tai-nguyen/bien_hieu_ve/

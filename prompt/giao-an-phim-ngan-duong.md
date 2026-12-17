@@ -7,7 +7,7 @@
 
 ### A. Phân Vai Trong Đội Hình
 - **Gemini + Chủ kênh (Đạo diễn & Biên kịch):** Chốt kịch bản thoại, sắc thái tập phim, cấu trúc 5 hồi, trật tự hiện hình (`Reveal Order`) và lập **Bảng Đạo Diễn 8 cột** (`prompt/bang-canh-mau.md`) cho từng tập.
-- **Claude Code (Tổ Dựng 3D, Look-dev, Animation & VFX):** Thi công chính xác trong Blender theo **Tầng 1 khoá cứng** + **Bảng Đạo Diễn 8 cột** của đúng `2–3 shot` được giao. **KHÔNG tự ý sửa kịch bản, thêm bớt thoại hay tự đếm chỉ tiêu góc máy máy móc.**
+- **Claude Code (Tổ Dựng 3D, Look-dev, Animation & VFX):** Thi công chính xác trong Blender theo **Tầng 1 khoá cứng** + **Bảng Đạo Diễn 8 cột** của đúng `2–3 shot` được giao. **KHÔNG tự ý sửa kịch bản hay thêm bớt thoại; giữ chuẩn nhịp ở mục 1B và 8, không đếm chỉ tiêu góc lạ hay cú lia.**
 
 ### B. Bảng Phân Tầng Bắt Buộc
 
@@ -17,10 +17,13 @@
 | **Chất liệu môi trường** | **KHOÁ CỨNG (Tầng 1)** | Dùng texture có chọn lọc trên kiến trúc mang sức nặng vật lý (đá, gạch, gỗ, thép, đường nhựa); giữ độ dịu màu nền để nhân vật phẳng mịn bật nổi ngay. |
 | **Dương (lõi) & Hệ mặt 2D** | **KHOÁ CỨNG lõi (Tầng 1)** | Lõi theo **`chuan-duong.md`**: nam trẻ tóc đỏ, rig `duong_rig.blend` chunky cao `1,75 m`, nhựa mịn không bump, hệ `24 mặt + 20 cảm xúc`. **Kiểu tóc đỏ, quần áo, giày, phụ kiện được đổi theo bối cảnh từng video** qua tham số `goi_duong`. Nếu giáo án này lệch `chuan-duong.md` thì theo `chuan-duong.md`. |
 | **Không lạm dụng DOF mờ hậu cảnh** | **KHOÁ CỨNG (Tầng 1)** | Giữ hậu cảnh nét sạch để đọc biển hiệu/chữ 3D; tạo chiều sâu bằng ánh sáng, AO và tiền cảnh. |
-| **Vùng an toàn `9:16` & Phụ đề** | **KHOÁ CỨNG (Tầng 1)** | Phụ đề `#FFFFFF` viền đen dày + từ nhấn `#FF3B1F` nằm ở dải `65%–72%` chiều cao. Toàn bộ mặt nhân vật & chữ 3D đặt gọn ở vùng vàng `15%–58%`, né cụm nút UI mép phải dưới. |
+| **Vùng an toàn `9:16` & Phụ đề** | **KHOÁ CỨNG (Tầng 1)** | Phụ đề `#FFFFFF` viền đen dày + từ nhấn `#FF3B1F` nằm ở dải `68%–72%` chiều cao. Toàn bộ mặt nhân vật & chữ 3D đặt gọn ở vùng vàng `15%–58%`, né cụm nút UI mép phải dưới. |
 | **Xuất file & Kiểm lỗi tự động** | **KHOÁ CỨNG (Tầng 1)** | EEVEE (`540p <= 25 MB` duyệt, Final `1080×1920 24fps`, `loudnorm -15 LUFS`); bắt buộc qua `check_intersect.py` và `check_safe_frame.py`. |
-| **Số shot, độ dài shot & nhịp cắt** | **LINH HOẠT (Tầng 2)** | Tuyệt đối không ép số shot hay giây/shot cố định; thay đổi theo sắc thái từng kịch bản. |
-| **Góc máy, tốc độ lia & đường đi camera** | **LINH HOẠT (Tầng 2)** | Gỡ sạch chỉ tiêu đếm số (`>= 8 góc lạ`, `>= 4 lia`...); chọn hoàn toàn theo tâm lý và kiểm soát thông tin của từng cảnh. |
+| **Số shot, độ dài shot & nhịp cắt** | **CHUẨN ĐỊNH LƯỢNG** (đo từ 5 video Rô) | `35–42` lần cắt/phút (`90–110` shot cho tập ~2,5 phút), trung vị `1,4–1,8 s`/shot, ít nhất `90%` shot `<= 3,0 s`; chỉ nới `3,5–4,5 s` ở tối đa 2–3 cú lật cảm xúc đắt nhất cuối phim. |
+| **Cỡ cảnh** | **CHUẨN ĐỊNH LƯỢNG** | `65–70%` là cận mặt, trung cận, `OTS` và `Insert` đạo cụ có chữ/số đọc được trong `0,5 s` (`15–25` shot Insert/tập). Không lạm dụng toàn cảnh xa. |
+| **Chuyển động máy & khung sống** | **CHUẨN ĐỊNH LƯỢNG** | `Zero Dead Air`: khung đứng yên `< 2%`; mọi shot có chuyển động tương đối từ frame 1 (mục 8). |
+| **Độ sáng & bảng màu** | **CHUẨN ĐỊNH LƯỢNG** | Tươi, rõ trên điện thoại: `Lum ~125–189`, `Sat ~109–157`. Cảnh hồi tưởng: giảm bão hòa + ám vàng nhẹ. |
+| **Góc máy, tốc độ lia & đường đi camera** | **LINH HOẠT (Tầng 2)** | Không đếm chỉ tiêu góc lạ hay cú lia; chọn góc và kiểu chuyển động theo tâm lý và kiểm soát thông tin của từng cảnh. |
 | **Tông màu, ánh sáng & bối cảnh** | **LINH HOẠT (Tầng 2)** | Phối đèn theo cảm xúc kịch bản (xem bảng 3 cực sắc thái ở Mục 2 và bảng tham chiếu đèn EEVEE ở Mục 3). |
 
 ## 2. Chống Thiên Lệch 1 Thể Loại: Bảng 3 Cực Sắc Thái Phim Ngắn
@@ -56,7 +59,7 @@ Lấy **chiều cao chuẩn của Dương trong `duong_rig.blend` = `1,75 m`** (
 - **Tỷ lệ kiến trúc:** Tường công trình áp đảo (tường mê cung, tháp, sảnh lớn) cao **`7 – 9 m`** (`4–5×` nhân vật); hành lang hẹp / đường cống rộng **`2,2 – 2,8 m`** (`~2,5–3` bề vai nhân vật); mặt đường phố rộng **`4 – 6 m`**.
 - **Định vị trên khung dọc `9:16`:**
   - *Toàn cảnh / Bám chạy (`24–30 mm`):* Nhân vật chiếm `30%–45%` chiều cao khung, đặt nửa dưới giữa để nửa trên (`10%–55%`) kể quy mô không gian.
-  - *Trung cảnh / Đối thoại (`35–50 mm`):* Đỉnh đầu nằm ở `22%–32%` từ mép trên, tầm mắt ở `30%–40%` — luôn cao hơn hẳn dải phụ đề `65%–72%`.
+  - *Trung cảnh / Đối thoại (`35–50 mm`):* Đỉnh đầu nằm ở `22%–32%` từ mép trên, tầm mắt ở `30%–40%` — luôn cao hơn hẳn dải phụ đề `68%–72%`.
   - *Cận mặt / Đặc tả `Insert` (`65–85 mm`):* Vật thể hoặc khuôn mặt chiếm `65%–85%` bề ngang khung, đặt gọn dải vàng `20%–55%`.
 - **Chữ 3D & Biển hiệu:** Đặt toàn bộ trong dải `15%–58%` chiều cao, lệch khỏi mép phải dưới (vùng nút Like/Comment Shorts), kích thước đủ đọc trong dưới 1 giây trên điện thoại.
 
@@ -94,7 +97,14 @@ Tuyệt đối không dựng 1 mảng tường phẳng rồi quay lặp đi lặ
 1. **Mọi chuyển động camera đều phục vụ 3 vế:** *(1) Điểm đầu → Điểm cuối máy* (tĩnh nén, đẩy chậm nội tâm, lia/bám 1 hướng dẫn mắt, nâng cẩu mở quy mô, hoặc lia gắt khi sốc) → *(2) Ý đồ Đạo diễn* (đang **giấu** điều gì bằng POV hẹp hay đang **mở** điều gì bằng góc cao/`Cutaway`) → *(3) Điểm đón Biên tập* (đặt mắt người xem vào đúng vị trí để shot sau cắt vào mượt mà).
 2. **Đường cong keyframe camera:** Với shot ngắn (`< 2s`), ưu tiên `Linear` hoặc `Ease-Out` (vào nhịp ngay từ frame 1, không `Ease-In-Out` lề mề); mỗi cú lia chỉ đi **1 hướng rõ ràng**, không lắc ngang dọc vô nghĩa.
 3. **Giữ trục `180°` & Nối mắt (`Eye-Trace`):** Trong cảnh đối thoại/đối đầu, giữ cố định nhân vật A bên trái – nhân vật B bên phải. Cuối cảnh A nhân vật nhìn hoặc chỉ về đâu → đầu cảnh B cắt thẳng vào đúng vật đó.
-4. **Nhịp cắt & Âm thanh phim ngắn:**
+4. **Chuẩn thực chiến (đo từ 5 video Rô, bảng ở mục 1B):**
+   - **Nhịp cắt:** `35–42` lần/phút, trung vị `1,4–1,8 s`/shot, `>= 90%` shot `<= 3,0 s`; `3,5–4,5 s` chỉ cho 2–3 cú lật cảm xúc cuối phim.
+   - **Cỡ cảnh:** `65–70%` cận, trung cận, `OTS`, `Insert` (chữ/số đọc được trong `0,5 s`).
+   - **`Zero Dead Air`:** khung đứng yên `< 2%`. Mọi shot mặc định có chuyển động camera tương đối (`Linear` hoặc `Ease-Out`) ngay từ frame 1, cộng trên `Cam_Sxx` trong `.blend`.
+   - **Đổi mặt tức thì giữa shot:** `actions_ro.doi_mat_moc` đổi biểu cảm 2D đúng vào từ nhấn (theo hợp đồng ở mục 7.4).
+   - **Độ sáng & màu:** `Lum ~125–189`, `Sat ~109–157`; hồi tưởng giảm bão hòa + ám vàng nhẹ.
+   - **Nguyên tắc cốt lõi:** *4 trụ cột (kịch bản móc xích có va chạm + diễn xuất có hồn + camera sống cùng nhân vật + góc máy đa dạng có ý đồ) đi cùng đòn bẩy nhịp cắt (một cảnh một ý, ý đổi là đổi góc trên cùng bối cảnh `.blend` sẵn có).*
+5. **Nhịp cắt & Âm thanh phim ngắn:**
    - Ưu tiên **cắt cứng sạch (`Hard Cut`)** theo nhịp hành động và thoại, không lạm dụng hiệu ứng lật/xoay màu mè.
    - *"Đủ ý là cắt — Đắt ý thì giữ"*: Cắt gọn ở cảnh dẫn, nhưng **dám nới dài nhịp thở** ở cú lật danh tính, biểu cảm đắt hoặc cảnh kết `Pull-back`.
    - Phối hợp **tiếng đi trước hình (`J-Cut` `0,2–0,4s`)**, **ngắt sạch nhạc nền (`Hard Silence`)** ngay trước cú twist lớn, và dùng **đổi tông màu ánh sáng** để phân biệt không gian song song (`Cross-cutting`) hoặc hồi tưởng mà không cần chèn chữ giải thích.
@@ -113,5 +123,5 @@ Rút từ phân tích video mẫu (`kinh-nghiem/tu-duy-dao-dien.md`, chỉ để
 | Sửng sốt | Lùi xa dần, hoặc ngước theo vật khổng lồ |
 
 - **Phụ đề 1–3 chữ mỗi nhịp**, giữ một vị trí cố định (mắt không phải tìm); ý đổi thì hình đổi.
-- **Rung máy / nhòe chuyển động chỉ dùng ở khoảnh khắc đổi trạng thái** (sập, bị bắt, lật); phần còn lại cắt thẳng, máy đứng hoặc đẩy lùi rất chậm.
+- **Rung máy / nhòe chuyển động chỉ dùng ở khoảnh khắc đổi trạng thái** (sập, bị bắt, lật); phần còn lại cắt thẳng, máy trôi rất nhẹ (đẩy/lùi chậm), không đứng chết.
 - **Cận tay hoặc đạo cụ kể thay lời:** một cú cận bàn tay / vật giữ đủ lâu để người xem tự ghép ý, không thêm câu giải thích.

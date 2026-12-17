@@ -4,7 +4,6 @@ Khuôn mỗi mục: `YYYY-MM-DD HH:MM | loại | nội dung 1–3 dòng (kèm l�
 **Lưu ý:** Chỉ ghi kinh nghiệm làm video; KHÔNG ghi lỗi cài đặt/kết nối công cụ hay API.
 
 ---
-2026-12-15 | góp ý | Muốn Dương đứng đúng dáng khung Rô (tay phải gập đưa đồ ra trước, tay trái giãn, chân dạng). Đã lưu thành cảm xúc cam_do. | có: dien_xuat.py, thu-vien/nhan-vat/README.md
 2026-12-15 | góp ý | Bài thử khả năng: dựng lại khung ngõ đá hoàng hôn của Rô với Dương dáng cam_do (tools/blender/thu_canh_ngo.py, ảnh out/lookdev-thu/canh-ngo.png). Chờ chủ sở hữu chấm; luật cấm texture, đèn lồng, phố cổ chưa đổi. | có: tools/blender/thu_canh_ngo.py
 2026-12-15 | duyệt | Bỏ lệnh cấm đá, gỗ, gạch vẽ hoa văn, đèn lồng, phố cổ (dùng khi kịch bản hợp). Ảnh chụp PBR và câu đối vẫn cấm. | có: CLAUDE.md, chuan-duong.md, prompt/the-gioi.md, prompt/vat-lieu-texture.md
 - 2026-12-15 Chủ sở hữu: phân tích video mẫu theo tư duy đạo diễn và biên tập, đừng sa vào thông số (đã viết kinh-nghiem/tu-duy-dao-dien.md) | có: kinh-nghiem/phan-tich-video-me-cung.md
@@ -24,3 +23,4 @@ Khuôn mỗi mục: `YYYY-MM-DD HH:MM | loại | nội dung 1–3 dòng (kèm l�
 2026-12-16 | kinh nghiệm | Video 540p Tập 2: tap2_moc.py (mốc + phụ đề) -> tap2_dong.py (khung chuyển động) -> tap2_video.py (ghép, -15 LUFS). Bẫy: rig nhân bản có đuôi .001 nên so tên vật phải tách đuôi (C10 từng mất cánh tay). | có: kinh-nghiem/tap2-ban-giao.md
 2026-12-16 | góp ý | Duyệt 540p v1: phụ đề 68-72% không đè bảng số/thân người; cảnh không được đứng im (diễn theo lời); đèn/sáng phải thấy rõ đúng câu; có BGM + SFX, im hẳn đoạn '3 giây im phăng phắc'. Chỉ render lại cảnh sửa. | có: kinh-nghiem/tap2-ban-giao.md
 2026-12-16 | kinh nghiệm | Máy 15,8 GB RAM: 3 luồng Blender không nhanh hơn rõ so với 2 (khoảng 29 và 30 khung/phút, khác cảnh nên chỉ tương đối); giữ 2 luồng, chia khung đều. | có: kinh-nghiem/tap2-ban-giao.md
+2026-12-17 | kinh nghiệm | Benchmark 15 s nhiều máy: set_tiem_dong_ho.py -> .blend (Cam_S01..S10, timeline + marker để xem trong GUI) -> render_cutlist.py. Bẫy: tay rig dày ~0,31 m nên quầy để 0,82 m và hai người cách tâm >= 0,86 m; phụ kiện kinh tròng đặc che mắt khi cận (thêm kinh_gong). | có: chuan-duong.md

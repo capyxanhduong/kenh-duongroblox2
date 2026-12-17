@@ -107,6 +107,16 @@ def _kinh(arm, mau="#1B1B22"):
     _k(arm, "dau", (0.0, 1.30, 10.70), (0.34, 0.10, 0.12), mau)
 
 
+def _kinh_gong(arm, mau="#1B1B22"):
+    """Kính chỉ có gọng (tròng rỗng) để mắt và biểu cảm vẫn đọc được khi quay cận."""
+    for s in (-1, 1):
+        for dz in (-0.44, 0.44):
+            _k(arm, "dau", (s * 0.66, 1.32, 10.62 + dz), (1.14, 0.08, 0.10), mau)
+        for dx in (-0.53, 0.53):
+            _k(arm, "dau", (s * 0.66 + dx, 1.32, 10.62), (0.10, 0.08, 0.96), mau)
+    _k(arm, "dau", (0.0, 1.32, 10.72), (0.28, 0.08, 0.10), mau)
+
+
 def _mu(arm, mau="#2B6CB0"):
     _k(arm, "dau", (0.0, -0.05, 12.10), (3.05, 3.05, 1.10), mau)
     _k(arm, "dau", (0.0, 1.95, 11.78), (2.70, 1.45, 0.16), mau)
@@ -179,7 +189,7 @@ def _khuy(arm, mau="#C9873A", chi_so=(0, 1, 2, 3)):
         _k(arm, "than", (0.0, 1.16, z), (0.34, 0.34, 0.12), mau, kind="cyl", rot=(1.5708, 0, 0), rough=0.35)
 
 
-PHU_KIEN = {"kinh": _kinh, "mu": _mu, "khan_co": _khan, "balo": _balo, "non_la": _non_la, "mu_vai": _mu_vai,
+PHU_KIEN = {"kinh": _kinh, "kinh_gong": _kinh_gong, "mu": _mu, "khan_co": _khan, "balo": _balo, "non_la": _non_la, "mu_vai": _mu_vai,
             "mu_long": _mu_long, "khan_choang": _khan_choang, "tap_de": _tap_de, "vay": _vay, "ao_choang": _ao_choang,
             "cau_vai": _cau_vai, "khuy": _khuy}
 
