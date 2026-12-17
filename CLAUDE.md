@@ -9,28 +9,28 @@ Repo **độc lập**. Ngôn ngữ làm việc với chủ sở hữu: **tiếng
 ## Bắt đầu mỗi phiên (chỉ đọc 3 thứ)
 1. `chuan-duong.md` (đã tự nạp ở trên).
 2. `prompt/giao-an-phim-ngan-duong.md`: **Single Source of Truth**. Tầng 1 khoá cứng (chất liệu, khung `9:16`, phụ đề, xuất file, kiểm lỗi), Tầng 2 linh hoạt theo sắc thái; riêng **nhịp cắt, cỡ cảnh, chuyển động máy, độ sáng** theo chuẩn đo từ 5 video Rô (giáo án mục 1B và 8).
-3. **Bảng Đạo Diễn 8 cột của tập đang làm** (mẫu: `prompt/bang-canh-mau.md`).
+3. **Kịch bản của tập đang làm** (+ `cutlist_<tap>.json` khi đã có; Bảng Đạo Diễn 8 cột `prompt/bang-canh-mau.md` chỉ khi chủ sở hữu đưa).
 
 ## Tra cứu khi cần (KHÔNG tự đọc đầu phiên)
-`style-chuan-ro.md` (thông số EEVEE, camera, xương) · `khoi-dong-video-moi.md` · `quy-trinh/quy-trinh-chuan.md` (4 cổng) · `prompt/vat-lieu-texture.md` · `prompt/the-gioi.md` · `prompt/nhan-vat.md` · `prompt/goc-may.md` · `chuan-nhip-camera.md` · `tu-dien-chu-so-huu.md` · `kinh-nghiem/*` (`tham-chieu-hinh.md`, `keyframe-net.md` + tờ ghép trong `kinh-nghiem/anh-mau-ro/keyframe-net/`, `ty-le-ro.md`) · `thu-vien/nhan-vat/README.md` (cảnh có người) · `kinh-nghiem/02_bang-110-shot-...` và `tu-duy-dao-dien.md` (`reference-only`, chỉ mở khi chủ sở hữu chỉ định).
-Module dùng ngay: `tools/blender/anh_sang_ro.py` (6 preset ánh sáng + Compositor chung), `vat_lieu_ro.py` (vật liệu môi trường), `goc_pho_ro.py` (`goi_nguoi`, `goi_duong`, đồ cảnh), `duong_tuy_bien.py` (trang phục, tóc, phụ kiện), `ve_trang_phuc.py` (vẽ trang phục 2D bằng Pillow), `check_intersect.py` + `check_safe_frame.py` (kiểm lỗi). Module của quy trình Multi-Cam (chốt 2026-12-17): `chinh_rig_ro.py` (tỷ lệ đầu +10% / chân -8%), `actions_ro.py` (thư viện hành động R6 + đổi mặt giữa shot), `bien_hieu.py` (biển hiệu/LED/đồng hồ chữ Việt), `render_cutlist.py` (động cơ quay đa góc đọc `.blend` + `cutlist.json`).
+`style-chuan-ro.md` (thông số EEVEE, camera, xương) · `khoi-dong-video-moi.md` · `quy-trinh/quy-trinh-chuan.md` (3 Cổng duyệt, **đọc khi bắt đầu tập mới**) · `prompt/vat-lieu-texture.md` · `prompt/the-gioi.md` · `prompt/nhan-vat.md` · `prompt/goc-may.md` · `chuan-nhip-camera.md` · `tu-dien-chu-so-huu.md` · `kinh-nghiem/*` (`tham-chieu-hinh.md`, `keyframe-net.md` + tờ ghép trong `kinh-nghiem/anh-mau-ro/keyframe-net/`, `ty-le-ro.md`) · `thu-vien/nhan-vat/README.md` (cảnh có người) · `kinh-nghiem/02_bang-110-shot-...` và `tu-duy-dao-dien.md` (`reference-only`, chỉ mở khi chủ sở hữu chỉ định).
+## Allowlist 10 module lõi duy nhất được dùng (`tools/blender/`)
+`chinh_rig_ro.py` (HE_DAU = 0.92, HE_CHAN = 0.92, chân chạm z = 0) · `actions_ro.py` (18 hành động R6 + đổi mặt giữa shot) · `bien_hieu.py` (biển hiệu/LED/đồng hồ chữ Việt) · `render_cutlist.py` (quay đa góc: đọc `.blend` + `cutlist.json`) · `ve_trang_phuc.py` (trang phục 2D v4, Pillow) · `duong_tuy_bien.py` (tóc, phụ kiện, áp trang phục) · `lookdev_ro.py` (nhựa mịn, da `DA_MOI`) · `anh_sang_ro.py` (6 preset + Compositor) · `goc_pho_ro.py` (`goi_nguoi`, `goi_duong`, đồ cảnh) · `check_intersect.py` + `check_safe_frame.py` (kiểm lỗi).
+Được kèm: phụ thuộc nội bộ của chúng (`nen.py`, `dien_xuat.py`, `ve_mat_ro.py`, `dang_duong.py`, `doi_trang_phuc.py`), `vat_lieu_ro.py` (vật liệu môi trường) và script riêng của tập đang làm, viết mới (`tap<N>_*.py`, vd `tap3_chung.py`).
+**CẤM đọc, import hay copy logic từ các file lưu trữ cũ:** `tap2_*`, `the_gioi*.py`, `dien.py`, `may.py`, `ghep_hoi*.py`.
 
-## Nhịp dựng: Multi-Cam Cutlist (chốt 2026-12-17)
-1. Mỗi Hồi dựng trọn **1 bối cảnh `.blend`** chứa sẵn các camera `Cam_S01..Cam_Sxx` trong collection `Cameras`.
-2. Chủ sở hữu có thể mở `.blend` trong Blender GUI (`Shift + ~` bay W/A/S/D, `Ctrl + Alt + Numpad 0`, `Ctrl + S`) để chỉnh góc máy trực quan. `render_cutlist.py` **luôn ưu tiên khung gốc của `Cam_Sxx` trong `.blend`**, rồi tự cộng chuyển động tương đối (`push_in/pan/tilt/orbit/shake`). Script dựng lại Hồi không được ghi đè góc máy đã chỉnh tay.
-3. Xuất **một tấm lưới ảnh đại diện theo Hồi** (`540x960`, có mã cảnh) để Gemini + chủ sở hữu duyệt **một lần**; sửa **tối đa 1 lượt lỗi chí mạng** (chỉ theo mã cảnh, gom theo Hồi) rồi xuất Final. Không render ảnh thử ngoài lưới.
+## Nhịp dựng: 3 Cổng duyệt thủ công (chốt 2026-12-17, chi tiết `quy-trinh/quy-trinh-chuan.md`)
+Chủ sở hữu đưa Kịch bản + file Voice; Claude chạy bán tự động và **DỪNG đúng 3 Cổng**: (1) Tạo hình: ảnh dàn nhân vật + ảnh đạo cụ; (2) Cutlist, bối cảnh, góc máy: bảng text cutlist rồi lưới ảnh theo Hồi (mỗi Hồi một `.blend` có `Cam_S01..Cam_Sxx` trong collection `Cameras`); (3) video `540p`, rồi Final. Chủ sở hữu có thể mở `.blend` trong Blender GUI (`Shift + ~` bay W/A/S/D, `Ctrl + Alt + Numpad 0`, `Ctrl + S`) chỉnh `Cam_Sxx`; `render_cutlist.py` ưu tiên khung gốc đó rồi cộng chuyển động tương đối, script dựng lại Hồi **không bao giờ ghi đè góc máy đã chỉnh tay**. Mỗi Cổng sửa tối đa 1 lượt lỗi chí mạng, theo mã cảnh.
 
 ## Phân vai
-- **Gemini + chủ sở hữu = Đạo diễn và Biên kịch:** chốt kịch bản thoại, cấu trúc hồi, lập Bảng Đạo Diễn 8 cột, soi duyệt ảnh lưới / video `540p` (`<= 25 MB`).
-- **Claude Code = Tổ dựng 3D, Look-dev, Animation, VFX:** dựng theo Bảng 8 cột, tuân thủ Tầng 1. **Không tự sửa kịch bản, không thêm bớt thoại; giữ chuẩn nhịp và cỡ cảnh ở giáo án, không đếm chỉ tiêu góc lạ hay cú lia.**
-- DeepSeek: chỉ chạy script cố định (`faster-whisper`, FFmpeg, `bang_anh.py`).
-- Soi duyệt: Gemini soi lưới/540p kết hợp `check_intersect.py` và `check_safe_frame.py`; không dùng subagent tự chấm.
+- **Chủ sở hữu = Đạo diễn và người duyệt 3 Cổng thủ công:** đưa Kịch bản + Voice, duyệt từng Cổng, có thể tự chỉnh `Cam_Sxx` trong Blender GUI. Gemini chỉ là cố vấn tuỳ chọn khi chủ sở hữu muốn, không phải điều kiện để qua Cổng.
+- **Claude Code = Tổ sản xuất bán tự động độc lập:** nhận Kịch bản + Voice → tự chạy Whisper lấy mốc từ và tạo `.ass` (`68–72%`), tự lập `cutlist.json` đạt chỉ số Rô, tự dựng nhân vật, đạo cụ, bối cảnh, rồi DỪNG đúng 3 Cổng. **Không tự sửa kịch bản, không thêm bớt thoại.**
+- Kiểm lỗi: `check_intersect.py` và `check_safe_frame.py` phải 0 lỗi trước mỗi Cổng; không dùng subagent tự chấm.
 
 ## Luật riêng
 - **Engine:** chỉ EEVEE. **use_dof = False.** Cảnh có người: nhân vật phải sống, mọi người đều dùng rig Dương (nhân bản), không dựng người bằng khối tay.
-- **Nhân vật (chốt 2026-12-16):** **CẤM** đưa dàn nhân vật làm sẵn của Tập 1 (Đội Ghi Nhớ Đường: áo công nhân/phản quang, cà vạt đỏ, khăn quàng đỏ, polo vàng, dép xỏ ngón) sang tập khác; `goc_pho_ro.goi_phu` đã khoá. Mọi người (Dương và nhân vật phụ) dựng bằng **`goc_pho_ro.goi_nguoi`** (hoặc `goi_duong`) trên khung rig chunky + nhựa mịn + 24 mặt 2D, và **dựng mới hoàn toàn trang phục, kiểu tóc, giày kín, màu sắc cho từng vai** của từng tập (tham số `duong_tuy_bien.ap_dung`). Mỗi người một bộ, không nhân bản y hệt. Dương chỉ giữ nhận diện nam trẻ tóc đỏ. Dàn Tập 2 nằm ở `tap2_chung.TRANG_PHUC`.
-- **Giọng đọc:** chủ sở hữu gửi file; mốc từng từ bằng `faster-whisper large-v3` (`vad_filter=True`).
-- **Cổng duyệt Dàn nhân vật trước khi dựng Hồi 1 (chốt 2026-12-16):** sau khi chốt kịch bản và Bảng Đạo Diễn 8 cột, BẮT BUỘC dựng đủ dàn nhân vật theo kịch bản và xuất 1 ảnh Dàn nhân vật `bang-dan-nhan-vat-<tap>.jpg` cho chủ sở hữu + Gemini duyệt; duyệt xong mới được dựng Hồi 1. CẤM tự đẻ thêm nhân vật ngoài danh sách.
+- **Nhân vật (chốt 2026-12-16):** **CẤM** đưa dàn nhân vật làm sẵn của Tập 1 (Đội Ghi Nhớ Đường: áo công nhân/phản quang, cà vạt đỏ, khăn quàng đỏ, polo vàng, dép xỏ ngón) sang tập khác; `goc_pho_ro.goi_phu` đã khoá. Mọi người (Dương và nhân vật phụ) dựng bằng **`goc_pho_ro.goi_nguoi`** (hoặc `goi_duong`) trên khung rig chunky + nhựa mịn + 24 mặt 2D, và **dựng mới hoàn toàn trang phục, kiểu tóc, giày kín, màu sắc cho từng vai** của từng tập (tham số `duong_tuy_bien.ap_dung`). Mỗi người một bộ, không nhân bản y hệt. Dương chỉ giữ nhận diện nam trẻ tóc đỏ.
+- **Giọng đọc:** chủ sở hữu gửi file; Claude lấy mốc từng từ bằng `faster-whisper large-v3` (`vad_filter=True`).
+- **Cổng 1 (Tạo hình) trước khi dựng bối cảnh:** `bang-dan-nhan-vat-<tap>.jpg` + `bang-dao-cu-<tap>.jpg`; CẤM tự đẻ thêm nhân vật ngoài danh sách kịch bản.
 - **Bản quyền:** học phong cách hình, nhịp, cấu trúc kể; trang phục và bối cảnh Việt riêng; không dùng tên/logo/tài sản thật của Roblox; asset ngoài chỉ CC0/CC BY (ghi `CREDITS.txt`); không chép nhân vật/bố cục/tên riêng của video mẫu.
 - **Tài nguyên PC:** dừng nếu ổ C `< 15 GB` (cần `>= 40 GB` trước khi quay); tối đa 2 tiến trình Blender; gửi bản `540p <= 25 MB` khi chủ sở hữu dùng điện thoại.
 

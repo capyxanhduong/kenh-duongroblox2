@@ -9,13 +9,16 @@ Chủ sở hữu chốt lại 2026-12-16: **giữ lõi kỹ thuật và nhận d
 Gọi bằng `goi_duong` (thực chất là `goi_nguoi(la_duong=True)`; mọi nhân vật đều là bản sao độc lập của một rig mẫu ẩn, gọi thứ tự nào cũng được):
 
 ```python
-import goc_pho_ro as pho
+import math
+import goc_pho_ro as pho, chinh_rig_ro, actions_ro
 from dien_xuat import dien
-duong = pho.goi_duong((0, 3, 0), math.pi, "duong_dung", 7, 1)                 # mặc định: thun_do_soc, tóc rig
-duong = pho.goi_duong((0, 3, 0), math.pi, "duong_dung", 7, 1, 1.75, "dong_phuc_doi",
-                      kieu_toc="khoi", mau_toc="#C8321E", quan_mau="#222A3A", giay_mau="#F2F2F0",
-                      phu_kien=("kinh", ("mu", "#2B6CB0")))                   # tuỳ biến theo bối cảnh
-dien(duong, "duong", "ngac_nhien")
+duong = pho.goi_duong((0, 3, 0), math.pi, "duong_dung", 7, 1, 1.75, kieu_toc="rig", mau_toc="#D8381E", ao_mau="#1B365D",
+                      tay_mau="#F8FAFC", quan_mau="#1E293B", giay_mau="#FFFFFF", phu_kien=(("balo", "#111827"),),
+                      hoa="varsity_hien_dai", bang_hoa=dict(trong="#FFFFFF"))      # tuỳ biến theo bối cảnh (ve_trang_phuc v4)
+chinh_rig_ro.ap_dung_ty_le_ro(duong)                                              # ngay sau goi_duong / goi_nguoi
+dien(duong, "duong", "binh_thuong"); chinh_rig_ro.cham_dat(duong)                 # đặt dáng xong thì chạm sàn z = 0
+actions_ro.ap_dang(duong, actions_ro.dang("giat_minh_lui", t))                    # trong shot, t = giây từ đầu shot
+actions_ro.doi_mat_moc(duong, "duong", [[0, "vui"], [0.7, "to_mo"]], t)           # đổi mặt đúng từ nhấn
 ```
 
 | Cố định | Chuẩn | Nằm ở |
@@ -63,6 +66,12 @@ Phụ kiện/kiểu tóc mới: thêm hàm vào `PHU_KIEN` / `_toc_khoi_hinh` tr
 - Trước khi dựng ghi trong tiền kỳ: nơi nào, giờ nào, nguồn sáng, tông màu, số ô mẫu (`kinh-nghiem/keyframe-net.md`).
 
 - **Từ Tập 3 (góp ý benchmark 15 s):** tường hậu cảnh lấp kín bằng kệ, tranh hoặc cửa sổ, không để mảng trống (lỗi S09); gọng kính 3D của nhân vật phụ làm mảnh hơn; chỉnh hoặc giấu dải đen của mũ tóc nền sát trán Dương để không lộ khi quay siêu cận.
+
+## 3b. Luật chống phèn chuẩn Rô (chốt 2026-12-17)
+- **Da và ánh sáng:** `DA_MOI = (255, 222, 125)`; View Transform `AgX` look `AgX - Punchy` (hoặc `Medium High Contrast`) đặt trong script dựng/render (`anh_sang_ro.cau_hinh_render` mặc định vẫn `Standard`); độ sáng `Lum 140–180`; cấm tường hậu cảnh trống trắng bệt (lấp kệ, tranh, cửa sổ).
+- **Trang phục:** kịch bản hiện đại BẮT BUỘC dùng nhóm mẫu hiện đại của `ve_trang_phuc.py` v4 (`varsity_hien_dai`, `hoodie_hien_dai`, `thun_tap_de`, `ao_thun_the_thao`, `gile_co_dien`) phối tương phản cao; CẤM `ao_dan_lang`, `ao_choang_quy_toc` và bảng màu pastel xỉn cho bối cảnh hiện đại.
+- **Tóc:** nhân vật chính và vai phụ quan trọng dùng `kieu_toc="rig"` (3D có lọn); không dùng tóc khối dẹt.
+- **Biển hiệu và prop-insert (`bien_hieu.py`):** tách màu bản sắc theo từng địa điểm (tiệm ăn ấm, sự kiện đỏ-vàng, trường xanh-trắng, sân chơi xanh lá), cấm đúc chung một màu xanh viền vàng; thẻ/màn hình cận cảnh dùng nền tối phát sáng tương phản cao (`phat_sang` 1,4–2,2).
 
 ## 4. Ảnh đối chiếu
 Bài hiệu chuẩn 1:1 (nội bộ, ngoài repo): `C:\Projects\kenh-duongroblox2-out\hieu-chuan-1-1\doi-chieu-1-1.jpg` và `bao-cao.md`.
