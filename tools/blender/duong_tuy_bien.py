@@ -71,7 +71,7 @@ def _doi_mau_toc(arm, hexc, la_duong=True):
             m = sl.material
             if not m:
                 continue
-            he = 0.55 if m.name.startswith("toc_nen") else (0.75 if m.name.startswith("toc_cam_dam") else 1.0)
+            he = (0.92 if la_duong else 0.55) if m.name.startswith("toc_nen") else (0.75 if m.name.startswith("toc_cam_dam") else 1.0)
             m.use_nodes = True
             bsdf = next((n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None)
             if bsdf is None:
@@ -102,19 +102,19 @@ def _k(arm, xuong, loc, size, mau, rot=(0, 0, 0), kind="cube", rough=0.45, emit=
 
 def _kinh(arm, mau="#1B1B22"):
     for s in (-1, 1):
-        _k(arm, "dau", (s * 0.64, 1.30, 10.62), (1.14, 0.10, 0.94), mau)
-        _k(arm, "dau", (s * 0.64, 1.36, 10.62), (0.90, 0.10, 0.70), "#BFE3F5", rough=0.1)
-    _k(arm, "dau", (0.0, 1.30, 10.70), (0.34, 0.10, 0.12), mau)
+        _k(arm, "dau", (s * 0.64, 1.36, 10.62), (1.14, 0.05, 0.94), mau)
+        _k(arm, "dau", (s * 0.64, 1.39, 10.62), (1.02, 0.05, 0.82), "#BFE3F5", rough=0.1)
+    _k(arm, "dau", (0.0, 1.36, 10.70), (0.34, 0.05, 0.06), mau)
 
 
 def _kinh_gong(arm, mau="#1B1B22"):
     """Kính chỉ có gọng (tròng rỗng) để mắt và biểu cảm vẫn đọc được khi quay cận."""
     for s in (-1, 1):
         for dz in (-0.44, 0.44):
-            _k(arm, "dau", (s * 0.66, 1.32, 10.62 + dz), (1.14, 0.08, 0.10), mau)
+            _k(arm, "dau", (s * 0.66, 1.39, 10.62 + dz), (1.14, 0.05, 0.05), mau)
         for dx in (-0.53, 0.53):
-            _k(arm, "dau", (s * 0.66 + dx, 1.32, 10.62), (0.10, 0.08, 0.96), mau)
-    _k(arm, "dau", (0.0, 1.32, 10.72), (0.28, 0.08, 0.10), mau)
+            _k(arm, "dau", (s * 0.66 + dx, 1.39, 10.62), (0.05, 0.05, 0.93), mau)
+    _k(arm, "dau", (0.0, 1.39, 10.72), (0.28, 0.05, 0.05), mau)
 
 
 def _mu(arm, mau="#2B6CB0"):
