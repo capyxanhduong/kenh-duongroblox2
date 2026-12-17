@@ -213,6 +213,38 @@ def da_cong_trinh(mau="#8A98AC", mau2="#46536A", ti_le=1.0, bump=0.35):
     return v.xong(mau_ra)
 
 
+def kinh_bong(mau="#1E3A5F", alpha=1.0):
+    """Kính cửa sổ / tủ kính phản chiếu: Roughness 0,06, Specular IOR Level 0,85, Coat Weight 1,0; alpha < 1 thì trong suốt."""
+    v = _VL("vl_kinh", 0.06)
+    for k, val in (("Specular IOR Level", 0.85), ("Coat Weight", 1.0), ("Coat Roughness", 0.04)):
+        try:
+            v.b.inputs[k].default_value = val
+        except KeyError:
+            print("kinh_bong: không có ổ", k)
+    if alpha < 1.0:
+        v.b.inputs["Alpha"].default_value = alpha
+        try:
+            v.m.surface_render_method = "BLENDED"
+        except Exception:
+            v.m.blend_method = "BLEND"
+    return v.xong(_lin(mau))
+
+
+def nhua_duong(mau="#434A56", mau2="#343A45", ti_le=1.0, bump=0.14):
+    """Mặt đường nhựa tối sạch (tách hẳn vỉa hè đá lát): hai sắc nhựa loang hạt mịn, bump nhẹ, không có vân gạch."""
+    v = _VL("vl_nhua_duong", 0.86)
+    vec = v.map(ti_le, k=1.0)
+    hat = v.nhieu(vec, 18, 4.0, 0.55)
+    mx = v.nd.new("ShaderNodeMix")
+    mx.data_type = "RGBA"
+    mx.inputs[6].default_value = _lin(mau)
+    mx.inputs[7].default_value = _lin(mau2)
+    v.lien(v.khoang(v.nhieu(vec, 1.6, 2.0, 0.5), 0.0, 1.0), mx.inputs[0])
+    mau_ra = v.nhan(mx.outputs[2], v.khoang(hat, 0.94, 1.05))
+    v.bump(v.nhieu(vec, 90, 2.0, 0.6), bump, 0.01)
+    return v.xong(mau_ra)
+
+
 def nhua_nhan_vat(mau="#FF4B3E"):
     """Nhựa mịn của nhân vật: Roughness 0,40, KHÔNG bump, KHÔNG nhiễu."""
     v = _VL("vl_nhua_nv", 0.40)

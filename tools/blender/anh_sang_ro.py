@@ -17,9 +17,9 @@ from mathutils import Vector
 # diem=[(vị trí, màu, W, bán kính)], vung=[(vị trí, hướng, màu, W, rộng, cao)], face=(vị trí, hướng, màu, W, rộng, cao) hoặc None
 PRESET = {
     "NGAY_SANG": dict(      # M1, M2, M8: phố/sân ban ngày, trời xanh mây trắng, bóng đổ chéo rõ, bóng giữ xanh
-        troi=("#2F86E0", "#BDE3F8", 1.0, 1.0),
-        nang=[((0.55, 0.50, -0.66), "#FFF1D8", 4.5, 2.5, True), ((-0.5, -0.4, -0.5), "#CFE2FF", 0.5, 20, False)],
-        diem=[], vung=[], face=None, exposure=0.0),
+        troi=("#2F86E0", "#BDE3F8", 0.45, 1.0),        # trời nhìn trực tiếp vẫn xanh sáng; chiếu sáng môi trường thấp để nắng tạo bóng đổ sắc
+        nang=[((0.55, 0.50, -0.66), "#FFF1D8", 4.5, 2.5, True), ((-0.5, -0.4, -0.5), "#CFE2FF", 0.25, 20, False)],
+        diem=[], vung=[], face=None, exposure=2.5),    # exposure 2.5 bù ambient thấp: ảnh Set 1 PASS kiem_chuan_ro (Lum ~136)
     "DEM_XANH": dict(       # M7, M10: đêm xanh sâu, trăng xanh tím, ánh ấm từ nhà/đèn đường
         troi=("#050B26", "#14246A", 0.7, 1.0),
         nang=[((0.3, 0.5, -0.5), "#9FB4FF", 2.4, 3.0, True)],
@@ -161,9 +161,22 @@ def ap_dung(ten, cuong_do=1.0, goc_nang=None, troi_cuong=1.0, tam=(0.0, 0.0, 0.0
         kq["rim"] = L
     for cam in [o for o in sc.objects if o.type == "CAMERA"]:
         cam.data.dof.use_dof = False               # chốt: không xoá phông hậu cảnh
-    sc.view_settings.view_transform = "Standard"
+    che_do_mau(sc)
     sc.view_settings.exposure = p["exposure"]
     return kq
+
+
+def che_do_mau(sc):
+    """Chuẩn màu Rô khoá cứng: AgX + look Punchy (tên look khác nhau giữa các bản Blender nên thử lần lượt)."""
+    sc.view_settings.view_transform = "AgX"
+    for look in ("AgX - Punchy", "Punchy"):
+        try:
+            sc.view_settings.look = look
+            return look
+        except Exception:
+            continue
+    print("không đặt được look Punchy, giữ look mặc định")
+    return None
 
 
 VIGNETTE = 0.10                                # độ tối ở góc ảnh
@@ -182,7 +195,7 @@ def cau_hinh_render(res=(540, 960), mau_so=16, exposure=None, scene=None):
             setattr(sc.eevee, k, v)
         except Exception as ex:
             print("không đặt được", k, ex)
-    sc.view_settings.view_transform = "Standard"
+    che_do_mau(sc)
     if exposure is not None:
         sc.view_settings.exposure = exposure
     for cam in [o for o in sc.objects if o.type == "CAMERA"]:
@@ -216,10 +229,10 @@ def cau_hinh_render(res=(540, 960), mau_so=16, exposure=None, scene=None):
     g.links.new(mix.outputs[2], hs.inputs["Image"])
     g.links.new(hs.outputs["Image"], bc.inputs["Image"])
     cuoi = bc.outputs["Image"]
-    try:                                           # Color Balance nhẹ: bóng mát, vùng sáng ấm
+    try:                                           # Color Balance trung tính (bỏ ám xanh bóng/ám cam sáng cũ)
         cb = g.nodes.new("CompositorNodeColorBalance")
         cb.inputs["Type"].default_value = "Lift/Gamma/Gain"
-        for ten_, mau_ in (("Lift", (0.975, 0.99, 1.035, 1.0)), ("Gain", (1.03, 1.0, 0.955, 1.0))):
+        for ten_, mau_ in (("Lift", (1.0, 1.0, 1.0, 1.0)), ("Gamma", (1.0, 1.0, 1.0, 1.0)), ("Gain", (1.0, 1.0, 1.0, 1.0))):
             so = next(i for i in cb.inputs if i.name == ten_ and i.type == "RGBA")        # Blender 5 có hai ổ cùng tên (VALUE và RGBA)
             so.default_value = mau_
         g.links.new(cuoi, cb.inputs["Image"])
